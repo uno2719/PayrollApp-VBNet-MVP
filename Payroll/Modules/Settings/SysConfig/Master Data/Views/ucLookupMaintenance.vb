@@ -178,7 +178,7 @@ Public Class ucLookupMaintenance
         If isEditable Then
             wbpMainCommands.Buttons.Item(BTN_EDIT).Properties.Caption = " Cancel"
             wbpMainCommands.Buttons.Item(BTN_EDIT).Properties.ImageOptions.Image = My.Resources.icon_cancel_24
-            wbpMainCommands.Buttons.Item(BTN_NEW).Properties.ToolTip = "Cancel"
+            wbpMainCommands.Buttons.Item(BTN_EDIT).Properties.ToolTip = "Cancel"
         Else
             wbpMainCommands.Buttons.Item(BTN_EDIT).Properties.Caption = " Edit"
             wbpMainCommands.Buttons.Item(BTN_EDIT).Properties.ImageOptions.Image = My.Resources.icon_edit_property_24
