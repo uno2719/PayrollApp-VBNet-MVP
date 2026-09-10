@@ -117,4 +117,78 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="WindowsuiButtonImageOptions1.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
+        YQUAAAAJcEhZcwAACxIAAAsSAdLdfvwAAAFrSURBVEhL7ZS/K0dhFMY/iUUmGWSSmVJGspmUEiODxWLw
+        ByjFYLRQko0/xSqTUEZkMFr8pkfn6Ol6fXP5lpKnnrr3vOd9nvOe99wL//gi2oBN4KBJlFarG0wDL03m
+        lBvMFxJ+Smn+QYMhD34T0vh9g25gOUZNXAO2P+EWMGhaXzIYAc6BruB1ocfiMbAEDJhWX+Q3NKiLnjDp
+        jPcOoNcTqgbtwLit66NRjjhrcT2f2omegH1g1HLeUDWQ+HPchajnFFmMnI1Cy5KPwJzpfzAQJJzQcbUm
+        tkTlLngETAA3FrsH+lOgZNAIJxUDTZOgH53Hd3NDHQNdqFcu8ZlY00TtAFexfpmb6hjo2GmgtpSwGuu3
+        GUgDzXX13+4ci1HUtChfPVdclQt7wCHwEOtnaTBZECtxIfI1it5rtUWQuMfX06AuNOcaxRRSz1esclFf
+        s09ibWjONYpesYsPVzd8B7pw9f0CuIueqy3vlb8C+ZvwyrKQj/cAAAAASUVORK5CYII=
+</value>
+  </data>
+  <data name="WindowsuiButtonImageOptions2.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
+        YQUAAAAJcEhZcwAACxIAAAsSAdLdfvwAAAEkSURBVEhL7ZW/SgNBEMZ/BG1MY2FhqYUQrCLBzkqwSmX0
+        DfwDPoKIwcoXUBDfwhewEmxinT5YWlhZKGjCwAzMDXty3B4ExA8+WGZ2v9/ecnsH/6qoReAWeGnIkrXg
+        AYfAtGEfeMBpYkKuJfMPAnq+WFOSMX/AKjDUV018DdyX+A7ouqxKgB3gFVhRvyXO2PwNnLmsSoAcScYE
+        GPhiBCwBfdeXSyNzUj7WIzUVbrApAiT8RxeKZRyPxvsy5An0yBciQOR3taa9lLfCrteBD827sGIKUEcn
+        wDKwq5B3azQBuNKMkYPsWzMXYOHmZ6DlJxhgnPi2p/wEbJSEf/mdm6QQQ37znq6TH9VNSXjhCXLUAR6B
+        z3i5crUZArfduBGdAw9AOza8ZkIAx0t7VEAtAAAAAElFTkSuQmCC
+</value>
+  </data>
+  <data name="WindowsuiButtonImageOptions3.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
+        YQUAAAAJcEhZcwAACxIAAAsSAdLdfvwAAAEKSURBVEhL7ZS9SgNBFIW/dCEaNFpoLUZDIJ2CClrE9OkM
+        2FmkSbo0/qQ3pU8g+Aq+oRw4A8OygztsCoX94DKHmXPnLDu7Aw1bZA48u6RrcwCso02/EloeeSuzCyyB
+        b2AKTBJ1DQyAK3vV0y1uVsaDm3uZdQM8FTcrowNsgM/oNfxW8r67txKnwMz6DLiwHrnEJdC3llc9ldkH
+        FtZ3wK21xqBPvCbkVU9lWsCrdSrgPAqQVz1ZvHlMBQyjgODNQt+3SAVoDAHBm8X/D0idwWGka51BKuAo
+        0rUCVkAbGAP3npNWCc1JyyNvNo/+i3eipw73jjj2mjzyZqM/8wN4Kbl7QmlNnr1ic8Pf4QeXyzIb9IQy
+        GAAAAABJRU5ErkJggg==
+</value>
+  </data>
+  <data name="WindowsuiButtonImageOptions4.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
+        YQUAAAAJcEhZcwAACxIAAAsSAdLdfvwAAAFFSURBVEhL5ZU7SgRBEIY/MHBFXM1F1CMYGOkBBF/sLdRA
+        UfQEG6jBGvi4hCAYGQoGCnsFTTUQI1GMfPFDNTTFOFszGOkHBc38VfXPdtf2wH9hCGgBm8COrYd9Uh0G
+        gD3gDfhy8QrsAw1fFGUE6FqzD+AS6ADHwHVmtO4Lo1xYg1tgyovADHAITHghwoI1fwRGvVjAkkWYMzPY
+        8EIBa8CnhdYhHsxg3AuO1DydR9jk3Qr6vJChbUxvnhsopJWSCspYtFFdyfK11rNfMcipml+5IJQ/DzwD
+        qwU/WdtRRtigzqFpEJSrwehJnbGbtNx7L/xE1T/OlhmceqEM7XmvfRdjwJMZzHkxgi6yI2DWC8A0cGfN
+        z70YRXdROo8b4AQ4AK6ys9Lzpi+Moo/JLvCSGaXQ+LaBfl9UB73hMrBtn01dzYM+6W/yDQu7bV9MuTsR
+        AAAAAElFTkSuQmCC
+</value>
+  </data>
+  <assembly alias="DevExpress.Data.v26.1" name="DevExpress.Data.v26.1, Culture=neutral, PublicKeyToken=b88d1754d700e49a" />
+  <data name="btnExcel.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS4z
+        LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
+        dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAGgEAAAC77u/
+        PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgd2lkdGg9IjgwMHB4IiBo
+        ZWlnaHQ9IjgwMHB4IiB2aWV3Qm94PSIwIDAgMzIgMzIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8y
+        MDAwL3N2ZyI+DQogIDxwYXRoIGQ9Ik0yOC43ODEsNC40MDVIMTguNjUxVjIuMDE4TDIsNC41ODhWMjcu
+        MTE1bDE2LjY1MSwyLjg2OFYyNi40NDVIMjguNzgxQTEuMTYyLDEuMTYyLDAsMCwwLDMwLDI1LjM0OVY1
+        LjVBMS4xNjIsMS4xNjIsMCwwLDAsMjguNzgxLDQuNDA1Wm0uMTYsMjEuMTI2SDE4LjYxN0wxOC42LDIz
+        LjY0MmgyLjQ4N3YtMi4ySDE4LjU4MWwtLjAxMi0xLjNoMi41MTh2LTIuMkgxOC41NWwtLjAxMi0xLjNo
+        Mi41NDl2LTIuMkgxOC41M3YtMS4zaDIuNTU3di0yLjJIMTguNTN2LTEuM2gyLjU1N3YtMi4ySDE4LjUz
+        di0ySDI4Ljk0MVoiIHN0eWxlPSJmaWxsOiMyMDc0NGE7ZmlsbC1ydWxlOmV2ZW5vZGQiIC8+DQogIDxy
+        ZWN0IHg9IjIyLjQ4NyIgeT0iNy40MzkiIHdpZHRoPSI0LjMyMyIgaGVpZ2h0PSIyLjIiIHN0eWxlPSJm
+        aWxsOiMyMDc0NGEiIC8+DQogIDxyZWN0IHg9IjIyLjQ4NyIgeT0iMTAuOTQiIHdpZHRoPSI0LjMyMyIg
+        aGVpZ2h0PSIyLjIiIHN0eWxlPSJmaWxsOiMyMDc0NGEiIC8+DQogIDxyZWN0IHg9IjIyLjQ4NyIgeT0i
+        MTQuNDQxIiB3aWR0aD0iNC4zMjMiIGhlaWdodD0iMi4yIiBzdHlsZT0iZmlsbDojMjA3NDRhIiAvPg0K
+        ICA8cmVjdCB4PSIyMi40ODciIHk9IjE3Ljk0MiIgd2lkdGg9IjQuMzIzIiBoZWlnaHQ9IjIuMiIgc3R5
+        bGU9ImZpbGw6IzIwNzQ0YSIgLz4NCiAgPHJlY3QgeD0iMjIuNDg3IiB5PSIyMS40NDMiIHdpZHRoPSI0
+        LjMyMyIgaGVpZ2h0PSIyLjIiIHN0eWxlPSJmaWxsOiMyMDc0NGEiIC8+DQogIDxwb2x5Z29uIHBvaW50
+        cz0iNi4zNDcgMTAuNjczIDguNDkzIDEwLjU1IDkuODQyIDE0LjI1OSAxMS40MzYgMTAuMzk3IDEzLjU4
+        MiAxMC4yNzQgMTAuOTc2IDE1LjU0IDEzLjU4MiAyMC44MTkgMTEuMzEzIDIwLjY2NiA5Ljc4MSAxNi42
+        NDIgOC4yNDggMjAuNTEzIDYuMTYzIDIwLjMyOSA4LjU4NSAxNS42NjYgNi4zNDcgMTAuNjczIiBzdHls
+        ZT0iZmlsbDojZmZmZmZmO2ZpbGwtcnVsZTpldmVub2RkIiAvPg0KPC9zdmc+Cw==
+</value>
+  </data>
 </root>
