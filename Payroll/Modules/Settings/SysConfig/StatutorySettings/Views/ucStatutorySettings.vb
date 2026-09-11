@@ -242,7 +242,7 @@ Public Class ucStatutorySettings
             End If
         Else
             wbpMainCommands.Buttons.Item(BTN_NEW).Properties.Caption = " New"
-            wbpMainCommands.Buttons.Item(BTN_NEW).Properties.ImageOptions.Image = My.Resources.icon_add_personel_24
+            wbpMainCommands.Buttons.Item(BTN_NEW).Properties.ImageOptions.Image = My.Resources.icon_add_property_24_png
             wbpMainCommands.Buttons.Item(BTN_NEW).Properties.ToolTip = "Add New Entry"
         End If
 

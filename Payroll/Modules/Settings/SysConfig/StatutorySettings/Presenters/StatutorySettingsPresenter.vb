@@ -178,12 +178,12 @@ Namespace StatutorySettings.Presenters
             Try
                 rows = ExcelHelper.ReadWorksheet(filePath)
             Catch ex As Exception
-                _view.ShowError($"Hindi mabuksan ang file: {ex.Message}")
+                _view.ShowError($"The file cannot be opened: {ex.Message}")
                 Return
             End Try
 
             If rows.Count = 0 Then
-                _view.ShowError("Walang laman na row na nabasa sa Excel file.")
+                _view.ShowError("An empty row was read from the Excel file.")
                 Return
             End If
 
@@ -273,9 +273,9 @@ Namespace StatutorySettings.Presenters
 
             Try
                 ExcelHelper.WriteWorksheet(filePath, sheetLabel, headers, rows)
-                _view.ShowMessage($"Na-export sa: {filePath}")
+                _view.ShowMessage($"Exported to: {filePath}")
             Catch ex As Exception
-                _view.ShowError($"Hindi ma-export: {ex.Message}")
+                _view.ShowError($"Cannot be exported: {ex.Message}")
             End Try
 
         End Function
