@@ -24,3 +24,8 @@ img/
 References/
 SQL_DB/
 TempModuleFolder/
+
+## Secrets - huwag i-commit (may password)
+appsettings.json
+**/appsettings.json
+!**/appsettings.sample.json
