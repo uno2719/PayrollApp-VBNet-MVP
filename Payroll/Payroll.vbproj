@@ -12,6 +12,10 @@
     <ApplicationIcon>App_Logo.ico</ApplicationIcon>
     <ApplicationManifest>My Project\app.manifest</ApplicationManifest>
     <Version>$(VersionPrefix)</Version>
+    <!-- PANSAMANTALA: ang mga NuGet 11.0.0 (Microsoft.Extensions.*, System.*) ay para sa .NET 10.
+         Gumagana sa net8 pero "not tested" ang babala. Tanggalin ito kapag lumipat na sa net10.0-windows
+         (end of support na ang .NET 8 noong Nov 10, 2026). -->
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
 
   <ItemGroup>

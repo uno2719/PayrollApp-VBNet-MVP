@@ -110,7 +110,7 @@ Public Class ucLeaveType
         End Set
     End Property
 
-    Public Property Name As String Implements ILeaveTypeMaintenanceView.Name
+    Public Shadows Property Name As String Implements ILeaveTypeMaintenanceView.Name
         Get
             Return txtName.Text
         End Get

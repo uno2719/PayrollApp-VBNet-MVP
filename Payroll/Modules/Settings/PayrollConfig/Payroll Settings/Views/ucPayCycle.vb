@@ -285,11 +285,11 @@ Public Class ucPayCycle
         lblPreview.Text = ""
     End Sub
 
-    Public Sub ShowMessage(message As String) Implements IPayCycleMaintenanceView.ShowMessage
+    Public Overloads Sub ShowMessage(message As String) Implements IPayCycleMaintenanceView.ShowMessage
         MyBase.ShowMessage(message)
     End Sub
 
-    Public Sub ShowError(message As String) Implements IPayCycleMaintenanceView.ShowError
+    Public Overloads Sub ShowError(message As String) Implements IPayCycleMaintenanceView.ShowError
         MyBase.ShowError(message)
     End Sub
 

@@ -313,11 +313,11 @@ Public Class ucCutoff
         cboStatus.Text = CutoffStatus.Draft.ToString()
     End Sub
 
-    Public Sub ShowMessage(message As String) Implements ICutoffMaintenanceView.ShowMessage
+    Public Overloads Sub ShowMessage(message As String) Implements ICutoffMaintenanceView.ShowMessage
         MyBase.ShowMessage(message)
     End Sub
 
-    Public Sub ShowError(message As String) Implements ICutoffMaintenanceView.ShowError
+    Public Overloads Sub ShowError(message As String) Implements ICutoffMaintenanceView.ShowError
         MyBase.ShowError(message)
     End Sub
 

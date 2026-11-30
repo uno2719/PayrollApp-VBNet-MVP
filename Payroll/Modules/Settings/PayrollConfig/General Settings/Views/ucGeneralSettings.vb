@@ -300,11 +300,11 @@ Public Class ucGeneralSettings
 
     ' === IGeneralSettingsView : Messages ===
 
-    Public Sub ShowMessage(message As String) Implements IGeneralSettingsView.ShowMessage
+    Public Overloads Sub ShowMessage(message As String) Implements IGeneralSettingsView.ShowMessage
         MyBase.ShowMessage(message)
     End Sub
 
-    Public Sub ShowError(message As String) Implements IGeneralSettingsView.ShowError
+    Public Overloads Sub ShowError(message As String) Implements IGeneralSettingsView.ShowError
         MyBase.ShowError(message)
     End Sub
 

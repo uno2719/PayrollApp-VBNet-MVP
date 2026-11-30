@@ -11,7 +11,7 @@ Namespace DocumentCategories.Data
         Private Const TableName As String = "tblDocumentCategory"
 
         ' --- READ ---
-        Public Async Function GetAllAsync() As Task(Of List(Of DocCategoryModel)) _
+        Public Shadows Async Function GetAllAsync() As Task(Of List(Of DocCategoryModel)) _
             Implements IDocCategoryRepository.GetAllAsync
 
             Dim sql = $"

@@ -8,7 +8,7 @@ Namespace PayrollSettings.Data
         Inherits BaseRepository(Of CutoffModel)
         Implements ICutoffRepository
 
-        Public Function GetAllAsync() As Task(Of List(Of CutoffModel)) Implements ICutoffRepository.GetAllAsync
+        Public Shadows Function GetAllAsync() As Task(Of List(Of CutoffModel)) Implements ICutoffRepository.GetAllAsync
             Return MyBase.GetAllAsync("SELECT * FROM tblCutoff ORDER BY CutoffStart DESC")
         End Function
 

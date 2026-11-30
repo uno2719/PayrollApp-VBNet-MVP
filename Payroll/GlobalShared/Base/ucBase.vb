@@ -184,7 +184,8 @@ Namespace GlobalShared.Base
         End Sub
 
         Public Sub ShowError(msg As String) Implements IBaseView.ShowError
-            XtraMessageBox.Show(msg, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            ' 7.1: dumadaan sa connection gate (isang screen lang kapag nawala ang DB, hindi sunod-sunod)
+            Global.Payroll.GlobalShared.Logging.ErrorReporter.ShowErrorText(msg)
         End Sub
 
         Public Sub ShowMessage(msg As String) Implements IBaseView.ShowMessage

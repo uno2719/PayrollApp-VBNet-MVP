@@ -9,7 +9,7 @@ Namespace StatutorySettings.Data
         Implements IStatutorySettingsRepository
 
         ' --- READ ---
-        Public Async Function GetAllAsync(tableName As String) As Task(Of List(Of StatutoryBracketModel)) _
+        Public Shadows Async Function GetAllAsync(tableName As String) As Task(Of List(Of StatutoryBracketModel)) _
             Implements IStatutorySettingsRepository.GetAllAsync
 
             Dim info = StatutorySettingsTableRegistry.GetInfo(tableName)

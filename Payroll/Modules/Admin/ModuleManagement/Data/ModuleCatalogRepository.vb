@@ -21,7 +21,7 @@ Namespace ModuleManagement.Data
         ' na user pa (magiging 0 na lang ang count, hindi mawawala
         ' ang buong row).
         ' ========================================================
-        Public Async Function GetAllAsync() As Task(Of List(Of ModuleCatalogModel)) _
+        Public Shadows Async Function GetAllAsync() As Task(Of List(Of ModuleCatalogModel)) _
             Implements IModuleCatalogRepository.GetAllAsync
 
             Dim sql = $"

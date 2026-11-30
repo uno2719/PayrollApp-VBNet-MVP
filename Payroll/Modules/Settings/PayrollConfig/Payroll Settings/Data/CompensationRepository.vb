@@ -16,7 +16,7 @@ Namespace PayrollSettings.Data
         Private Const IdColumn As String = "CompensationId"
 
         ' --- READ ---
-        Public Async Function GetAllAsync() As Task(Of List(Of CompensationModel)) _
+        Public Shadows Async Function GetAllAsync() As Task(Of List(Of CompensationModel)) _
             Implements ICompensationRepository.GetAllAsync
 
             Dim sql = $"

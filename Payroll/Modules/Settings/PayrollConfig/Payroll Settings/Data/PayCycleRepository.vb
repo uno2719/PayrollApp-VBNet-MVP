@@ -17,7 +17,7 @@ Namespace PayrollSettings.Data
         Private Const PeriodColumns As String =
             "PayCyclePeriodId, PayCycleId, PeriodNo, FromDay, FromMonthOffset, ToDay, ToMonthOffset, PayDay"
 
-        Public Async Function GetAllAsync() As Task(Of List(Of PayCycleModel)) _
+        Public Shadows Async Function GetAllAsync() As Task(Of List(Of PayCycleModel)) _
             Implements IPayCycleRepository.GetAllAsync
 
             Using conn = GetConnection()

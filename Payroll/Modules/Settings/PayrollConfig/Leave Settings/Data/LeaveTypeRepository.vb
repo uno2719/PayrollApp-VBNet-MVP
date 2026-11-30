@@ -10,7 +10,7 @@ Namespace LeaveSettings.Data
         Private Const TableName As String = "tblLeaveType"
 
         ' --- READ ---
-        Public Async Function GetAllAsync() As Task(Of List(Of LeaveTypeModel)) _
+        Public Shadows Async Function GetAllAsync() As Task(Of List(Of LeaveTypeModel)) _
             Implements ILeaveTypeRepository.GetAllAsync
 
             Dim sql = $"

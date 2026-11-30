@@ -64,7 +64,7 @@ Public Class ucCompany
         End Set
     End Property
 
-    Public Property CompanyName As String Implements ICompanyView.CompanyName
+    Public Shadows Property CompanyName As String Implements ICompanyView.CompanyName
         Get
             Return txtCompanyName.Text
         End Get
@@ -239,11 +239,11 @@ Public Class ucCompany
         End Using
     End Function
 
-    Public Sub ShowMessage(message As String) Implements ICompanyView.ShowMessage
+    Public Overloads Sub ShowMessage(message As String) Implements ICompanyView.ShowMessage
         MyBase.ShowMessage(message)
     End Sub
 
-    Public Sub ShowError(message As String) Implements ICompanyView.ShowError
+    Public Overloads Sub ShowError(message As String) Implements ICompanyView.ShowError
         MyBase.ShowError(message)
     End Sub
 

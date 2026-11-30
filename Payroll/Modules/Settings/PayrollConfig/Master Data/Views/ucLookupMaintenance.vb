@@ -115,7 +115,7 @@ Public Class ucLookupMaintenance
         End Set
     End Property
 
-    Public Property Name As String Implements ILookupMaintenanceView.Name
+    Public Shadows Property Name As String Implements ILookupMaintenanceView.Name
         Get
             Return txtName.Text
         End Get

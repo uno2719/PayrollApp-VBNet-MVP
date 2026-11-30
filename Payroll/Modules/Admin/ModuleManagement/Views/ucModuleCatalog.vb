@@ -78,7 +78,7 @@ Public Class ucModuleCatalog
 
     End Sub
 
-    Public Property ModuleCode As String Implements IModuleCatalogView.ModuleCode
+    Public Shadows Property ModuleCode As String Implements IModuleCatalogView.ModuleCode
         Get
             Return txtModuleCode.Text
         End Get

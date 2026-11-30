@@ -9,7 +9,7 @@ Namespace IncomeTaxTable.Data
         Implements IIncomeTaxTableRepository
 
         ' --- READ ---
-        Public Async Function GetAllAsync(tableName As String) As Task(Of List(Of IncomeTaxBracketModel)) _
+        Public Shadows Async Function GetAllAsync(tableName As String) As Task(Of List(Of IncomeTaxBracketModel)) _
             Implements IIncomeTaxTableRepository.GetAllAsync
 
             Dim info = IncomeTaxTableRegistry.GetInfo(tableName)

@@ -249,11 +249,11 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
-    Public Sub ShowMessage(message As String) Implements ICompanyAgencyRegistrationView.ShowMessage
+    Public Overloads Sub ShowMessage(message As String) Implements ICompanyAgencyRegistrationView.ShowMessage
         MyBase.ShowMessage(message)
     End Sub
 
-    Public Sub ShowError(message As String) Implements ICompanyAgencyRegistrationView.ShowError
+    Public Overloads Sub ShowError(message As String) Implements ICompanyAgencyRegistrationView.ShowError
         MyBase.ShowError(message)
     End Sub
 

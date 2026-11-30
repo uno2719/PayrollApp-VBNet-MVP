@@ -10,7 +10,7 @@ Namespace PayrollSettings.Data
         Implements IPayrollRateEntryRepository
 
         ' --- READ ---
-        Public Async Function GetAllAsync(tableName As String) As Task(Of List(Of PayrollRateEntryModel)) _
+        Public Shadows Async Function GetAllAsync(tableName As String) As Task(Of List(Of PayrollRateEntryModel)) _
             Implements IPayrollRateEntryRepository.GetAllAsync
 
             Dim info = PayrollRateEntryTableRegistry.GetInfo(tableName)

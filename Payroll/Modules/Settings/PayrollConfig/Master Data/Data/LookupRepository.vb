@@ -9,7 +9,7 @@ Namespace Lookups.Data
         Implements ILookupRepository
 
         ' --- READ ---
-        Public Async Function GetAllAsync(tableName As String) As Task(Of List(Of LookupModel)) _
+        Public Shadows Async Function GetAllAsync(tableName As String) As Task(Of List(Of LookupModel)) _
             Implements ILookupRepository.GetAllAsync
 
             Dim info = LookupTableRegistry.GetInfo(tableName)

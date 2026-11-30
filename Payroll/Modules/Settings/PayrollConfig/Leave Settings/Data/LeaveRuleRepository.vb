@@ -19,7 +19,7 @@ Namespace LeaveSettings.Data
         ' bracket rows ay hindi kasama dito - hiwalay na tawag
         ' (GetBracketsAsync) pag na-select na ang isang rule.
         ' ========================================================
-        Public Async Function GetAllAsync() As Task(Of List(Of LeaveRuleModel)) _
+        Public Shadows Async Function GetAllAsync() As Task(Of List(Of LeaveRuleModel)) _
             Implements ILeaveRuleRepository.GetAllAsync
 
             Dim sql = $"

@@ -17,7 +17,7 @@ Namespace StatutorySettings.Data
                  (@PayCycleType, @Agency, @PeriodNo, @SharePercent, @VoluntaryMode, SYSDATETIME(), @UserName)"
 
         ' --- READ ---
-        Public Function GetAllAsync() As Task(Of List(Of StatutoryScheduleModel)) _
+        Public Shadows Function GetAllAsync() As Task(Of List(Of StatutoryScheduleModel)) _
             Implements IStatutoryScheduleRepository.GetAllAsync
 
             Return MyBase.GetAllAsync(

@@ -11,7 +11,7 @@ Namespace PayrollSettings.Data
         Implements IPayrollFlaggedEntryRepository
 
         ' --- READ ---
-        Public Async Function GetAllAsync(tableName As String) As Task(Of List(Of PayrollFlaggedEntryModel)) _
+        Public Shadows Async Function GetAllAsync(tableName As String) As Task(Of List(Of PayrollFlaggedEntryModel)) _
             Implements IPayrollFlaggedEntryRepository.GetAllAsync
 
             Dim info = PayrollFlaggedEntryTableRegistry.GetInfo(tableName)

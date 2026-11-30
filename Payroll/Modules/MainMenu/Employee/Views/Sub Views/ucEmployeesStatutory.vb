@@ -138,8 +138,7 @@
     End Sub
 
     Public Sub ShowError(msg As String) Implements IBaseView.ShowError
-        DevExpress.XtraEditors.XtraMessageBox.Show(msg, "Error",
-            MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Global.Payroll.GlobalShared.Logging.ErrorReporter.ShowErrorText(msg)
     End Sub
 
     Public Sub ShowMessage(msg As String) Implements IBaseView.ShowMessage

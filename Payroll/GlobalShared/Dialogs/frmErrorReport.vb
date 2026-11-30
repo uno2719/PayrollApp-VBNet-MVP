@@ -1,7 +1,7 @@
 ' ============================================================
 ' GlobalShared/Dialogs/frmErrorReport.vb
 ' ============================================================
-' Friendly na error screen para sa mga hindi inaasahang error (galing sa global handler).
+' Friendly na error screen (galing sa ErrorReporter): hindi inaasahang error, o hindi maabot ang database.
 '   - Maikling paliwanag + Ref (hal. E-7K3Q9P) na nasa log file din
 '   - Copy details      -> kopya ng buong detalye (para ipadala sa developer)
 '   - Open log folder   -> bubuksan ang %LOCALAPPDATA%\PayrollApp\Logs
@@ -17,8 +17,9 @@ Namespace GlobalShared.Dialogs
 
         Private ReadOnly _details As String
 
-        Public Sub New(summary As String, refId As String, details As String)
+        Public Sub New(title As String, summary As String, refId As String, details As String)
             InitializeComponent()
+            lblTitle.Text = title
             lblSummary.Text = summary
             lblRef.Text = $"Reference: {refId}    (saved in the log file)"
             _details = details

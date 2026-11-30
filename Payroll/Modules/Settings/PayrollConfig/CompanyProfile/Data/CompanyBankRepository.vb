@@ -11,7 +11,7 @@ Namespace CompanyProfile.Data
         ' UPDATE: Modules/Settings/SysConfig/CompanyProfile/Data/CompanyBankRepository.vb
         ' (parehong pattern - 3x JOIN, palitan ang GetAllAsync, InsertAsync, UpdateAsync)
 
-        Public Async Function GetAllAsync() As Task(Of List(Of CompanyBankModel)) _
+        Public Shadows Async Function GetAllAsync() As Task(Of List(Of CompanyBankModel)) _
                 Implements ICompanyBankRepository.GetAllAsync
 
             Dim sql = "

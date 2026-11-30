@@ -384,11 +384,11 @@ Public Class ucStatutorySchedule
         _suppressEvents = False
     End Sub
 
-    Public Sub ShowMessage(message As String) Implements IStatutoryScheduleView.ShowMessage
+    Public Overloads Sub ShowMessage(message As String) Implements IStatutoryScheduleView.ShowMessage
         MyBase.ShowMessage(message)
     End Sub
 
-    Public Sub ShowError(message As String) Implements IStatutoryScheduleView.ShowError
+    Public Overloads Sub ShowError(message As String) Implements IStatutoryScheduleView.ShowError
         MyBase.ShowError(message)
     End Sub
 

@@ -128,11 +128,11 @@ Public Class ucEmailSettings
         lblTestResult.Appearance.ForeColor = If(success, Color.SeaGreen, Color.Firebrick)
     End Sub
 
-    Public Sub ShowMessage(message As String) Implements IEmailSettingsView.ShowMessage
+    Public Overloads Sub ShowMessage(message As String) Implements IEmailSettingsView.ShowMessage
         MyBase.ShowMessage(message)
     End Sub
 
-    Public Sub ShowError(message As String) Implements IEmailSettingsView.ShowError
+    Public Overloads Sub ShowError(message As String) Implements IEmailSettingsView.ShowError
         MyBase.ShowError(message)
     End Sub
 

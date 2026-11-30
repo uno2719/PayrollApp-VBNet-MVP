@@ -416,11 +416,11 @@ Public Class ucCompanyBank
         IsActive = True
     End Sub
 
-    Public Sub ShowMessage(message As String) Implements ICompanyBankMaintenanceView.ShowMessage
+    Public Overloads Sub ShowMessage(message As String) Implements ICompanyBankMaintenanceView.ShowMessage
         MyBase.ShowMessage(message)
     End Sub
 
-    Public Sub ShowError(message As String) Implements ICompanyBankMaintenanceView.ShowError
+    Public Overloads Sub ShowError(message As String) Implements ICompanyBankMaintenanceView.ShowError
         MyBase.ShowError(message)
     End Sub
 

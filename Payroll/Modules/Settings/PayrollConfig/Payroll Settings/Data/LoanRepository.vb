@@ -13,7 +13,7 @@ Namespace PayrollSettings.Data
         Private Const IdColumn As String = "LoanId"
 
         ' --- READ ---
-        Public Async Function GetAllAsync() As Task(Of List(Of LoanModel)) _
+        Public Shadows Async Function GetAllAsync() As Task(Of List(Of LoanModel)) _
             Implements ILoanRepository.GetAllAsync
 
             Dim sql = $"
