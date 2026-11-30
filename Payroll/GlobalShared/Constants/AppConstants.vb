@@ -8,6 +8,11 @@
         ' sa hinaharap, dito (at sa iisang lugar lang) babasahin ang value.
         Public Const DisplayDateFormat As String = "MM/dd/yyyy"
 
+        ' Ang PINAKABAGONG SQL script na kailangan ng version na ito ng app (row sa dbo.tblSchemaVersion).
+        ' Sinusuri sa startup (SchemaVersionCheck). Kapag may bagong script sa isang delivery na KAILANGAN
+        ' ng bagong code, palitan ito ng pangalan ng script na iyon (walang ".sql").
+        Public Const RequiredSchemaScript As String = "2026-12-01_SchemaVersion"
+
 
     End Module
 End Namespace

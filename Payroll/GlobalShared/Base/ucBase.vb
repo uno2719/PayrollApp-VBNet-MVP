@@ -37,7 +37,8 @@ Namespace GlobalShared.Base
                 Await LoadFormAsync()
                 _isLoaded = True
             Catch ex As Exception
-                MessageBox.Show(ex.Message & vbCrLf & ex.StackTrace)
+                ' #7: log + friendly error screen (dati: plain MessageBox na may stack trace)
+                Global.Payroll.GlobalShared.Logging.ErrorReporter.Report(ex, $"{Me.GetType().Name}: loading the screen")
             Finally
                 _isLoading = False
             End Try
@@ -195,7 +196,7 @@ Namespace GlobalShared.Base
             Try
                 Await Task.CompletedTask
             Catch ex As Exception
-                MessageBox.Show(ex.Message & vbCrLf & ex.StackTrace)
+                Global.Payroll.GlobalShared.Logging.ErrorReporter.Report(ex, $"{Me.GetType().Name}: loading the screen")
             End Try
         End Function
 

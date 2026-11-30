@@ -5,6 +5,7 @@ Imports DevExpress.XtraEditors
 Imports Payroll.GlobalShared.Contracts
 Imports Payroll.GlobalShared.Models
 Imports Payroll.GlobalShared.Services
+Imports Payroll.GlobalShared.Logging
 
 Namespace My
     Partial Friend Class MyApplication
@@ -14,6 +15,15 @@ Namespace My
         Protected Overrides Function OnInitialize(
             commandLineArgs As System.Collections.ObjectModel.ReadOnlyCollection(Of String)
         ) As Boolean
+
+            ' 🔥 #7 GLOBAL ERROR HANDLER + LOG - pinakauna, para kahit ang startup ay may log.
+            '   - UI thread: ang MyApplication_UnhandledException sa ibaba (Handles Me.UnhandledException).
+            '     (Tandaan: hindi ito tumatakbo habang may debugger/F5 - ang Visual Studio ang humihinto sa error.)
+            '   - Ibang thread: AppDomain.UnhandledException -> log lang (magsasara na talaga ang app dito).
+            '   - Task na walang Await/Catch: TaskScheduler.UnobservedTaskException -> log lang, hindi na isasara ang app.
+            AddHandler AppDomain.CurrentDomain.UnhandledException, AddressOf OnDomainUnhandledException
+            AddHandler TaskScheduler.UnobservedTaskException, AddressOf OnUnobservedTaskException
+            AppLog.Info($"App started. Args: {String.Join(" ", commandLineArgs)}")
 
             ' 🔥 GLOBAL DEFAULT FONT - dapat ito ang UNANG mangyari, bago pa
             ' ang skin registration at bago pa ang unang form. Isang lugar
@@ -139,6 +149,30 @@ Namespace My
             Return MyBase.OnInitialize(commandLineArgs)
         End Function
 
+        ' ---------------------------------------------------------------- #7 Global error handlers
+
+        ''' <summary>
+        ''' Lahat ng exception sa UI thread na walang Catch (hal. button click, Async Sub na nag-error).
+        ''' Ilo-log, ipapakita ang friendly na error screen, at HINDI isasara ang app.
+        ''' </summary>
+        Private Sub MyApplication_UnhandledException(sender As Object,
+                                                     e As Microsoft.VisualBasic.ApplicationServices.UnhandledExceptionEventArgs) _
+            Handles Me.UnhandledException
+            e.ExitApplication = False
+            ErrorReporter.Report(e.Exception, "Unhandled (UI thread)")
+        End Sub
+
+        Private Sub OnDomainUnhandledException(sender As Object, e As System.UnhandledExceptionEventArgs)
+            Dim ex = TryCast(e.ExceptionObject, Exception)
+            If ex Is Nothing Then ex = New Exception(If(e.ExceptionObject?.ToString(), "(unknown error object)"))
+            ErrorReporter.LogOnly(ex, $"Unhandled (background thread). Terminating={e.IsTerminating}")
+        End Sub
+
+        Private Sub OnUnobservedTaskException(sender As Object, e As UnobservedTaskExceptionEventArgs)
+            ErrorReporter.LogOnly(e.Exception, "Unobserved Task exception")
+            e.SetObserved()
+        End Sub
+
         Private Sub OnThemeChanged(sender As Object, e As EventArgs)
             ' LOAD-MODIFY-SAVE: skin/palette lang ang binabago dito. Kung bagong ThemeSettings
             ' ang isasave, mabubura ang FontSize, RoundedCorners at Favorites ng Theme screen.
@@ -165,6 +199,11 @@ Namespace My
             ' Kung hindi (o wala pang settings sa PC na ito), lalabas ang Connection Setup screen na may
             ' malinaw na paliwanag. Exit doon = sarado ang app.
             If Not Global.Payroll.ConnectionGate.EnsureConnected() Then
+                Environment.Exit(0)
+            End If
+
+            ' 🔥 #9 SCHEMA VERSION CHECK - naabot na ang DB; tama na ba ang schema para sa version na ito ng app?
+            If Not Global.Payroll.ConnectionGate.EnsureSchemaUpToDate() Then
                 Environment.Exit(0)
             End If
 

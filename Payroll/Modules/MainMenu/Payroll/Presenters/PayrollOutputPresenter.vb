@@ -1,4 +1,5 @@
 Imports Payroll.GlobalShared.Constants
+Imports Payroll.GlobalShared.Logging
 Imports Payroll.GlobalShared.Models
 Imports Payroll.PayrollProcessing.Services
 Imports Payroll.PayrollProcessing.Views
@@ -78,8 +79,12 @@ Namespace PayrollProcessing.Presenters
                 _view.ShowMessage($"Saved: {path}" & Environment.NewLine &
                                   $"Employees: {plan.Rows.Count}    Total: {plan.TotalAmount:N2}" &
                                   If(plan.Skipped.Count > 0, Environment.NewLine & $"Skipped: {plan.Skipped.Count}", ""))
-            Catch ex As Exception
+            Catch ex As PayrollInputValidationException
                 _view.ShowError(ex.Message)
+            Catch ex As Exception
+                ' #7: hindi inaasahan -> i-log para may bakas (Ref); parehong mensahe pa rin sa screen + Ref
+                Dim refId = AppLog.Error(ex, $"Payroll Output > Export ({kind}), cutoffs: {String.Join(",", cutoffIds)}")
+                _view.ShowError(ex.Message & Environment.NewLine & Environment.NewLine & $"(Ref {refId} - saved in the log file)")
             End Try
         End Function
 
@@ -149,8 +154,11 @@ Namespace PayrollProcessing.Presenters
                                   If(result.LoansCompleted > 0, Environment.NewLine & $"Loans completed: {result.LoansCompleted}", ""))
 
                 Await LoadAsync()
-            Catch ex As Exception
+            Catch ex As PayrollInputValidationException
                 _view.ShowError(ex.Message)
+            Catch ex As Exception
+                Dim refId = AppLog.Error(ex, $"Payroll Output > Post, cutoffs: {String.Join(",", cutoffIds)}, payDate: {payDate}")
+                _view.ShowError(ex.Message & Environment.NewLine & Environment.NewLine & $"(Ref {refId} - saved in the log file)")
             End Try
         End Function
 

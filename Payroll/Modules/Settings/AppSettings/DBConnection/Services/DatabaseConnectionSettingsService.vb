@@ -109,6 +109,9 @@ Namespace DBConnection.Services
                 Throw New UnauthorizedAccessException(AppDataPaths.NeedsAdminMessage("the database connection settings"), ex)
             End Try
 
+            ' #12: bagong settings -> linisin ang naka-cache na connection string ng app.
+            Global.Payroll.GlobalShared.Database.AppConfiguration.InvalidateConnectionCache()
+
         End Sub
 
         Public Function GetDecryptedSqlPassword(settings As Models.DatabaseConnectionSettings) As String _

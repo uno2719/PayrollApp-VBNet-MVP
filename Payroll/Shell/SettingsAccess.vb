@@ -110,6 +110,24 @@ Public Module ConnectionGate
         End Using
     End Function
 
+    ''' <summary>
+    ''' #9: Pagkatapos maabot ang DB - tama na ba ang schema para sa version na ito ng app?
+    ''' True = tuloy sa Login. False = pinili ng user na huwag ituloy.
+    ''' </summary>
+    Public Function EnsureSchemaUpToDate() As Boolean
+        Dim r = SchemaVersionCheck.Run()
+        If r.IsOk Then Return True
+
+        Dim answer = XtraMessageBox.Show(SchemaVersionCheck.BuildMessage(r), "PACSPORTS Payroll - Database update needed",
+                                         MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2)
+        If answer = DialogResult.Yes Then
+            Global.Payroll.GlobalShared.Logging.AppLog.Warn(
+                $"User continued with an outdated database (missing {r.RequiredScript}, tableMissing={r.TableMissing}).", "SchemaVersionCheck")
+            Return True
+        End If
+        Return False
+    End Function
+
     ''' <summary>Galing sa Login kapag DB error ang nangyari habang nagla-login.</summary>
     Public Sub ShowFromLogin(owner As IWin32Window)
         Dim result = RunCheckWithWaitForm()

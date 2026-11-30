@@ -34,6 +34,9 @@ Namespace GlobalShared.Database
     Public Module DbStartupCheck
 
         Public Function Run(Optional timeoutSeconds As Integer = 6) As DbCheckResult
+            ' #12: laging basahin ulit ang settings dito (baka binago sa labas ng app bago mag-Retry).
+            AppConfiguration.InvalidateConnectionCache()
+
             Dim info = AppConfiguration.Describe()
             Dim result As New DbCheckResult With {.Server = info.Server, .Database = info.Database, .Source = info.Source}
 
