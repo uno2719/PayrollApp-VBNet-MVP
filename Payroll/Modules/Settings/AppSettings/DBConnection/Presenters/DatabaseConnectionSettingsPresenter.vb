@@ -126,9 +126,15 @@ Namespace DBConnection.Presenters
 
                 Dim settings = BuildSettingsFromView()
 
-                _settingsService.Save(
-                    settings,
-                    _view.SqlPassword)
+                Try
+                    _settingsService.Save(
+                        settings,
+                        _view.SqlPassword)
+                Catch ex As UnauthorizedAccessException
+                    ' Nasa C:\ProgramData na ang settings: administrator lang ang unang makakapag-setup.
+                    _view.ShowError(ex.Message)
+                    Return
+                End Try
 
                 _savedServer = If(settings.ServerAddress, String.Empty).Trim()
                 _savedDatabase = If(settings.DatabaseName, String.Empty).Trim()

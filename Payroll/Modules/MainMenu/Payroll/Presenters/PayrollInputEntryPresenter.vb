@@ -1,6 +1,7 @@
 ﻿Imports Payroll.PayrollProcessing.Models
 Imports Payroll.PayrollProcessing.Services
 Imports Payroll.PayrollProcessing.Views
+Imports Payroll.GlobalShared.Models
 
 Namespace PayrollProcessing.Presenters
 
@@ -66,19 +67,24 @@ Namespace PayrollProcessing.Presenters
             _view.DisplayEligibilityWarnings(sheet.Warnings)
         End Function
 
-        Public Async Function SaveAsync() As Task
+        ''' <summary>Save button: sine-save ang grid (walang computation). True kapag na-save.</summary>
+        Public Async Function SaveAsync() As Task(Of Boolean)
             Dim cutoffId = _view.GetSelectedCutoffId()
             If Not cutoffId.HasValue Then
                 _view.ShowError("Please select a Cutoff first.")
-                Return
+                Return False
             End If
 
             Try
                 Dim table = _view.GetEditedData()
+                If table Is Nothing Then Return False
                 Await _service.SaveInputDataAsync(cutoffId.Value, table, _columns, _userName)
+                _view.MarkSaved()
                 _view.ShowMessage("Saved successfully.")
+                Return True
             Catch ex As PayrollInputValidationException
                 _view.ShowError(ex.Message)
+                Return False
             End Try
         End Function
 
@@ -97,6 +103,7 @@ Namespace PayrollProcessing.Presenters
             Try
                 Dim table = _view.GetEditedData()
                 Await _service.SaveInputDataAsync(cutoffId.Value, table, _columns, _userName)
+                _view.MarkSaved()
 
                 Dim preview = Await _processService.BuildAsync(cutoffId.Value)
 
@@ -139,6 +146,95 @@ Namespace PayrollProcessing.Presenters
             Catch ex As PayrollInputValidationException
                 _view.ShowError(ex.Message)
             End Try
+        End Function
+
+        ' =============================================
+        ' EXCEL: Export template / Import
+        ' =============================================
+
+        Private _importService As PayrollInputImportService
+
+        Private ReadOnly Property ImportService As PayrollInputImportService
+            Get
+                If _importService Is Nothing Then _importService = New PayrollInputImportService(_service)
+                Return _importService
+            End Get
+        End Property
+
+        ''' <summary>Ang napiling cutoff (bukas pa para sa input). Nothing kapag wala.</summary>
+        Private Async Function GetSelectedCutoffAsync() As Task(Of CutoffModel)
+            Dim cutoffId = _view.GetSelectedCutoffId()
+            If Not cutoffId.HasValue Then
+                _view.ShowError("Please select a Cutoff first.")
+                Return Nothing
+            End If
+            Dim cutoffs = Await _service.GetCutoffsAsync()
+            Dim cutoff = cutoffs.FirstOrDefault(Function(c) c.CutoffID = cutoffId.Value)
+            If cutoff Is Nothing Then _view.ShowError("The selected cutoff is no longer open for input.")
+            Return cutoff
+        End Function
+
+        ''' <summary>Kapag may hindi pa naka-save sa grid: itanong kung ise-save muna. False = huwag ituloy.</summary>
+        Private Async Function EnsureSavedAsync() As Task(Of Boolean)
+            If Not _view.HasUnsavedChanges Then Return True
+            If Not _view.AskConfirm("You have unsaved changes in the grid." & Environment.NewLine & Environment.NewLine &
+                                    "Save them first? (Cancel = stop, nothing is changed.)", "Unsaved changes") Then Return False
+            Return Await SaveAsync()
+        End Function
+
+        ''' <summary>Excel > Export template: ang cutoff na ito, naka-list na ang employees, naka-prefill ang naka-save na inputs.</summary>
+        Public Async Function ExportTemplateAsync() As Task
+            Dim cutoff = Await GetSelectedCutoffAsync()
+            If cutoff Is Nothing Then Return
+            If Not Await EnsureSavedAsync() Then Return
+
+            Dim fileName = $"PayrollInput_{cutoff.CycleType}_{cutoff.CutoffStart:yyyyMMdd}-{cutoff.CutoffEnd:yyyyMMdd}.xlsx"
+            Dim path = _view.PromptSaveExcelFile(fileName)
+            If String.IsNullOrWhiteSpace(path) Then Return
+
+            Try
+                Dim count = Await ImportService.ExportTemplateAsync(path, cutoff, _columns, _view.GetVisibleColumnCodes(), _userName)
+                _view.ShowMessage($"Template saved ({count} employee(s)):" & Environment.NewLine & path & Environment.NewLine & Environment.NewLine &
+                                  "Fill it in, then use Excel > Import. The columns are the ones shown in the grid " &
+                                  "(use Columns... to show more before exporting).")
+            Catch ex As IO.IOException
+                _view.ShowError("Can't save the file. If it is open in Excel, close it first." & Environment.NewLine & ex.Message)
+            End Try
+        End Function
+
+        ''' <summary>Excel > Import: preview/validation sa form; kapag na-import (na-save na), reload + tanong kung ipo-Process.</summary>
+        Public Async Function ImportAsync() As Task
+            Dim cutoff = Await GetSelectedCutoffAsync()
+            If cutoff Is Nothing Then Return
+            If Not Await EnsureSavedAsync() Then Return
+
+            Dim basicColumn = Await _service.GetBasicDaysColumnAsync()
+            Dim known As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+            For Each c In _catalogColumns
+                known.Add(c.ColumnName)
+            Next
+            For Each c In _columns
+                known.Add(c.ColumnName)
+            Next
+            If basicColumn IsNot Nothing Then known.Add(basicColumn.ColumnName)
+
+            Dim context As New PayrollInputImportContext With {
+                .Cutoff = cutoff,
+                .Columns = _columns,
+                .BasicCode = basicColumn?.ColumnName,
+                .KnownCodes = known,
+                .Service = ImportService,
+                .UserName = _userName
+            }
+
+            If Not _view.ShowImportDialog(context) Then Return
+
+            ' Na-save na: i-reload ang grid, saka itanong kung ipo-Process na.
+            Await LoadCutoffDataAsync(cutoff.CutoffID)
+            If _view.AskConfirm("The inputs were imported and saved." & Environment.NewLine & Environment.NewLine &
+                                "Process this cutoff now?", "Process") Then
+                Await ProcessAsync()
+            End If
         End Function
 
     End Class

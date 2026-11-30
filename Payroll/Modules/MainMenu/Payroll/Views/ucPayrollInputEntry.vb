@@ -21,8 +21,23 @@ Public Class ucPayrollInputEntry
     Private _fixHints As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
     Private _catalogColumnNames As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
 
+    ' May binago sa grid na hindi pa naka-save (para sa Excel Export/Import)
+    Private _isDirty As Boolean = False
+    Private _excelMenu As DevExpress.Utils.Menu.DXPopupMenu
+    Private _miImport As DevExpress.Utils.Menu.DXMenuItem
+
     Public Sub New()
         InitializeComponent()
+        SetupExcelMenu()
+    End Sub
+
+    ' Excel ▾ : Export template / Import
+    Private Sub SetupExcelMenu()
+        _excelMenu = New DevExpress.Utils.Menu.DXPopupMenu()
+        _excelMenu.Items.Add(New DevExpress.Utils.Menu.DXMenuItem("Export template (this cutoff)...", AddressOf OnExportTemplateClick))
+        _miImport = New DevExpress.Utils.Menu.DXMenuItem("Import from Excel...", AddressOf OnImportClick)
+        _excelMenu.Items.Add(_miImport)
+        btnExcel.DropDownControl = _excelMenu
     End Sub
 
     Public Sub SetPresenter(presenter As PayrollInputEntryPresenter)
@@ -49,7 +64,50 @@ Public Class ucPayrollInputEntry
 
     Public Overrides Async Function LoadFormAsync() As Task Implements IAsyncLoadable.LoadFormAsync
         Await _presenter.LoadAsync()
+
+        ' View Only: puwedeng mag-Export, pero hindi mag-Save o mag-Import
+        btnSave.Enabled = HasEditAccess
+        _miImport.Enabled = HasEditAccess
     End Function
+
+    Private Async Sub btnSave_Click(sender As Object, e As EventArgs) Handles btnSave.Click
+        ShowLoading()
+        Try
+            Await _presenter.SaveAsync()
+        Finally
+            HideLoading()
+        End Try
+    End Sub
+
+    ' WALANG ShowLoading sa simula ng Excel handlers: may mga dialog sa daan (Save As, Import form, tanong).
+    ' Ang overlay ay ipinapakita lang habang may ginagawang mahaba (pagsulat ng file / reload),
+    ' at laging NAKASARA bago magbukas ng anumang dialog. Task.Yield: hintaying magsara muna ang Excel menu.
+    Private Async Sub OnExportTemplateClick(sender As Object, e As EventArgs)
+        Await Task.Yield()
+        Try
+            Await _presenter.ExportTemplateAsync()
+        Catch ex As Exception
+            ShowError("Can't export the template: " & ex.Message)
+        Finally
+            HideLoading()
+        End Try
+    End Sub
+
+    Private Async Sub OnImportClick(sender As Object, e As EventArgs)
+        Await Task.Yield()
+        Try
+            Await _presenter.ImportAsync()
+        Catch ex As Exception
+            ShowError(ex.Message)
+        Finally
+            HideLoading()
+        End Try
+    End Sub
+
+    Private Sub gridView_CellValueChanged(sender As Object, e As DevExpress.XtraGrid.Views.Base.CellValueChangedEventArgs) _
+        Handles gridView.CellValueChanged
+        _isDirty = True
+    End Sub
 
     Private Async Sub cboCutoff_EditValueChanged(sender As Object, e As EventArgs) Handles cboCutoff.EditValueChanged
         If _loadingCutoffs Then Return
@@ -191,6 +249,7 @@ Public Class ucPayrollInputEntry
 
     Public Sub DisplayData(table As DataTable) Implements IPayrollInputEntryView.DisplayData
         _table = table
+        _isDirty = False
         gridControl.DataSource = _table
         ShowColumnsWithFixHints()
         UpdateCloseButton()
@@ -304,11 +363,61 @@ Public Class ucPayrollInputEntry
         Return answer = DialogResult.Yes
     End Function
 
+    Public ReadOnly Property HasUnsavedChanges As Boolean Implements IPayrollInputEntryView.HasUnsavedChanges
+        Get
+            gridView.CloseEditor()
+            gridView.UpdateCurrentRow()
+            Return _isDirty AndAlso _table IsNot Nothing
+        End Get
+    End Property
+
+    Public Sub MarkSaved() Implements IPayrollInputEntryView.MarkSaved
+        _isDirty = False
+    End Sub
+
+    Public Function GetVisibleColumnCodes() As List(Of String) Implements IPayrollInputEntryView.GetVisibleColumnCodes
+        Dim codes As New List(Of String)
+        For Each c As DevExpress.XtraGrid.Columns.GridColumn In gridView.VisibleColumns
+            If _catalogColumnNames.Contains(c.FieldName) Then codes.Add(c.FieldName)
+        Next
+        Return codes
+    End Function
+
+    Public Function PromptSaveExcelFile(defaultFileName As String) As String Implements IPayrollInputEntryView.PromptSaveExcelFile
+        HideLoading()
+        ' May OWNER na ang dialog (ang form na ito). Dati walang owner: ang "active window" ang ginagawang
+        ' parent, at puwedeng iyon ang overlay na kasasara lang -> AccessViolationException (hula, tingnan sa chat).
+        Using dlg As New SaveFileDialog With {
+            .Title = "Save Payroll Input template",
+            .Filter = "Excel Files (*.xlsx)|*.xlsx",
+            .FileName = defaultFileName,
+            .DefaultExt = "xlsx",
+            .AddExtension = True,
+            .OverwritePrompt = True
+        }
+            If dlg.ShowDialog(FindForm()) <> DialogResult.OK Then Return Nothing
+            ShowLoading()   ' habang isinusulat ang file
+            Return dlg.FileName
+        End Using
+    End Function
+
+    Public Function ShowImportDialog(context As PayrollProcessing.Services.PayrollInputImportContext) As Boolean _
+        Implements IPayrollInputEntryView.ShowImportDialog
+        HideLoading()
+        Using f As New frmPayrollInputImport(context)
+            Dim imported = f.ShowDialog(FindForm()) = DialogResult.OK
+            If imported Then ShowLoading()
+            Return imported
+        End Using
+    End Function
+
     Public Sub DisplayInfo(message As String) Implements IPayrollInputEntryView.ShowMessage
+        HideLoading()   ' huwag ipakita ang message box sa ibabaw ng overlay
         ShowMessage(message)
     End Sub
 
     Public Sub DisplayValidationError(message As String) Implements IPayrollInputEntryView.ShowError
+        HideLoading()   ' huwag ipakita ang message box sa ibabaw ng overlay
         ShowError(message)
     End Sub
 

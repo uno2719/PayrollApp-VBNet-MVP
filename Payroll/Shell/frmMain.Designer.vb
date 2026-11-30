@@ -300,7 +300,7 @@ Partial Class frmMain
         aceSettingsStatutory.Name = "aceSettingsStatutory"
         aceSettingsStatutory.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
         aceSettingsStatutory.Tag = "settings_Statutory"
-        aceSettingsStatutory.Text = "Statutory"
+        aceSettingsStatutory.Text = "Statutory Settings"
         ' 
         ' aceSettingsPayroll
         ' 
@@ -311,7 +311,7 @@ Partial Class frmMain
         aceSettingsPayroll.Name = "aceSettingsPayroll"
         aceSettingsPayroll.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
         aceSettingsPayroll.Tag = "settings_Payroll"
-        aceSettingsPayroll.Text = "Payroll"
+        aceSettingsPayroll.Text = "Payroll Settings"
         ' 
         ' AccordionControlSeparator9
         ' 

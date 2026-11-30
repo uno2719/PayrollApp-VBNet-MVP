@@ -2,6 +2,7 @@
 Imports DevExpress.XtraEditors
 Imports DevExpress.XtraEditors.Controls
 Imports Payroll.SettingsSecurity.Services
+Imports Payroll.GlobalShared.Database
 Imports Payroll.Login.Presenters
 Imports Payroll.Login.Views
 
@@ -104,6 +105,10 @@ Public Class frmLogin
     Private Sub ApplyVersionLabel()
         Dim version = My.Application.Info.Version
         lblVersion.Text = $"v{version.Major}.{version.Minor}.{version.Build} — Internal use only"
+
+        ' Para malaman kung LOCAL o SERVER ang gamit (i-hover ang version). Walang password dito.
+        Dim db = AppConfiguration.Describe()
+        lblVersion.ToolTip = $"Database: {db.Server} / {db.Database}"
     End Sub
 
     ' FIXED na brand color ng left panel - hindi na ito sumusunod sa skin/theme,
@@ -147,7 +152,15 @@ Public Class frmLogin
         Try
             Await _presenter.LoginAsync()
         Catch ex As Exception
-            ShowError("An unexpected error occurred. Please try again.")
+            If DbStartupCheck.IsConnectionProblem(ex) Then
+                ' Hindi maabot ang database: ipakita ang dahilan at ang Connection Setup screen,
+                ' hindi ang generic na "unexpected error".
+                ShowError("Can't connect to the database. See the details, or contact your Database Administrator.")
+                ConnectionGate.ShowFromLogin(Me)
+                ApplyVersionLabel()
+            Else
+                ShowError("An unexpected error occurred. Please try again.")
+            End If
         Finally
             btnLogin.Enabled = True
         End Try
@@ -181,38 +194,10 @@ Public Class frmLogin
         End If
     End Sub
 
+    ' Iisang PIN flow na rin ang gamit ng Connection Setup screen (Shell/SettingsAccess.vb).
     Private Sub TryOpenSettingsPinPrompt()
-        Dim pinService As New SettingsPinService()
-
-        If Not pinService.HasPin() Then
-            XtraMessageBox.Show(
-                "No Settings PIN has been set yet. Please use " &
-                "--set-settings-pin from the command line first.",
-                "Application Settings",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Warning)
-            Return
-        End If
-
-        Using pinPrompt As New frmSettingsPinPrompt()
-            If pinPrompt.ShowDialog() = DialogResult.OK Then
-
-                If pinService.VerifyPin(pinPrompt.EnteredPin) Then
-                    Dim settingsView = AppComposition.BuildDatabaseConnectionSettingsView(allowEdit:=True)
-
-                    Using dlg As New frmDatabaseConnectionSettingsDialog(settingsView)
-                        dlg.ShowDialog()
-                    End Using
-                Else
-                    XtraMessageBox.Show(
-                        "Incorrect PIN.",
-                        "Application Settings",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error)
-                End If
-
-            End If
-        End Using
+        SettingsAccess.OpenDatabaseSettingsWithPin(Me)
+        ApplyVersionLabel()   ' baka nagbago ang Server/DB (tooltip)
     End Sub
 
 End Class

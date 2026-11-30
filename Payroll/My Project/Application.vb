@@ -72,6 +72,9 @@ Namespace My
             ' connection settings mo.
             '
             '     Payroll.exe --set-settings-pin 2468
+            '
+            ' Kailangang "Run as administrator" ang Command Prompt. Naka-save na ito sa
+            ' C:\ProgramData\PayrollApp (isa bawat PC, para sa lahat ng Windows user).
             If commandLineArgs.Contains("--set-settings-pin") Then
                 Dim argIndex = commandLineArgs.IndexOf("--set-settings-pin")
 
@@ -83,6 +86,20 @@ Namespace My
                     MessageBox.Show(
                         "Invalid format. Usage: --set-settings-pin <PIN>",
                         "Set Settings PIN - Error")
+                End If
+
+                Environment.Exit(0)
+            End If
+
+            ' 🔥 DATABASE SETTINGS (Administrator) - para sa unang setup ng bagong PC, walang PIN na kailangan
+            ' dahil "Run as administrator" na ang Command Prompt:
+            '     Payroll.exe --db-settings
+            If commandLineArgs.Contains("--db-settings") Then
+                Dim problem = SettingsSecurity.Services.SettingsPinTool.PrepareDbSettingsCommand()
+                If problem IsNot Nothing Then
+                    MessageBox.Show(problem, "Database Settings - Error")
+                Else
+                    Global.Payroll.SettingsAccess.OpenDatabaseSettingsDialog(Nothing)
                 End If
 
                 Environment.Exit(0)
@@ -143,6 +160,13 @@ Namespace My
         ' para maayos na naka-wire ang Repository -> Service -> Presenter -> View
         Protected Overrides Sub OnCreateMainForm()
             Dim loggedIn As Boolean = False
+
+            ' 🔥 FIRST-RUN / CONNECTION CHECK - bago ang Login, sinusubukan muna kung maaabot ang database.
+            ' Kung hindi (o wala pang settings sa PC na ito), lalabas ang Connection Setup screen na may
+            ' malinaw na paliwanag. Exit doon = sarado ang app.
+            If Not Global.Payroll.ConnectionGate.EnsureConnected() Then
+                Environment.Exit(0)
+            End If
 
             Do
                 Using loginForm As frmLogin = AppComposition.BuildLoginForm()

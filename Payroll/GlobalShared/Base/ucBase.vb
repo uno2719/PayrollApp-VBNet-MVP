@@ -166,13 +166,19 @@ Namespace GlobalShared.Base
             RaiseEvent BreadcrumbChanged(Me, EventArgs.Empty)
         End Sub
 
+        ' Iisang overlay lang sa isang pagkakataon, at ligtas tawagin nang paulit-ulit ang HideLoading:
+        ' dati, hindi ni-reset ang _handle kaya puwedeng ma-close nang dalawang beses ang parehong overlay,
+        ' o may maiwang overlay na bukas kapag dalawang beses na-ShowLoading.
         Public Sub ShowLoading() Implements IBaseView.ShowLoading
+            If _handle IsNot Nothing Then Return
             _handle = SplashScreenManager.ShowOverlayForm(Me)
         End Sub
 
         Public Sub HideLoading() Implements IBaseView.HideLoading
-            If _handle IsNot Nothing Then
-                SplashScreenManager.CloseOverlayForm(_handle)
+            Dim h = _handle
+            _handle = Nothing
+            If h IsNot Nothing Then
+                SplashScreenManager.CloseOverlayForm(h)
             End If
         End Sub
 

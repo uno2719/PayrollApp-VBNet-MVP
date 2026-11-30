@@ -1,5 +1,6 @@
 ﻿Imports System.IO
 Imports System.Text.Json
+Imports Payroll.GlobalShared.Helpers
 Imports Payroll.GlobalShared.Services
 
 Namespace SettingsSecurity.Services
@@ -7,21 +8,18 @@ Namespace SettingsSecurity.Services
     ' Naka-hash (hindi encrypted/reversible) ang PIN dito - kailangan lang
     ' natin i-VERIFY kung tugma, hindi natin kailangang "ibalik" ang plain
     ' PIN kahit kailan. Parehong PBKDF2 approach gaya ng password ng users.
+    '
+    ' Nasa C:\ProgramData\PayrollApp\settingspin.json (isa bawat PC, tingnan ang AppDataPaths).
+    ' Read lang ito ng ordinaryong Windows user, kaya ang app na naka-"Run as administrator"
+    ' lang ang makakapag-set o makakapagpalit ng PIN. Hindi na binabasa ang lumang PIN sa %APPDATA%.
     Public Class SettingsPinService
         Implements ISettingsPinService
 
         Private ReadOnly _filePath As String
 
         Public Sub New()
-            Dim folder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "PayrollApp")
-
-            If Not Directory.Exists(folder) Then
-                Directory.CreateDirectory(folder)
-            End If
-
-            _filePath = Path.Combine(folder, "settingspin.json")
+            ' Huwag gumawa ng folder dito: ang elevated SetPin lang ang gumagawa at nagse-secure nito.
+            _filePath = AppDataPaths.MachineFile(AppDataPaths.PinFileName)
         End Sub
 
         Public Function HasPin() As Boolean Implements ISettingsPinService.HasPin
@@ -35,7 +33,10 @@ Namespace SettingsSecurity.Services
             Return PasswordHasher.VerifyPassword(enteredPin, stored.PinHash, stored.PinSalt)
         End Function
 
+        ''' <summary>Elevated lang (Run as administrator). Kung hindi, UnauthorizedAccessException.</summary>
         Public Sub SetPin(newPin As String) Implements ISettingsPinService.SetPin
+            AppDataPaths.EnsureSecuredMachineFolder()
+
             Dim hashResult = PasswordHasher.HashPassword(newPin)
 
             Dim pin As New Models.SettingsPin With {
@@ -57,7 +58,7 @@ Namespace SettingsSecurity.Services
                 End If
 
                 Dim json = File.ReadAllText(_filePath)
-                Return JsonSerializer.Deserialize(Of Models.SettingsPin)(json)
+                Return If(JsonSerializer.Deserialize(Of Models.SettingsPin)(json), New Models.SettingsPin())
             Catch ex As Exception
                 Return New Models.SettingsPin()
             End Try

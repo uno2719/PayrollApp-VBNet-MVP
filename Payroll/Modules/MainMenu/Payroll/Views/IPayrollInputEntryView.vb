@@ -36,6 +36,21 @@ Namespace PayrollProcessing.Views
         Sub ShowMessage(message As String)
         Sub ShowError(message As String)
 
+        ''' <summary>May binago sa grid na hindi pa naka-save.</summary>
+        ReadOnly Property HasUnsavedChanges As Boolean
+
+        ''' <summary>Tinatawag pagkatapos ma-save ang grid (Save / Process).</summary>
+        Sub MarkSaved()
+
+        ''' <summary>Mga code ng column na nakikita ngayon sa grid (para sa Export template).</summary>
+        Function GetVisibleColumnCodes() As List(Of String)
+
+        ''' <summary>Save dialog para sa Excel. Nothing kapag Cancel.</summary>
+        Function PromptSaveExcelFile(defaultFileName As String) As String
+
+        ''' <summary>Binubuksan ang Import form. True kapag may na-import (na-save na).</summary>
+        Function ShowImportDialog(context As Services.PayrollInputImportContext) As Boolean
+
     End Interface
 
 End Namespace

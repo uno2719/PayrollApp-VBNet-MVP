@@ -41,7 +41,9 @@
     <Content Include="App.config">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="appsettings.json">
+    <!-- appsettings.json = developer fallback LANG (wala na sa repo, naka-.gitignore). Kinokopya lang
+         kapag Debug build at kapag may file sa PC mo, kaya hindi ito kasama sa Release/Publish. -->
+    <Content Include="appsettings.json" Condition="Exists('appsettings.json') And '$(Configuration)' == 'Debug'">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="App_Logo.ico" />

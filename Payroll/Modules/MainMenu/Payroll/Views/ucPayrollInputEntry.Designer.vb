@@ -20,6 +20,8 @@ Partial Class ucPayrollInputEntry
         PanelControl1 = New DevExpress.XtraEditors.PanelControl()
         btnColumns = New DevExpress.XtraEditors.SimpleButton()
         btnProcess = New DevExpress.XtraEditors.SimpleButton()
+        btnSave = New DevExpress.XtraEditors.SimpleButton()
+        btnExcel = New DevExpress.XtraEditors.DropDownButton()
         btnCloseCutoff = New DevExpress.XtraEditors.SimpleButton()
         cboCutoff = New DevExpress.XtraEditors.LookUpEdit()
         lblCutoff = New DevExpress.XtraEditors.LabelControl()
@@ -42,6 +44,8 @@ Partial Class ucPayrollInputEntry
         '
         PanelControl1.Controls.Add(btnColumns)
         PanelControl1.Controls.Add(btnProcess)
+        PanelControl1.Controls.Add(btnSave)
+        PanelControl1.Controls.Add(btnExcel)
         PanelControl1.Controls.Add(btnCloseCutoff)
         PanelControl1.Controls.Add(cboCutoff)
         PanelControl1.Controls.Add(lblCutoff)
@@ -80,24 +84,24 @@ Partial Class ucPayrollInputEntry
         cboCutoff.Location = New System.Drawing.Point(348, 25)
         cboCutoff.Name = "cboCutoff"
         cboCutoff.Properties.NullText = "Select a Cutoff..."
-        cboCutoff.Size = New System.Drawing.Size(280, 20)
+        cboCutoff.Size = New System.Drawing.Size(240, 20)
         cboCutoff.TabIndex = 2
         '
         ' btnProcess
         '
         btnProcess.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right
-        btnProcess.Location = New System.Drawing.Point(876, 20)
+        btnProcess.Location = New System.Drawing.Point(896, 20)
         btnProcess.Name = "btnProcess"
-        btnProcess.Size = New System.Drawing.Size(100, 25)
+        btnProcess.Size = New System.Drawing.Size(90, 25)
         btnProcess.TabIndex = 3
         btnProcess.Text = "Process"
         '
         ' btnCloseCutoff - lumalabas lang kapag Draft ang cutoff at walang empleyadong lumabas
         '
-        btnCloseCutoff.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right
-        btnCloseCutoff.Location = New System.Drawing.Point(744, 20)
+        btnCloseCutoff.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left
+        btnCloseCutoff.Location = New System.Drawing.Point(596, 20)
         btnCloseCutoff.Name = "btnCloseCutoff"
-        btnCloseCutoff.Size = New System.Drawing.Size(124, 25)
+        btnCloseCutoff.Size = New System.Drawing.Size(118, 25)
         btnCloseCutoff.TabIndex = 5
         btnCloseCutoff.Text = "Close this cutoff"
         btnCloseCutoff.Visible = False
@@ -105,11 +109,30 @@ Partial Class ucPayrollInputEntry
         ' btnColumns
         '
         btnColumns.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right
-        btnColumns.Location = New System.Drawing.Point(984, 20)
+        btnColumns.Location = New System.Drawing.Point(994, 20)
         btnColumns.Name = "btnColumns"
-        btnColumns.Size = New System.Drawing.Size(100, 25)
+        btnColumns.Size = New System.Drawing.Size(90, 25)
         btnColumns.TabIndex = 4
         btnColumns.Text = "Columns..."
+        '
+        ' btnSave - sine-save ang grid nang hindi nagko-compute (ang Process ay save + compute)
+        '
+        btnSave.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right
+        btnSave.Location = New System.Drawing.Point(808, 20)
+        btnSave.Name = "btnSave"
+        btnSave.Size = New System.Drawing.Size(80, 25)
+        btnSave.TabIndex = 6
+        btnSave.Text = "Save"
+        '
+        ' btnExcel - Export template / Import (ang menu ay ginagawa sa ucPayrollInputEntry.vb)
+        '
+        btnExcel.ActAsDropDown = True
+        btnExcel.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right
+        btnExcel.Location = New System.Drawing.Point(720, 20)
+        btnExcel.Name = "btnExcel"
+        btnExcel.Size = New System.Drawing.Size(80, 25)
+        btnExcel.TabIndex = 7
+        btnExcel.Text = "Excel"
         '
         ' gridControl
         '
@@ -182,6 +205,8 @@ Partial Class ucPayrollInputEntry
     Friend WithEvents lblCutoff As DevExpress.XtraEditors.LabelControl
     Friend WithEvents cboCutoff As DevExpress.XtraEditors.LookUpEdit
     Friend WithEvents btnProcess As DevExpress.XtraEditors.SimpleButton
+    Friend WithEvents btnSave As DevExpress.XtraEditors.SimpleButton
+    Friend WithEvents btnExcel As DevExpress.XtraEditors.DropDownButton
     Friend WithEvents btnCloseCutoff As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents btnColumns As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents gridControl As DevExpress.XtraGrid.GridControl
