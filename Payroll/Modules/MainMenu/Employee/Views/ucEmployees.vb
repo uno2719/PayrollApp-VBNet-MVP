@@ -200,7 +200,65 @@ Public Class ucEmployees
 
         ApplyReadOnlyMode(wbpMainCommands)
 
+        ' Bulk Import (Excel): button sa header ng Masterlist group
+        SetupImportButton()
+
     End Function
+
+    ' =============================================
+    ' BULK IMPORT (Excel)
+    ' =============================================
+    Private _btnImport As DevExpress.XtraEditors.SimpleButton
+    Private _importIcon As Image
+
+    ''' <summary>
+    ''' Maliit na "Import" button (16px icon, walang text) sa KANANG dulo ng header ng Masterlist group.
+    ''' Hindi naka-Dock (Anchor Top/Right lang), kaya nakapatong ito sa header at hindi nagagalaw ang
+    ''' layout ng grid/filter. Code lang, walang Designer change. Lalabas lang kung may Edit sa
+    ''' Employee Profile at Employee Salary.
+    ''' </summary>
+    Private Sub SetupImportButton()
+        If _btnImport IsNot Nothing Then Return
+        If Not Employee.Services.EmployeeImportService.CanImport() Then Return
+
+        _importIcon = New Bitmap(My.Resources.icon_add_personel_24, New Size(16, 16))
+
+        _btnImport = New DevExpress.XtraEditors.SimpleButton() With {
+            .Name = "btnImportEmployees",
+            .Text = String.Empty,
+            .ToolTip = "Import employees from Excel (bulk)",
+            .Size = New Size(22, 20),
+            .Anchor = AnchorStyles.Top Or AnchorStyles.Right,
+            .PaintStyle = DevExpress.XtraEditors.Controls.PaintStyles.Light,
+            .TabStop = False
+        }
+        _btnImport.ImageOptions.Image = _importIcon
+        _btnImport.ImageOptions.Location = DevExpress.XtraEditors.ImageLocation.MiddleCenter
+
+        ' Kanang dulo ng header: ang header ay ang espasyo sa itaas ng DisplayRectangle ng group
+        Dim headerHeight = Math.Max(_btnImport.Height + 2, grpMasterlist.DisplayRectangle.Top)
+        _btnImport.Location = New Point(grpMasterlist.Width - _btnImport.Width - 4,
+                                        Math.Max(1, (headerHeight - _btnImport.Height) \ 2))
+        grpMasterlist.Controls.Add(_btnImport)
+        _btnImport.BringToFront()
+
+        AddHandler _btnImport.Click, AddressOf btnImportEmployees_Click
+    End Sub
+
+    Private Async Sub btnImportEmployees_Click(sender As Object, e As EventArgs)
+        If _currentState <> FormState.Idle Then
+            XtraMessageBox.Show(FindForm(), "Save or cancel the current entry first.", "Import Employees",
+                                MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Return
+        End If
+
+        Using frm As New frmEmployeeImport()
+            frm.ShowDialog(FindForm())
+            If frm.ImportedCount > 0 Then
+                Await LoadEmployeeListAsync()
+            End If
+        End Using
+    End Sub
 
     Public Overrides ReadOnly Property ModuleCode As String
         Get

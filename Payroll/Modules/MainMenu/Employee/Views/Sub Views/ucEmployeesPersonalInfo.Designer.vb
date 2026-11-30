@@ -627,7 +627,7 @@ Partial Class ucEmployeesPersonalInfo
         LayoutControlItem7.OptionsCustomization.AllowDrag = DevExpress.XtraLayout.ItemDragDropMode.Disable
         LayoutControlItem7.OptionsCustomization.AllowDrop = DevExpress.XtraLayout.ItemDragDropMode.UseParentOptions
         LayoutControlItem7.Size = New Size(514, 26)
-        LayoutControlItem7.Text = "* Email Address"
+        LayoutControlItem7.Text = "Email Address"
         LayoutControlItem7.TextSize = New Size(131, 16)
         ' 
         ' LayoutControlItem8
@@ -1014,4 +1014,4 @@ Partial Class ucEmployeesPersonalInfo
     Friend WithEvents EmptySpaceItem9 As DevExpress.XtraLayout.EmptySpaceItem
     Friend WithEvents DxValidationProvider1 As DevExpress.XtraEditors.DXErrorProvider.DXValidationProvider
 
-End Class
+End Class

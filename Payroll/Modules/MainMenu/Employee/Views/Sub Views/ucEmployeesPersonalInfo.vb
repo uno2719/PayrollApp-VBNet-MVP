@@ -11,7 +11,24 @@ Public Class ucEmployeesPersonalInfo
     Public Sub New()
         InitializeComponent()
 
+        ' Email ay optional na: blangko = OK, may laman = dapat valid (papalit sa "Contains @" rule ng Designer)
+        DxValidationProvider1.SetValidationRule(txtEmailAdd, New OptionalEmailRule())
     End Sub
+
+    ''' <summary>Blangko = valid; may laman = dapat mukhang email (para sa Payslip email).</summary>
+    Private Class OptionalEmailRule
+        Inherits DevExpress.XtraEditors.DXErrorProvider.ValidationRule
+
+        Public Sub New()
+            ErrorText = "Please enter a valid email address (or leave it blank)"
+            ErrorType = DevExpress.XtraEditors.DXErrorProvider.ErrorType.Warning
+        End Sub
+
+        Public Overrides Function Validate(control As Control, value As Object) As Boolean
+            Dim text = If(value?.ToString(), String.Empty)
+            Return String.IsNullOrWhiteSpace(text) OrElse Employee.Services.EmployeeImportValidator.IsValidEmail(text)
+        End Function
+    End Class
 
     Public Sub SetPresenter(presenter As Employee.Presenters.EmployeesPersonalInfoPresenter)
         _presenter = presenter

@@ -40,9 +40,8 @@
             If String.IsNullOrWhiteSpace(model.LastName) Then
                 Throw New Exception("Last Name is required.")
             End If
-            If String.IsNullOrWhiteSpace(model.EmailAddress) Then
-                Throw New Exception("Email Address is required.")
-            End If
+            ' Email: optional na (walang email = hindi ma-email ang Payslip), pero kapag may laman, dapat valid.
+            ValidateOptionalEmail(model)
 
             ' Set audit fields
             model.CreatedBy = AppSession.CurrentUser
@@ -64,6 +63,7 @@
             If String.IsNullOrWhiteSpace(model.LastName) Then
                 Throw New Exception("Last Name is required.")
             End If
+            ValidateOptionalEmail(model)
 
             ' Set audit fields
             model.UpdatedBy = AppSession.CurrentUser
@@ -71,6 +71,18 @@
             Return Await _repo.UpdateAsync(model)
 
         End Function
+
+        ''' <summary>Blangko = OK (NULL sa DB). May laman = dapat valid na email (kailangan ng Payslip email).</summary>
+        Private Shared Sub ValidateOptionalEmail(model As Models.EmployeeModel)
+            If String.IsNullOrWhiteSpace(model.EmailAddress) Then
+                model.EmailAddress = Nothing
+                Return
+            End If
+            model.EmailAddress = model.EmailAddress.Trim()
+            If Not EmployeeImportValidator.IsValidEmail(model.EmailAddress) Then
+                Throw New Exception($"Email Address '{model.EmailAddress}' is not valid.")
+            End If
+        End Sub
 
         Public Async Function DeleteAsync(recordId As Integer) As Task(Of Boolean) _
             Implements IEmployeeService.DeleteAsync
@@ -400,4 +412,4 @@
         End Function
 
     End Class
-End Namespace
+End Namespace
