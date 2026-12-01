@@ -150,6 +150,14 @@ Namespace GlobalShared.Models
         Public Property Items As List(Of PayrollPostItem) = New List(Of PayrollPostItem)()
         ''' <summary>Mga cutoff sa grupo na Posted na (lalaktawan).</summary>
         Public Property AlreadyPosted As List(Of String) = New List(Of String)()
+        ''' <summary>#3 Variance check: isang report bawat cutoff na ipo-post (babala lang, hindi humaharang).</summary>
+        Public Property Variances As List(Of PayrollVarianceReport) = New List(Of PayrollVarianceReport)()
+
+        Public ReadOnly Property VarianceFindings As List(Of PayrollVarianceReport)
+            Get
+                Return Variances.Where(Function(v) v.HasFindings).ToList()
+            End Get
+        End Property
 
         Public ReadOnly Property EmployeeCount As Integer
             Get

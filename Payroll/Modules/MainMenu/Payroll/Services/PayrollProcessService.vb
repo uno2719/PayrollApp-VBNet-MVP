@@ -8,6 +8,7 @@ Imports Payroll.IncomeTaxTable.Data
 Imports Payroll.PayrollProcessing.Data
 Imports Payroll.PayrollSettings.Data
 Imports Payroll.StatutorySettings.Data
+Imports Payroll.GlobalShared.Logging
 
 Namespace PayrollProcessing.Services
 
@@ -213,9 +214,20 @@ Namespace PayrollProcessing.Services
             }
         End Function
 
-        Public Function SaveAsync(preview As PayrollRunPreview, userName As String) As Task _
+        Private Shared Function CutoffKey(c As CutoffModel) As String
+            If c Is Nothing Then Return "(cutoff)"
+            Return $"#{c.CutoffID} {c.DisplayLabel}"
+        End Function
+
+        Public Async Function SaveAsync(preview As PayrollRunPreview, userName As String) As Task _
             Implements IPayrollProcessService.SaveAsync
-            Return _processRepo.SaveResultsAsync(preview.Cutoff.CutoffID, preview.Results, userName)
+            Await _processRepo.SaveResultsAsync(preview.Cutoff.CutoffID, preview.Results, userName)
+
+            ' #5 Audit
+            Await AuditTrail.WriteAsync(AuditModule.Payroll, AuditAction.Process, "Cutoff", CutoffKey(preview.Cutoff),
+                                        $"Processed {preview.EmployeeCount} employee(s): Gross {preview.TotalGross:N2}, Net {preview.Results.Sum(Function(x) x.Header.NetPay):N2}" &
+                                        If(preview.Excluded.Count > 0, $", {preview.Excluded.Count} excluded", ""),
+                                        userName:=userName)
         End Function
 
         Public Function GetResultCutoffsAsync() As Task(Of List(Of CutoffModel)) _
@@ -306,8 +318,17 @@ Namespace PayrollProcessing.Services
             Return naming
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa WriteExportAsyncCore.
         Public Async Function WriteExportAsync(plan As PayrollExportPlan, filePath As String, userName As String) As Task _
             Implements IPayrollProcessService.WriteExportAsync
+            Await WriteExportAsyncCore(plan, filePath, userName)
+            Await AuditTrail.WriteAsync(AuditModule.Payroll, AuditAction.Export, "Cutoff",
+                                        String.Join(", ", plan.Cutoffs.Select(Function(c) CutoffKey(c))),
+                                        $"{plan.Kind}: {plan.Rows.Count} employee(s), total {plan.TotalAmount:N2} -> {IO.Path.GetFileName(filePath)}",
+                                        userName:=userName)
+        End Function
+
+        Private Async Function WriteExportAsyncCore(plan As PayrollExportPlan, filePath As String, userName As String) As Task
 
             ' Ang pagsulat ng file ay sa background para hindi mag-freeze ang screen.
             Await Task.Run(Sub()
@@ -458,14 +479,32 @@ Namespace PayrollProcessing.Services
                 End If
 
                 state.Items.Add(item)
+
+                ' #3 Variance check: ikumpara sa huling Posted na cutoff ng parehong pay cycle (babala lang).
+                Dim baseline = PayrollVarianceRules.FindBaseline(c, allCutoffs)
+                Dim previousRows = If(baseline Is Nothing,
+                                      New List(Of PayrollPayoutRow)(),
+                                      Await _processRepo.GetPayoutRowsAsync(New List(Of Integer) From {baseline.CutoffID}))
+                Dim report = PayrollVarianceRules.Compare(label, baseline?.DisplayLabel, mine, previousRows)
+                report.CutoffID = cid
+                state.Variances.Add(report)
             Next
 
             state.CanPost = (state.BlockReasons.Count = 0 AndAlso state.Items.Count > 0)
             Return state
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa PostAsyncCore.
         Public Async Function PostAsync(cutoffIds As IList(Of Integer), payDate As Date?, userName As String) As Task(Of PayrollPostResult) _
             Implements IPayrollProcessService.PostAsync
+            Dim r = Await PostAsyncCore(cutoffIds, payDate, userName)
+            Await AuditTrail.WriteAsync(AuditModule.Payroll, AuditAction.Post, "Cutoff", String.Join(", ", cutoffIds.Select(Function(i) "#" & i)),
+                                        $"Posted {r.CutoffsPosted} cutoff(s), loan installments paid {r.LoanInstallmentsPaid}, loans completed {r.LoansCompleted}, ref {r.PayrollRefNo}",
+                                        userName:=userName)
+            Return r
+        End Function
+
+        Private Async Function PostAsyncCore(cutoffIds As IList(Of Integer), payDate As Date?, userName As String) As Task(Of PayrollPostResult)
 
             Dim state = Await GetPostStateAsync(cutoffIds, payDate)
             If state.IsPosted Then Throw New PayrollInputValidationException("Already Posted.")

@@ -145,6 +145,19 @@ Namespace PayrollProcessing.Presenters
                     _view.ShowError(state.BlockedText())
                     Return
                 End If
+
+                ' #3 Variance check: kapag may malaking pagbabago (o bago/nawalang employee), kailangang i-review muna.
+                Dim findings = state.VarianceFindings
+                If findings.Count > 0 Then
+                    If Not _view.ReviewVariances(findings, PayrollVarianceRules.SummaryText(findings)) Then Return
+                    Await AuditTrail.WriteAsync(AuditModule.Payroll, AuditAction.VarianceReviewed, "Cutoff",
+                                                String.Join(", ", findings.Select(Function(f) $"#{f.CutoffID} {f.CutoffLabel}")),
+                                                $"Reviewed {findings.Sum(Function(f) f.Items.Count)} flagged employee(s) before posting" &
+                                                If(findings.Any(Function(f) f.TotalIsFlagged), " (total net change flagged)", ""),
+                                                findings.SelectMany(Function(f) f.Items).
+                                                         Select(Function(i) New With {i.CutoffLabel, i.EmployeeNo, i.Reason, i.PreviousNet, i.CurrentNet}).ToList())
+                End If
+
                 If Not _view.AskConfirm(state.ConfirmText(), "Post") Then Return
 
                 Dim result = Await _service.PostAsync(cutoffIds, payDate, AppSession.CurrentUser)

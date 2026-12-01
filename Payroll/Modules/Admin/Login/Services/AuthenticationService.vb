@@ -1,4 +1,5 @@
 ﻿Imports Payroll.GlobalShared.Services
+Imports Payroll.GlobalShared.Logging
 
 Namespace Login.Services
 
@@ -13,8 +14,19 @@ Namespace Login.Services
             _userRepo = userRepo
         End Sub
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa AuthenticateAsyncCore.
         Public Async Function AuthenticateAsync(username As String, password As String) As Task(Of AuthenticationResult) _
             Implements IAuthenticationService.AuthenticateAsync
+            Dim r = Await AuthenticateAsyncCore(username, password)
+            If r.Success Then
+                Await AuditTrail.WriteAsync(AuditModule.Login, AuditAction.LoginOk, "User", username, "Logged in", userName:=username)
+            Else
+                Await AuditTrail.WriteAsync(AuditModule.Login, AuditAction.LoginFailed, "User", username, r.ErrorMessage, userName:=username)
+            End If
+            Return r
+        End Function
+
+        Private Async Function AuthenticateAsyncCore(username As String, password As String) As Task(Of AuthenticationResult)
             Dim user = Await _userRepo.GetByUsernameAsync(username)
 
             ' Generic na error message - HUWAG sasabihin kung username ba o password
@@ -113,8 +125,17 @@ Namespace Login.Services
             }
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa ChangePasswordAsyncCore.
         Public Async Function ChangePasswordAsync(username As String, currentPassword As String, newPassword As String) As Task(Of ChangePasswordResult) _
             Implements IAuthenticationService.ChangePasswordAsync
+            Dim r = Await ChangePasswordAsyncCore(username, currentPassword, newPassword)
+            If r.Success Then
+                Await AuditTrail.WriteAsync(AuditModule.Users, AuditAction.Update, "User", username, "Changed own password", userName:=username)
+            End If
+            Return r
+        End Function
+
+        Private Async Function ChangePasswordAsyncCore(username As String, currentPassword As String, newPassword As String) As Task(Of ChangePasswordResult)
             Dim user = Await _userRepo.GetByUsernameAsync(username)
 
             If user Is Nothing Then

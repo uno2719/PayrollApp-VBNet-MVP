@@ -5,6 +5,8 @@ VisualStudioVersion = 18.4.11626.88
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "Payroll", "Payroll\Payroll.vbproj", "{21482196-EA05-4AFD-A95D-824CF5500838}"
 EndProject
+Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "Payroll.Tests", "Payroll.Tests\Payroll.Tests.vbproj", "{3C621436-944E-4362-88A2-B5303BE14D7B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{21482196-EA05-4AFD-A95D-824CF5500838}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{21482196-EA05-4AFD-A95D-824CF5500838}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{21482196-EA05-4AFD-A95D-824CF5500838}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3C621436-944E-4362-88A2-B5303BE14D7B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C621436-944E-4362-88A2-B5303BE14D7B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C621436-944E-4362-88A2-B5303BE14D7B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3C621436-944E-4362-88A2-B5303BE14D7B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

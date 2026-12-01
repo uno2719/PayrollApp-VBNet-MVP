@@ -27,16 +27,19 @@ Namespace GlobalShared.Logging
         [Error]
     End Enum
 
-    Public Module AppLog
+    ' Class (hindi Module) para HINDI kumalat ang mga pangalan (hal. Info, Compare) sa bawat file na nag-Imports.
+    Public NotInheritable Class AppLog
 
+        Private Sub New()
+        End Sub
         Public Const RetentionDays As Integer = 30
 
-        Private ReadOnly _lock As New Object()
-        Private _folder As String
-        Private _cleanedUp As Integer = 0   ' 0 = hindi pa, 1 = tapos na (Interlocked)
+        Private Shared ReadOnly _lock As New Object()
+        Private Shared _folder As String
+        Private Shared _cleanedUp As Integer = 0   ' 0 = hindi pa, 1 = tapos na (Interlocked)
 
         ''' <summary>Folder ng logs sa computer na ito (ginagawa kung wala pa).</summary>
-        Public ReadOnly Property LogFolder As String
+        Public Shared ReadOnly Property LogFolder As String
             Get
                 If _folder Is Nothing Then _folder = ResolveFolder()
                 Return _folder
@@ -44,17 +47,17 @@ Namespace GlobalShared.Logging
         End Property
 
         ''' <summary>Path ng log file ngayong araw.</summary>
-        Public ReadOnly Property TodayFile As String
+        Public Shared ReadOnly Property TodayFile As String
             Get
                 Return Path.Combine(LogFolder, $"payroll-{DateTime.Now:yyyyMMdd}.log")
             End Get
         End Property
 
-        Public Sub Info(message As String, Optional context As String = Nothing)
+        Public Shared Sub Info(message As String, Optional context As String = Nothing)
             Write(LogLevel.Info, Nothing, context, message, Nothing)
         End Sub
 
-        Public Sub Warn(message As String, Optional context As String = Nothing)
+        Public Shared Sub Warn(message As String, Optional context As String = Nothing)
             Write(LogLevel.Warn, Nothing, context, message, Nothing)
         End Sub
 
@@ -62,7 +65,7 @@ Namespace GlobalShared.Logging
         ''' Isinusulat ang buong exception (kasama ang inner exceptions at stack trace).
         ''' Ibinabalik ang Ref na puwedeng ipakita sa user.
         ''' </summary>
-        Public Function [Error](ex As Exception, Optional context As String = Nothing) As String
+        Public Shared Function [Error](ex As Exception, Optional context As String = Nothing) As String
             Dim refId = NewRef()
             Write(LogLevel.Error, refId, context, If(ex?.Message, "(no message)"), ex)
             Return refId
@@ -70,7 +73,7 @@ Namespace GlobalShared.Logging
 
         ' ---------------------------------------------------------------- internals
 
-        Private Function NewRef() As String
+        Private Shared Function NewRef() As String
             ' 6 na character, walang 0/O/1/I para hindi magkamali sa pagbasa sa telepono.
             Const chars As String = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
             Dim sb As New StringBuilder("E-")
@@ -80,7 +83,7 @@ Namespace GlobalShared.Logging
             Return sb.ToString()
         End Function
 
-        Private Sub Write(level As LogLevel, refId As String, context As String, message As String, ex As Exception)
+        Private Shared Sub Write(level As LogLevel, refId As String, context As String, message As String, ex As Exception)
             Try
                 Dim sb As New StringBuilder()
                 sb.Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff")).Append(" | ")
@@ -107,11 +110,11 @@ Namespace GlobalShared.Logging
             End Try
         End Sub
 
-        Private Function Indent(text As String) As String
+        Private Shared Function Indent(text As String) As String
             Return "    " & text.Replace(Environment.NewLine, Environment.NewLine & "    ")
         End Function
 
-        Private Function SafeUser() As String
+        Private Shared Function SafeUser() As String
             Try
                 Dim u = Global.Payroll.GlobalShared.Constants.AppSession.CurrentUser
                 Return If(String.IsNullOrWhiteSpace(u), "(not logged in)", u)
@@ -120,7 +123,7 @@ Namespace GlobalShared.Logging
             End Try
         End Function
 
-        Private Function SafeVersion() As String
+        Private Shared Function SafeVersion() As String
             Try
                 Return My.Application.Info.Version.ToString()
             Catch
@@ -128,7 +131,7 @@ Namespace GlobalShared.Logging
             End Try
         End Function
 
-        Private Function ResolveFolder() As String
+        Private Shared Function ResolveFolder() As String
             Dim candidates = {
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PayrollApp", "Logs"),
                 Path.Combine(Path.GetTempPath(), "PayrollApp", "Logs")
@@ -144,7 +147,7 @@ Namespace GlobalShared.Logging
             Return Path.GetTempPath()
         End Function
 
-        Private Sub CleanupOnce()
+        Private Shared Sub CleanupOnce()
             If Interlocked.Exchange(_cleanedUp, 1) = 1 Then Return
             Try
                 Dim limit = DateTime.Now.Date.AddDays(-RetentionDays)
@@ -158,6 +161,5 @@ Namespace GlobalShared.Logging
             End Try
         End Sub
 
-    End Module
-
+    End Class
 End Namespace

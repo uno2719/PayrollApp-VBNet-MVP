@@ -33,6 +33,12 @@ Namespace PayrollProcessing.Views
         ''' <summary>Save dialog. Nothing kapag kinansela.</summary>
         Function AskSaveFile(defaultFileName As String, filter As String, defaultExt As String) As String
 
+        ''' <summary>
+        ''' #3 Variance check: ipakita ang mga na-flag na employee bago mag-Post.
+        ''' True = naka-check ang "I reviewed these" at pinindot ang Continue.
+        ''' </summary>
+        Function ReviewVariances(reports As List(Of PayrollVarianceReport), summary As String) As Boolean
+
         Sub ShowMessage(message As String)
         Sub ShowError(message As String)
 

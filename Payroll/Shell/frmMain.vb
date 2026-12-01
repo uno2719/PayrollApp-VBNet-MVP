@@ -184,6 +184,10 @@ Public Class frmMain
             Case "admin_Modules"
                 _nav.NavigateTo(Of ucModuleManagement)(Function() AppComposition.BuildModuleManagementView())
 
+            Case "admin_AuditLog"
+                ' #5: Admin lang (walang row sa tblModules, kaya hindi ito maibibigay sa ordinaryong user)
+                _nav.NavigateTo(Of ucAuditLog)(Function() AppComposition.BuildAuditLogView())
+
             Case "settings_MasterData"
                 _nav.NavigateTo(Of ucSettingsLookups)(Function() AppComposition.BuildSettingsLookupsView())
 

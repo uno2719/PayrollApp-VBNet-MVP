@@ -1,5 +1,6 @@
 ﻿' File: Modules/Settings/SysConfig/GeneralSettings/Services/GeneralSettingsService.vb
 Imports Payroll.GlobalShared.Models
+Imports Payroll.GlobalShared.Logging
 
 Namespace GeneralSettings.Services
     Public Class GeneralSettingsService
@@ -26,8 +27,22 @@ Namespace GeneralSettings.Services
             Return Await _repository.GetAsync()
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa SaveAsyncCore.
         Public Async Function SaveAsync(item As GeneralSettingsModel, userName As String) As Task(Of GeneralSettingsSaveResult) _
             Implements IGeneralSettingsService.SaveAsync
+            Dim before = Await GetAsync()
+            Dim r = Await SaveAsyncCore(item, userName)
+            If r IsNot Nothing AndAlso r.Success Then
+                Dim changed = AuditTrail.Changes(before, item)
+                If changed.Count > 0 Then
+                    Await AuditTrail.WriteAsync(AuditModule.Settings, AuditAction.Update, "General settings", "General",
+                                                "General Settings: " & String.Join(", ", changed.Keys), changed, userName:=userName)
+                End If
+            End If
+            Return r
+        End Function
+
+        Private Async Function SaveAsyncCore(item As GeneralSettingsModel, userName As String) As Task(Of GeneralSettingsSaveResult)
 
             ' --- Payroll Parameters ---
             If item.BonusCeiling < 0D Then

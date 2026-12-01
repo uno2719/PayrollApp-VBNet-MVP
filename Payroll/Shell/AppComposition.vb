@@ -586,6 +586,14 @@ Public Class AppComposition
 
     End Function
 
+    ''' <summary>#5 Administration > Audit Log (read-only).</summary>
+    Public Shared Function BuildAuditLogView() As ucAuditLog
+        Dim view As New ucAuditLog()
+        Dim presenter As New AuditLog.Presenters.AuditLogPresenter(view, New AuditLog.Data.AuditLogRepository())
+        view.SetPresenter(presenter)
+        Return view
+    End Function
+
     Public Shared Function BuildModuleManagementView() As ucModuleManagement
 
         Dim currentUser = AppSession.CurrentUser

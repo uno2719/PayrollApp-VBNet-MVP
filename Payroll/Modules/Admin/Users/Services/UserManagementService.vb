@@ -1,6 +1,7 @@
 ﻿Imports Payroll.GlobalShared.Services
 Imports Payroll.Login.Data
 Imports Payroll.Login.Models
+Imports Payroll.GlobalShared.Logging
 
 Namespace Users.Services
 
@@ -31,10 +32,27 @@ Namespace Users.Services
             Return Await _userRepo.GetModuleAccessAsync(userId)
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa CreateUserAsyncCore. (Hindi isinasama ang temporary password.)
         Public Async Function CreateUserAsync(
             username As String, employeeNo As String, isAdmin As Boolean,
             moduleAccess As List(Of Models.ModuleAccessItem)) As Task(Of CreateUserResult) _
             Implements IUserManagementService.CreateUserAsync
+            Dim r = Await CreateUserAsyncCore(username, employeeNo, isAdmin, moduleAccess)
+            If r IsNot Nothing AndAlso r.Success Then
+                Await AuditTrail.WriteAsync(AuditModule.Users, AuditAction.Create, "User", username,
+                                            $"User created for employee {employeeNo}" & If(isAdmin, " (Admin)", ""), AccessText(moduleAccess))
+            End If
+            Return r
+        End Function
+
+        Private Shared Function AccessText(list As List(Of Models.ModuleAccessItem)) As String
+            If list Is Nothing Then Return Nothing
+            Return String.Join("; ", list.Select(Function(a) $"{a.ModuleName}={a.AccessLevel}"))
+        End Function
+
+        Private Async Function CreateUserAsyncCore(
+            username As String, employeeNo As String, isAdmin As Boolean,
+            moduleAccess As List(Of Models.ModuleAccessItem)) As Task(Of CreateUserResult)
 
             If String.IsNullOrWhiteSpace(username) Then
                 Return New CreateUserResult With {.Success = False, .ErrorMessage = "Username is required."}
@@ -77,10 +95,22 @@ Namespace Users.Services
 
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa UpdateUserAsyncCore.
         Public Async Function UpdateUserAsync(
             recordId As Integer, isAdmin As Boolean,
             moduleAccess As List(Of Models.ModuleAccessItem)) As Task(Of Boolean) _
             Implements IUserManagementService.UpdateUserAsync
+            Dim ok = Await UpdateUserAsyncCore(recordId, isAdmin, moduleAccess)
+            If ok Then
+                Await AuditTrail.WriteAsync(AuditModule.Users, AuditAction.PermissionsChanged, "User", $"User #{recordId}",
+                                            If(isAdmin, "Set as Admin", "Module access updated"), AccessText(moduleAccess))
+            End If
+            Return ok
+        End Function
+
+        Private Async Function UpdateUserAsyncCore(
+            recordId As Integer, isAdmin As Boolean,
+            moduleAccess As List(Of Models.ModuleAccessItem)) As Task(Of Boolean)
 
             Await _userRepo.UpdateIsAdminAsync(recordId, isAdmin)
 
@@ -92,26 +122,57 @@ Namespace Users.Services
 
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa SaveModuleAccessAsyncCore.
         Public Async Function SaveModuleAccessAsync(userId As Integer, accessList As List(Of Models.ModuleAccessItem)) As Task(Of Boolean) _
             Implements IUserManagementService.SaveModuleAccessAsync
+            Dim ok = Await SaveModuleAccessAsyncCore(userId, accessList)
+            If ok Then
+                Await AuditTrail.WriteAsync(AuditModule.Users, AuditAction.PermissionsChanged, "User", $"User #{userId}",
+                                            "Module access updated", AccessText(accessList))
+            End If
+            Return ok
+        End Function
+
+        Private Async Function SaveModuleAccessAsyncCore(userId As Integer, accessList As List(Of Models.ModuleAccessItem)) As Task(Of Boolean)
 
             Return Await _userRepo.SaveModuleAccessAsync(userId, accessList)
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa DeactivateUserAsyncCore.
         Public Async Function DeactivateUserAsync(recordId As Integer) As Task(Of Boolean) _
             Implements IUserManagementService.DeactivateUserAsync
+            Dim ok = Await DeactivateUserAsyncCore(recordId)
+            If ok Then Await AuditTrail.WriteAsync(AuditModule.Users, AuditAction.Deactivate, "User", $"User #{recordId}", "User deactivated")
+            Return ok
+        End Function
+
+        Private Async Function DeactivateUserAsyncCore(recordId As Integer) As Task(Of Boolean)
 
             Return Await _userRepo.DeactivateAsync(recordId)
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa ActivateUserAsyncCore.
         Public Async Function ActivateUserAsync(recordId As Integer) As Task(Of Boolean) _
             Implements IUserManagementService.ActivateUserAsync
+            Dim ok = Await ActivateUserAsyncCore(recordId)
+            If ok Then Await AuditTrail.WriteAsync(AuditModule.Users, AuditAction.Activate, "User", $"User #{recordId}", "User activated")
+            Return ok
+        End Function
+
+        Private Async Function ActivateUserAsyncCore(recordId As Integer) As Task(Of Boolean)
 
             Return Await _userRepo.ActivateAsync(recordId)
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa ResetUserPasswordAsyncCore. (Hindi isinasama ang bagong password.)
         Public Async Function ResetUserPasswordAsync(recordId As Integer) As Task(Of String) _
             Implements IUserManagementService.ResetUserPasswordAsync
+            Dim temp = Await ResetUserPasswordAsyncCore(recordId)
+            Await AuditTrail.WriteAsync(AuditModule.Users, AuditAction.PasswordReset, "User", $"User #{recordId}", "Password reset by admin")
+            Return temp
+        End Function
+
+        Private Async Function ResetUserPasswordAsyncCore(recordId As Integer) As Task(Of String)
 
             Dim tempPassword = GenerateTemporaryPassword()
             Dim hashResult = PasswordHasher.HashPassword(tempPassword)
@@ -121,8 +182,15 @@ Namespace Users.Services
             Return tempPassword
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa DeleteUserAsyncCore.
         Public Async Function DeleteUserAsync(recordId As Integer) As Task(Of Boolean) _
             Implements IUserManagementService.DeleteUserAsync
+            Dim ok = Await DeleteUserAsyncCore(recordId)
+            If ok Then Await AuditTrail.WriteAsync(AuditModule.Users, AuditAction.Delete, "User", $"User #{recordId}", "User deleted")
+            Return ok
+        End Function
+
+        Private Async Function DeleteUserAsyncCore(recordId As Integer) As Task(Of Boolean)
 
             Return Await _userRepo.DeleteAsync(recordId)
         End Function

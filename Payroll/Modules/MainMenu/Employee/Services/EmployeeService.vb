@@ -1,4 +1,5 @@
-﻿Namespace Employee.Services
+﻿Imports Payroll.GlobalShared.Logging
+Namespace Employee.Services
     Public Class EmployeeService
         Implements IEmployeeService
 
@@ -84,8 +85,16 @@
             End If
         End Sub
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa DeleteAsyncCore.
         Public Async Function DeleteAsync(recordId As Integer) As Task(Of Boolean) _
             Implements IEmployeeService.DeleteAsync
+            Dim key = Await EmployeeKeyAsync(recordId)
+            Dim ok = Await DeleteAsyncCore(recordId)
+            If ok Then Await AuditTrail.WriteAsync(AuditModule.Employee, AuditAction.Delete, "Employee", key, "Employee deleted")
+            Return ok
+        End Function
+
+        Private Async Function DeleteAsyncCore(recordId As Integer) As Task(Of Boolean)
 
             ' Huling harang kahit lusutan ang UI: admin lang ang puwedeng mag-delete
             ' (parehong rule ng RecordDeleter sa Settings). Soft delete pa rin ang ginagawa ng repository.
@@ -101,8 +110,18 @@
             Return Await _repo.GetHeaderAsync(recordId)
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa SetActiveStatusAsyncCore.
         Public Async Function SetActiveStatusAsync(recordId As Integer, isActive As Boolean) As Task(Of Boolean) _
             Implements IEmployeeService.SetActiveStatusAsync
+            Dim ok = Await SetActiveStatusAsyncCore(recordId, isActive)
+            If ok Then
+                Await AuditTrail.WriteAsync(AuditModule.Employee, If(isActive, AuditAction.Activate, AuditAction.Deactivate), "Employee",
+                                            Await EmployeeKeyAsync(recordId), If(isActive, "Set active", "Set inactive"))
+            End If
+            Return ok
+        End Function
+
+        Private Async Function SetActiveStatusAsyncCore(recordId As Integer, isActive As Boolean) As Task(Of Boolean)
 
             ' Huling harang kahit lusutan ang UI: Admin o may "Employee Actions" (Can Edit) lang.
             If Not GlobalShared.Security.PermissionService.CanEdit(GlobalShared.Constants.ModuleCodes.Main_Employees_Actions) Then
@@ -122,8 +141,18 @@
             Return Await _repo.SetActiveAsync(recordId, isActive)
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa ApplyMovementAsyncCore.
         Public Async Function ApplyMovementAsync(request As Models.EmployeeMovementRequest) As Task(Of Boolean) _
             Implements IEmployeeService.ApplyMovementAsync
+            Dim ok = Await ApplyMovementAsyncCore(request)
+            If ok Then
+                Await AuditTrail.WriteAsync(AuditModule.Employee, AuditAction.Movement, "Employee", Await EmployeeKeyAsync(request.RecordId),
+                                            $"{request.MovementType} effective {request.EffectiveDate:yyyy-MM-dd}", AuditTrail.Changes(Nothing, request))
+            End If
+            Return ok
+        End Function
+
+        Private Async Function ApplyMovementAsyncCore(request As Models.EmployeeMovementRequest) As Task(Of Boolean)
 
             ' Huling harang kahit lusutan ang UI (parehong rule ng SetActiveStatusAsync).
             If Not GlobalShared.Security.PermissionService.CanEdit(GlobalShared.Constants.ModuleCodes.Main_Employees_Actions) Then
@@ -172,8 +201,18 @@
             Return Await _repo.ApplyMovementAsync(request)
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa ApplyCorrectionAsyncCore.
         Public Async Function ApplyCorrectionAsync(request As Models.EmploymentCorrectionRequest) As Task(Of Boolean) _
             Implements IEmployeeService.ApplyCorrectionAsync
+            Dim ok = Await ApplyCorrectionAsyncCore(request)
+            If ok Then
+                Await AuditTrail.WriteAsync(AuditModule.Employee, AuditAction.Correction, "Employee", Await EmployeeKeyAsync(request.RecordId),
+                                            "Employment correction", AuditTrail.Changes(Nothing, request))
+            End If
+            Return ok
+        End Function
+
+        Private Async Function ApplyCorrectionAsyncCore(request As Models.EmploymentCorrectionRequest) As Task(Of Boolean)
 
             ' Huling harang kahit lusutan ang UI: Admin lang (parehong rule ng Delete).
             If Not GlobalShared.Constants.AppSession.IsAdmin Then
@@ -266,8 +305,33 @@
             Return Await _repo.GetEarningsAsync(recordId)
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa SaveEarningsAsyncCore. Itinatala ang mga binagong field.
         Public Async Function SaveEarningsAsync(model As Models.EmployeeEarningsModel) As Task(Of Boolean) _
             Implements IEmployeeService.SaveEarningsAsync
+            Dim before = Await GetEarningsAsync(model.RecordId)
+            Dim ok = Await SaveEarningsAsyncCore(model)
+            If ok Then
+                Dim changed = AuditTrail.Changes(before, model)
+                If changed.Count > 0 Then
+                    Await AuditTrail.WriteAsync(AuditModule.Employee, If(before Is Nothing, AuditAction.Create, AuditAction.Update),
+                                                "Employee earnings", Await EmployeeKeyAsync(model.RecordId),
+                                                "Earnings: " & String.Join(", ", changed.Keys), changed)
+                End If
+            End If
+            Return ok
+        End Function
+
+        ''' <summary>"EmployeeNo - Apelyido, Pangalan" para sa audit (RecordId kung hindi mahanap).</summary>
+        Private Async Function EmployeeKeyAsync(recordId As Integer) As Task(Of String)
+            Try
+                Dim h = Await GetHeaderAsync(recordId)
+                If h IsNot Nothing Then Return $"{h.EmployeeNo} - {h.LastName}, {h.FirstName}"
+            Catch
+            End Try
+            Return $"RecordId {recordId}"
+        End Function
+
+        Private Async Function SaveEarningsAsyncCore(model As Models.EmployeeEarningsModel) As Task(Of Boolean)
 
             ' Iisang spelling ng pay cycle (hal. lumang "Semi-Monthly" -> "SemiMonthly")
             model.PayCycle = GlobalShared.Models.PayCycleChoices.Normalize(model.PayCycle)
@@ -348,8 +412,23 @@
             Return Await _repo.GetStatutoryAsync(recordId)
         End Function
 
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa SaveStatutoryAsyncCore.
         Public Async Function SaveStatutoryAsync(model As Models.EmployeeStatutoryModel) As Task(Of Boolean) _
             Implements IEmployeeService.SaveStatutoryAsync
+            Dim before = Await GetStatutoryAsync(model.RecordId)
+            Dim ok = Await SaveStatutoryAsyncCore(model)
+            If ok Then
+                Dim changed = AuditTrail.Changes(before, model)
+                If changed.Count > 0 Then
+                    Await AuditTrail.WriteAsync(AuditModule.Employee, If(before Is Nothing, AuditAction.Create, AuditAction.Update),
+                                                "Employee statutory", Await EmployeeKeyAsync(model.RecordId),
+                                                "Statutory: " & String.Join(", ", changed.Keys), changed)
+                End If
+            End If
+            Return ok
+        End Function
+
+        Private Async Function SaveStatutoryAsyncCore(model As Models.EmployeeStatutoryModel) As Task(Of Boolean)
 
             ' Set audit fields
             If model.StatutoryId = 0 Then

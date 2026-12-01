@@ -24,18 +24,21 @@ Imports Payroll.GlobalShared.Dialogs
 
 Namespace GlobalShared.Logging
 
-    Public Module ErrorReporter
+    ' Class (hindi Module) para HINDI kumalat ang mga pangalan (hal. Info, Compare) sa bawat file na nag-Imports.
+    Public NotInheritable Class ErrorReporter
 
+        Private Sub New()
+        End Sub
         ''' <summary>Ilang segundo bago ulit ipakita ang "can't reach the database" screen.</summary>
         Public Const ConnectionQuietSeconds As Integer = 30
 
         ' 1 = may nakabukas nang error screen (para hindi magpatong-patong)
-        Private _showing As Integer = 0
-        Private _lastConnectionNotice As DateTime = DateTime.MinValue
+        Private Shared _showing As Integer = 0
+        Private Shared _lastConnectionNotice As DateTime = DateTime.MinValue
 
         ' Mga bahagi ng mensahe ng SqlClient na ibig sabihin ay hindi maabot ang server/database.
         ' (Hindi kasama ang query timeout - maaaring mabagal lang ang query, hindi patay ang network.)
-        Private ReadOnly ConnectionMessageMarkers As String() = {
+        Private Shared ReadOnly ConnectionMessageMarkers As String() = {
             "error occurred while establishing a connection to SQL Server",
             "network-related or instance-specific error",
             "server was not found or was not accessible",
@@ -54,7 +57,7 @@ Namespace GlobalShared.Logging
         ' ---------------------------------------------------------------- exceptions
 
         ''' <summary>Log + ipakita. Ibinabalik ang Ref.</summary>
-        Public Function Report(ex As Exception, Optional context As String = Nothing) As String
+        Public Shared Function Report(ex As Exception, Optional context As String = Nothing) As String
             Dim refId = AppLog.Error(ex, context)
             If DbStartupCheck.IsConnectionProblem(ex) Then
                 ShowConnectionNotice(DbStartupCheck.FriendlyReason(Innermost(ex)), refId, BuildDetails(ex.ToString(), refId, context))
@@ -68,7 +71,7 @@ Namespace GlobalShared.Logging
         End Function
 
         ''' <summary>Log lang, walang ipapakita (hal. background thread). Ibinabalik ang Ref.</summary>
-        Public Function LogOnly(ex As Exception, Optional context As String = Nothing) As String
+        Public Shared Function LogOnly(ex As Exception, Optional context As String = Nothing) As String
             Return AppLog.Error(ex, context)
         End Function
 
@@ -78,7 +81,7 @@ Namespace GlobalShared.Logging
         ''' Kapalit ng XtraMessageBox.Show(msg, "Error", ...). Kapag connection problem ang laman ng mensahe,
         ''' dadaan sa connection gate (isang friendly screen lang, hindi sunod-sunod).
         ''' </summary>
-        Public Sub ShowErrorText(msg As String)
+        Public Shared Sub ShowErrorText(msg As String)
             If LooksLikeConnectionMessage(msg) Then
                 Dim refId = AppLog.Error(New Exception(msg), "Connection problem (from an error message)")
                 ShowConnectionNotice(ShortReason(msg), refId, BuildDetails(msg, refId, Nothing))
@@ -88,7 +91,7 @@ Namespace GlobalShared.Logging
             XtraMessageBox.Show(msg, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Sub
 
-        Public Function LooksLikeConnectionMessage(msg As String) As Boolean
+        Public Shared Function LooksLikeConnectionMessage(msg As String) As Boolean
             If String.IsNullOrEmpty(msg) Then Return False
             For Each marker In ConnectionMessageMarkers
                 If msg.IndexOf(marker, StringComparison.OrdinalIgnoreCase) >= 0 Then Return True
@@ -98,7 +101,7 @@ Namespace GlobalShared.Logging
 
         ' ---------------------------------------------------------------- internals
 
-        Private Sub ShowConnectionNotice(reason As String, refId As String, details As String)
+        Private Shared Sub ShowConnectionNotice(reason As String, refId As String, details As String)
             ' Tahimik (log lang) kung kakapakita lang, o may nakabukas pa.
             If (DateTime.Now - _lastConnectionNotice).TotalSeconds < ConnectionQuietSeconds Then Return
             _lastConnectionNotice = DateTime.Now
@@ -114,7 +117,7 @@ Namespace GlobalShared.Logging
             _lastConnectionNotice = DateTime.Now
         End Sub
 
-        Private Sub ShowDialogOnce(title As String, summary As String, refId As String, details As String)
+        Private Shared Sub ShowDialogOnce(title As String, summary As String, refId As String, details As String)
             If Interlocked.Exchange(_showing, 1) = 1 Then Return
             Try
                 Try
@@ -134,7 +137,7 @@ Namespace GlobalShared.Logging
         End Sub
 
         ''' <summary>Maikling paliwanag mula sa text ng SqlClient error.</summary>
-        Private Function ShortReason(msg As String) As String
+        Private Shared Function ShortReason(msg As String) As String
             If msg.IndexOf("Login failed", StringComparison.OrdinalIgnoreCase) >= 0 Then
                 Return "The SQL login failed (wrong SQL username or password, or the login is disabled)."
             End If
@@ -145,7 +148,7 @@ Namespace GlobalShared.Logging
         End Function
 
         ''' <summary>Ang pinakaloob na SqlException (kung meron), kasi doon ang may Number.</summary>
-        Private Function Innermost(ex As Exception) As Exception
+        Private Shared Function Innermost(ex As Exception) As Exception
             Dim e = ex
             While e IsNot Nothing
                 If TypeOf e Is System.Data.SqlClient.SqlException Then Return e
@@ -154,7 +157,7 @@ Namespace GlobalShared.Logging
             Return ex
         End Function
 
-        Private Function BuildDetails(errorText As String, refId As String, context As String) As String
+        Private Shared Function BuildDetails(errorText As String, refId As String, context As String) As String
             Dim sb As New StringBuilder()
             sb.AppendLine($"Reference:    {refId}")
             sb.AppendLine($"Time:         {DateTime.Now:yyyy-MM-dd HH:mm:ss}")
@@ -173,6 +176,5 @@ Namespace GlobalShared.Logging
             Return sb.ToString()
         End Function
 
-    End Module
-
+    End Class
 End Namespace

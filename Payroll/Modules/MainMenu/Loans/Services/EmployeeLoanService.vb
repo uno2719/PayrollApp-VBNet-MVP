@@ -12,6 +12,7 @@
 Imports Payroll.GlobalShared.Constants
 Imports Payroll.GlobalShared.Helpers
 Imports Payroll.GlobalShared.Models
+Imports Payroll.GlobalShared.Logging
 
 Namespace Loans.Services
 
@@ -467,9 +468,23 @@ Namespace Loans.Services
         ' ========================================================
         ' SAVE
         ' ========================================================
-        Public Async Function SaveAsync(item As EmployeeLoanModel, userName As String) _
-            As Task(Of LoanSaveResult) _
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa SaveAsyncCore.
+        Public Async Function SaveAsync(item As EmployeeLoanModel, userName As String) As Task(Of LoanSaveResult) _
             Implements IEmployeeLoanService.SaveAsync
+            Dim isNew = (item.Id = 0)
+            Dim r = Await SaveAsyncCore(item, userName)
+            If r IsNot Nothing AndAlso r.Success Then
+                Await AuditTrail.WriteAsync(AuditModule.Loans, If(isNew, AuditAction.Create, AuditAction.Update), "Loan",
+                                            $"Loan {item.Id} ({item.LoanCode})",
+                                            $"Employee RecordId {item.EmployeeRecordId}: {item.LoanCode} principal {item.PrincipalAmount:N2}" &
+                                            If(String.IsNullOrWhiteSpace(r.Message), "", " - " & r.Message),
+                                            AuditTrail.Changes(Nothing, item), userName:=userName)
+            End If
+            Return r
+        End Function
+
+        Private Async Function SaveAsyncCore(item As EmployeeLoanModel, userName As String) _
+            As Task(Of LoanSaveResult)
 
             ' --- VALIDATION ---
             If item.EmployeeRecordId <= 0 Then
@@ -608,9 +623,18 @@ Namespace Loans.Services
         ' ========================================================
         ' DELETE
         ' ========================================================
-        Public Async Function DeleteAsync(loanId As Integer, userName As String) _
-            As Task(Of LoanSaveResult) _
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa DeleteAsyncCore.
+        Public Async Function DeleteAsync(loanId As Integer, userName As String) As Task(Of LoanSaveResult) _
             Implements IEmployeeLoanService.DeleteAsync
+            Dim r = Await DeleteAsyncCore(loanId, userName)
+            If r IsNot Nothing AndAlso r.Success Then
+                Await AuditTrail.WriteAsync(AuditModule.Loans, AuditAction.Delete, "Loan", $"Loan {loanId}", "Loan deleted", userName:=userName)
+            End If
+            Return r
+        End Function
+
+        Private Async Function DeleteAsyncCore(loanId As Integer, userName As String) _
+            As Task(Of LoanSaveResult)
 
             If loanId <= 0 Then Return Fail("Please select a loan first.")
 
@@ -667,9 +691,18 @@ Namespace Loans.Services
         '   kailangan pa ng dagdag na kaltas, bagong loan entry - hindi
         '   binubuhay ang luma, dahil tapos na ang kasaysayan niya.
         ' ========================================================
-        Public Async Function ToggleActiveStatusAsync(loanId As Integer, userName As String) _
-            As Task(Of LoanSaveResult) _
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa ToggleActiveStatusAsyncCore.
+        Public Async Function ToggleActiveStatusAsync(loanId As Integer, userName As String) As Task(Of LoanSaveResult) _
             Implements IEmployeeLoanService.ToggleActiveStatusAsync
+            Dim r = Await ToggleActiveStatusAsyncCore(loanId, userName)
+            If r IsNot Nothing AndAlso r.Success Then
+                Await AuditTrail.WriteAsync(AuditModule.Loans, AuditAction.Update, "Loan", $"Loan {loanId}", $"Status changed to {r.NewStatus}", userName:=userName)
+            End If
+            Return r
+        End Function
+
+        Private Async Function ToggleActiveStatusAsyncCore(loanId As Integer, userName As String) _
+            As Task(Of LoanSaveResult)
 
             If loanId <= 0 Then Return Fail("Please select a loan first.")
 
@@ -702,8 +735,18 @@ Namespace Loans.Services
         '   - Bawal kung may bayad na galing sa Payroll Post na - para walang butas sa pagkakasunod-sunod ng hulog.
         '   - Pataas lang ang Mark; para magbawas o magbago, Undo muna tapos Mark ulit.
         ' ========================================================
-        Public Async Function MarkOpeningPaidAsync(loanId As Integer, upToInstallmentNo As Integer, userName As String) _
-            As Task(Of LoanSaveResult) Implements IEmployeeLoanService.MarkOpeningPaidAsync
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa MarkOpeningPaidAsyncCore.
+        Public Async Function MarkOpeningPaidAsync(loanId As Integer, upToInstallmentNo As Integer, userName As String) As Task(Of LoanSaveResult) _
+            Implements IEmployeeLoanService.MarkOpeningPaidAsync
+            Dim r = Await MarkOpeningPaidAsyncCore(loanId, upToInstallmentNo, userName)
+            If r IsNot Nothing AndAlso r.Success Then
+                Await AuditTrail.WriteAsync(AuditModule.Loans, AuditAction.Payment, "Loan", $"Loan {loanId}", $"Opening payments marked paid up to #{upToInstallmentNo}. {r.Message}", userName:=userName)
+            End If
+            Return r
+        End Function
+
+        Private Async Function MarkOpeningPaidAsyncCore(loanId As Integer, upToInstallmentNo As Integer, userName As String) _
+            As Task(Of LoanSaveResult)
 
             If loanId <= 0 Then Return Fail("Please select a loan first.")
             If upToInstallmentNo <= 0 Then Return Fail("Enter an installment number of 1 or higher.")
@@ -757,8 +800,18 @@ Namespace Loans.Services
 
         End Function
 
-        Public Async Function UndoOpeningPaidAsync(loanId As Integer, userName As String) _
-            As Task(Of LoanSaveResult) Implements IEmployeeLoanService.UndoOpeningPaidAsync
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa UndoOpeningPaidAsyncCore.
+        Public Async Function UndoOpeningPaidAsync(loanId As Integer, userName As String) As Task(Of LoanSaveResult) _
+            Implements IEmployeeLoanService.UndoOpeningPaidAsync
+            Dim r = Await UndoOpeningPaidAsyncCore(loanId, userName)
+            If r IsNot Nothing AndAlso r.Success Then
+                Await AuditTrail.WriteAsync(AuditModule.Loans, AuditAction.Update, "Loan", $"Loan {loanId}", $"Opening payments undone. {r.Message}", userName:=userName)
+            End If
+            Return r
+        End Function
+
+        Private Async Function UndoOpeningPaidAsyncCore(loanId As Integer, userName As String) _
+            As Task(Of LoanSaveResult)
 
             If loanId <= 0 Then Return Fail("Please select a loan first.")
 
@@ -944,8 +997,17 @@ Namespace Loans.Services
         ''' kakaltasan na ulit, ang credit sa bagong loan ay tinatanggal, at ang refund row (kung Draft pa ang
         ''' cutoff) ay binubura. Admin + password - nasa View ang check na iyon.
         ''' </summary>
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa UndoOffsetAsyncCore.
         Public Async Function UndoOffsetAsync(newLoanId As Integer, userName As String) As Task(Of LoanSaveResult) _
             Implements IEmployeeLoanService.UndoOffsetAsync
+            Dim r = Await UndoOffsetAsyncCore(newLoanId, userName)
+            If r IsNot Nothing AndAlso r.Success Then
+                Await AuditTrail.WriteAsync(AuditModule.Loans, AuditAction.Update, "Loan", $"Loan {newLoanId}", $"Offset undone. {r.Message}", userName:=userName)
+            End If
+            Return r
+        End Function
+
+        Private Async Function UndoOffsetAsyncCore(newLoanId As Integer, userName As String) As Task(Of LoanSaveResult)
 
             If newLoanId <= 0 Then Return Fail("Please select a loan first.")
 
@@ -986,11 +1048,20 @@ Namespace Loans.Services
         ' Tatawagin ito ng Payroll module kapag na-post na ang cutoff.
         ' Dito rin nangyayari ang automatic na paglipat sa Completed.
         ' ========================================================
-        Public Async Function RecordPaymentAsync(scheduleId As Integer, loanId As Integer,
+        ' #5 Audit: wrapper lang - ang totoong logic ay nasa RecordPaymentAsyncCore.
+        Public Async Function RecordPaymentAsync(scheduleId As Integer, loanId As Integer, amountPaid As Decimal, paidDate As Date, payrollRefNo As String, userName As String) As Task(Of LoanSaveResult) _
+            Implements IEmployeeLoanService.RecordPaymentAsync
+            Dim r = Await RecordPaymentAsyncCore(scheduleId, loanId, amountPaid, paidDate, payrollRefNo, userName)
+            If r IsNot Nothing AndAlso r.Success Then
+                Await AuditTrail.WriteAsync(AuditModule.Loans, AuditAction.Payment, "Loan", $"Loan {loanId}", $"Installment (schedule {scheduleId}) paid {amountPaid:N2} on {paidDate:yyyy-MM-dd}, ref {payrollRefNo}", userName:=userName)
+            End If
+            Return r
+        End Function
+
+        Private Async Function RecordPaymentAsyncCore(scheduleId As Integer, loanId As Integer,
                                                  amountPaid As Decimal, paidDate As Date,
                                                  payrollRefNo As String, userName As String) _
-            As Task(Of LoanSaveResult) _
-            Implements IEmployeeLoanService.RecordPaymentAsync
+            As Task(Of LoanSaveResult)
 
             Await _repo.MarkInstallmentPaidAsync(scheduleId, amountPaid, paidDate, payrollRefNo, userName)
 

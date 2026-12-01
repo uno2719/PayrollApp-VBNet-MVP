@@ -188,6 +188,13 @@ Public Class ucPayrollOutput
         Return grp.PayDate
     End Function
 
+    Public Function ReviewVariances(reports As List(Of PayrollVarianceReport), summary As String) As Boolean _
+        Implements IPayrollOutputView.ReviewVariances
+        Using f As New frmPostVarianceReview(reports, summary)
+            Return f.ShowDialog(FindForm()) = DialogResult.OK
+        End Using
+    End Function
+
     Public Function AskConfirm(message As String, title As String) As Boolean Implements IPayrollOutputView.AskConfirm
         Return DevExpress.XtraEditors.XtraMessageBox.Show(message, title, MessageBoxButtons.OKCancel,
                                                           MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = DialogResult.OK
