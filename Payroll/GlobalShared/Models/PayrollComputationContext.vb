@@ -96,6 +96,8 @@ Namespace GlobalShared.Models
         Public Property Catalog As Dictionary(Of String, PayrollCatalogItem) = New Dictionary(Of String, PayrollCatalogItem)(StringComparer.OrdinalIgnoreCase)
 
         Public Property Schedule As List(Of StatutoryScheduleModel) = New List(Of StatutoryScheduleModel)()
+        ' #6: pwedeng maglaman ng ilang version (EffectiveFrom); ang engine ang pumipili ayon sa Pay Date
+        ' (EffectiveTableRules.ForCutoff). Ang PayrollProcessService ay nagpapasa na ng tamang version lang.
         Public Property SssBrackets As List(Of StatutoryBracketModel) = New List(Of StatutoryBracketModel)()
         Public Property PhilHealthBrackets As List(Of StatutoryBracketModel) = New List(Of StatutoryBracketModel)()
         Public Property PagIbigBrackets As List(Of StatutoryBracketModel) = New List(Of StatutoryBracketModel)()
@@ -104,6 +106,14 @@ Namespace GlobalShared.Models
         Public Property TaxBrackets As List(Of IncomeTaxBracketModel) = New List(Of IncomeTaxBracketModel)()
 
         Public Property Employees As List(Of PayrollEmployeeInput) = New List(Of PayrollEmployeeInput)()
+
+        ''' <summary>
+        ''' #6: mababaw na kopya (parehong mga listahan) - ginagamit ng EffectiveTableRules.ForCutoff para palitan
+        ''' lang ang bracket lists ng version na umiiral sa Pay Date, nang hindi ginagalaw ang orihinal na context.
+        ''' </summary>
+        Public Function ShallowCopy() As PayrollComputationContext
+            Return DirectCast(MemberwiseClone(), PayrollComputationContext)
+        End Function
     End Class
 
 End Namespace

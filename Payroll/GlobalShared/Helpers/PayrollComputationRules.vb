@@ -232,6 +232,8 @@ Namespace GlobalShared.Helpers
         ' =============================================
 
         Public Function ComputeAll(ctx As PayrollComputationContext) As List(Of PayrollEmployeeResult)
+            ' #6: isang beses lang pipiliin ang table version para sa buong cutoff (Pay Date, fallback Cutoff End).
+            ctx = EffectiveTableRules.ForCutoff(ctx)
             Dim results As New List(Of PayrollEmployeeResult)()
             For Each emp In ctx.Employees.OrderBy(Function(e) e.EmployeeName).ThenBy(Function(e) e.EmployeeNo)
                 results.Add(ComputeEmployee(ctx, emp))
@@ -290,6 +292,9 @@ Namespace GlobalShared.Helpers
         End Sub
 
         Public Function ComputeEmployee(ctx As PayrollComputationContext, emp As PayrollEmployeeInput) As PayrollEmployeeResult
+            ' #6: kung may ilang version pa ang tables (hal. tinawag nang direkta), piliin ang umiiral sa Pay Date.
+            ' Walang kopya kapag isa na lang ang version (gaya ng galing sa ComputeAll).
+            ctx = EffectiveTableRules.ForCutoff(ctx)
             Dim res As New PayrollEmployeeResult()
             Dim h = res.Header
             Dim cutoff = ctx.Cutoff
@@ -500,7 +505,7 @@ Namespace GlobalShared.Helpers
                         Dim taxPerDay = TaxFor(tb, taxablePerDay)
                         h.WithholdingTax = Round2(taxPerDay * daysWorked)
                         res.Brackets.Add(New PayrollResultBracketModel With {
-                            .Agency = ResultCategory.Tax, .SourceTable = ctx.TaxTableName, .SourceId = tb.Id,
+                            .Agency = ResultCategory.Tax, .SourceTable = ctx.TaxTableName, .SourceId = tb.Id, .EffectiveFrom = tb.EffectiveFrom,
                             .BasisAmount = Round2(taxablePerDay), .SalaryFrom = tb.SalaryFrom, .SalaryTo = tb.SalaryTo,
                             .TaxPercentage = tb.TaxPercentage, .FixTaxAmount = tb.FixTaxAmount})
                         If h.WithholdingTax <> 0D Then
@@ -517,7 +522,7 @@ Namespace GlobalShared.Helpers
                 Else
                     h.WithholdingTax = TaxFor(tb, h.TaxableIncome)
                     res.Brackets.Add(New PayrollResultBracketModel With {
-                        .Agency = ResultCategory.Tax, .SourceTable = ctx.TaxTableName, .SourceId = tb.Id,
+                        .Agency = ResultCategory.Tax, .SourceTable = ctx.TaxTableName, .SourceId = tb.Id, .EffectiveFrom = tb.EffectiveFrom,
                         .BasisAmount = h.TaxableIncome, .SalaryFrom = tb.SalaryFrom, .SalaryTo = tb.SalaryTo,
                         .TaxPercentage = tb.TaxPercentage, .FixTaxAmount = tb.FixTaxAmount})
                     If h.WithholdingTax <> 0D Then
@@ -692,7 +697,7 @@ Namespace GlobalShared.Helpers
                                        sharePercent As Decimal) As PayrollResultBracketModel
             Dim b = m.Bracket
             Return New PayrollResultBracketModel With {
-                .Agency = agency, .SourceTable = sourceTable, .SourceId = b.Id,
+                .Agency = agency, .SourceTable = sourceTable, .SourceId = b.Id, .EffectiveFrom = b.EffectiveFrom,
                 .BasisAmount = basis, .SalaryFrom = b.SalaryFrom, .SalaryTo = b.SalaryTo,
                 .EEShare = b.EEShare, .EEContriType = b.EEContriType,
                 .ERShare = b.ERShare, .ERContriType = b.ERContriType,

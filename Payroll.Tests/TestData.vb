@@ -8,6 +8,9 @@
 ' ng engine (bracket lookup, hati ng schedule, bases, MWE, loans...), hindi ang eksaktong rates ng gobyerno.
 '
 ' Deduction Schedule (SemiMonthly):  SSS 0% / 100%,  PhilHealth 50% / 50%,  Pag-IBIG 100% / 0%
+'
+' #6 (Delivery 9): lahat ng synthetic table ay iisang version, EffectiveFrom = TestData.BaseVersion (2023-01-01).
+' Para sa tests ng ilang version, gamitin ang Bracket(..., effectiveFrom:=...) / Tax(..., effectiveFrom:=...).
 ' ============================================================
 Imports Payroll.GlobalShared.Helpers
 Imports Payroll.GlobalShared.Models
@@ -15,6 +18,9 @@ Imports Payroll.GlobalShared.Models
 Public Module TestData
 
     Public Const Cycle As String = "SemiMonthly"
+
+    ''' <summary>EffectiveFrom ng lahat ng default na synthetic table.</summary>
+    Public ReadOnly BaseVersion As New Date(2023, 1, 1)
 
     Public Function Cutoff(Optional periodNo As Integer = 1) As CutoffModel
         Dim start = If(periodNo = 1, New Date(2026, 11, 1), New Date(2026, 11, 16))
@@ -115,15 +121,18 @@ Public Module TestData
 
     Public Function Bracket(id As Integer, salaryFrom As Decimal, salaryTo As Decimal, contriType As String,
                             ee As Decimal, er As Decimal, Optional ecc As Decimal = 0D,
-                            Optional eeMpf As Decimal = 0D, Optional erMpf As Decimal = 0D) As StatutoryBracketModel
+                            Optional eeMpf As Decimal = 0D, Optional erMpf As Decimal = 0D,
+                            Optional effectiveFrom As Date? = Nothing) As StatutoryBracketModel
         Return New StatutoryBracketModel With {
-            .Id = id, .SalaryFrom = salaryFrom, .SalaryTo = salaryTo,
+            .Id = id, .EffectiveFrom = If(effectiveFrom, BaseVersion), .SalaryFrom = salaryFrom, .SalaryTo = salaryTo,
             .EEShare = ee, .EEContriType = contriType, .ERShare = er, .ERContriType = contriType,
             .ECCAmount = ecc, .EEMPF = eeMpf, .ERMPF = erMpf, .IsActive = True}
     End Function
 
-    Public Function Tax(id As Integer, salaryFrom As Decimal, salaryTo As Decimal, pct As Decimal, fix As Decimal) As IncomeTaxBracketModel
-        Return New IncomeTaxBracketModel With {.Id = id, .SalaryFrom = salaryFrom, .SalaryTo = salaryTo,
+    Public Function Tax(id As Integer, salaryFrom As Decimal, salaryTo As Decimal, pct As Decimal, fix As Decimal,
+                        Optional effectiveFrom As Date? = Nothing) As IncomeTaxBracketModel
+        Return New IncomeTaxBracketModel With {.Id = id, .EffectiveFrom = If(effectiveFrom, BaseVersion),
+                                               .SalaryFrom = salaryFrom, .SalaryTo = salaryTo,
                                                .TaxPercentage = pct, .FixTaxAmount = fix, .IsActive = True}
     End Function
 

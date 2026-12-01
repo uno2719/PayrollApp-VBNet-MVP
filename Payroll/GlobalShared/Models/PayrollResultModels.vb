@@ -143,6 +143,9 @@ Namespace GlobalShared.Models
         Public Property Agency As String
         Public Property SourceTable As String
         Public Property SourceId As Integer?
+
+        ''' <summary>#6: EffectiveFrom ng table version na ginamit (snapshot - hindi nagbabago kahit palitan ang table).</summary>
+        Public Property EffectiveFrom As Date?
         Public Property BasisAmount As Decimal
         Public Property SalaryFrom As Decimal
         Public Property SalaryTo As Decimal

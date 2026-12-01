@@ -35,6 +35,10 @@ Partial Class ucIncomeTaxTable
         txtTaxPercentage = New DevExpress.XtraEditors.TextEdit()
         lblTaxPercentage = New DevExpress.XtraEditors.LabelControl()
         btnExcel = New DevExpress.XtraEditors.SimpleButton()
+        lblVersion = New DevExpress.XtraEditors.LabelControl()
+        cboVersion = New DevExpress.XtraEditors.ComboBoxEdit()
+        btnNewVersion = New DevExpress.XtraEditors.SimpleButton()
+        btnChangeVersionDate = New DevExpress.XtraEditors.SimpleButton()
         gridconIncomeTaxList = New DevExpress.XtraGrid.GridControl()
         gridviewIncomeTaxList = New DevExpress.XtraGrid.Views.Grid.GridView()
         colSalaryFrom = New DevExpress.XtraGrid.Columns.GridColumn()
@@ -46,6 +50,7 @@ Partial Class ucIncomeTaxTable
         PanelControl1.SuspendLayout()
         CType(grpDetails, ComponentModel.ISupportInitialize).BeginInit()
         grpDetails.SuspendLayout()
+        CType(cboVersion.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(txtSalaryFrom.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(txtFixTaxAmount.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(txtSalaryTo.Properties, ComponentModel.ISupportInitialize).BeginInit()
@@ -107,6 +112,10 @@ Partial Class ucIncomeTaxTable
         grpDetails.Controls.Add(txtTaxPercentage)
         grpDetails.Controls.Add(lblTaxPercentage)
         grpDetails.Controls.Add(btnExcel)
+        grpDetails.Controls.Add(lblVersion)
+        grpDetails.Controls.Add(cboVersion)
+        grpDetails.Controls.Add(btnNewVersion)
+        grpDetails.Controls.Add(btnChangeVersionDate)
         grpDetails.Dock = DockStyle.Top
         grpDetails.Location = New Point(4, 74)
         grpDetails.Margin = New Padding(3, 2, 3, 2)
@@ -207,6 +216,46 @@ Partial Class ucIncomeTaxTable
         btnExcel.TabIndex = 9
         btnExcel.ToolTip = "Import Data Options"
         '
+        ' lblVersion
+        '
+        lblVersion.Location = New Point(700, 34)
+        lblVersion.Margin = New Padding(3, 2, 3, 2)
+        lblVersion.Name = "lblVersion"
+        lblVersion.Size = New Size(124, 13)
+        lblVersion.TabIndex = 10
+        lblVersion.Text = "Version (Effective From)"
+        '
+        ' cboVersion
+        '
+        cboVersion.Location = New Point(700, 52)
+        cboVersion.Margin = New Padding(3, 2, 3, 2)
+        cboVersion.Name = "cboVersion"
+        cboVersion.Properties.Buttons.AddRange(New DevExpress.XtraEditors.Controls.EditorButton() {New DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)})
+        cboVersion.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor
+        cboVersion.Size = New Size(200, 20)
+        cboVersion.TabIndex = 11
+        cboVersion.ToolTip = "Table version shown in the grid. Payroll uses the version in effect on the cutoff's Pay Date."
+        '
+        ' btnNewVersion
+        '
+        btnNewVersion.Location = New Point(700, 100)
+        btnNewVersion.Margin = New Padding(3, 2, 3, 2)
+        btnNewVersion.Name = "btnNewVersion"
+        btnNewVersion.Size = New Size(97, 24)
+        btnNewVersion.TabIndex = 12
+        btnNewVersion.Text = "New version..."
+        btnNewVersion.ToolTip = "Copy the selected version to a new Effective From date (for new BIR rates)"
+        '
+        ' btnChangeVersionDate
+        '
+        btnChangeVersionDate.Location = New Point(803, 100)
+        btnChangeVersionDate.Margin = New Padding(3, 2, 3, 2)
+        btnChangeVersionDate.Name = "btnChangeVersionDate"
+        btnChangeVersionDate.Size = New Size(97, 24)
+        btnChangeVersionDate.TabIndex = 13
+        btnChangeVersionDate.Text = "Change date..."
+        btnChangeVersionDate.ToolTip = "Correct the Effective From of the selected version (only if not yet used in processed payroll)"
+        '
         ' gridconIncomeTaxList
         '
         gridconIncomeTaxList.Dock = DockStyle.Fill
@@ -290,6 +339,7 @@ Partial Class ucIncomeTaxTable
         CType(grpDetails, ComponentModel.ISupportInitialize).EndInit()
         grpDetails.ResumeLayout(False)
         grpDetails.PerformLayout()
+        CType(cboVersion.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(txtSalaryFrom.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(txtFixTaxAmount.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(txtSalaryTo.Properties, ComponentModel.ISupportInitialize).EndInit()
@@ -313,6 +363,10 @@ Partial Class ucIncomeTaxTable
     Friend WithEvents txtTaxPercentage As DevExpress.XtraEditors.TextEdit
     Friend WithEvents lblTaxPercentage As DevExpress.XtraEditors.LabelControl
     Friend WithEvents btnExcel As DevExpress.XtraEditors.SimpleButton
+    Friend WithEvents lblVersion As DevExpress.XtraEditors.LabelControl
+    Friend WithEvents cboVersion As DevExpress.XtraEditors.ComboBoxEdit
+    Friend WithEvents btnNewVersion As DevExpress.XtraEditors.SimpleButton
+    Friend WithEvents btnChangeVersionDate As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents gridconIncomeTaxList As DevExpress.XtraGrid.GridControl
     Friend WithEvents gridviewIncomeTaxList As DevExpress.XtraGrid.Views.Grid.GridView
     Friend WithEvents colSalaryFrom As DevExpress.XtraGrid.Columns.GridColumn

@@ -13,6 +13,9 @@ Namespace IncomeTaxTable.Views
         ' Grid
         Sub BindList(items As List(Of IncomeTaxBracketModel))
 
+        ' #6 Versions (Effective From): dropdown ng mga version; selected = ang naka-display sa grid
+        Sub BindVersions(items As List(Of EffectiveVersionItem), selected As EffectiveVersionItem)
+
         ' State/UX
         Sub SetFormMode(isEditable As Boolean, isNewRecord As Boolean)
         Sub ClearFields()

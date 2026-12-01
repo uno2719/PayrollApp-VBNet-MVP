@@ -1,4 +1,5 @@
 ﻿Imports Payroll.GlobalShared.Constants
+Imports Payroll.GlobalShared.Helpers
 Imports Payroll.GlobalShared.Models
 Imports Payroll.GlobalShared.Logging
 
@@ -30,7 +31,7 @@ Namespace StatutorySettings.Services
                 Dim changed = AuditTrail.Changes(before, item)
                 If changed.Count > 0 Then
                     Await AuditTrail.WriteAsync(AuditModule.Settings, If(before Is Nothing, AuditAction.Create, AuditAction.Update), "Statutory bracket",
-                                                $"{tableName} #{item.Id}", $"{tableName}: {item.SalaryFrom:N2} - {item.SalaryTo:N2}",
+                                                $"{tableName} #{item.Id}", $"{tableName} (eff. {item.EffectiveFrom:yyyy-MM-dd}): {item.SalaryFrom:N2} - {item.SalaryTo:N2}",
                                                 changed, userName:=userName)
                 End If
             End If
@@ -43,9 +44,15 @@ Namespace StatutorySettings.Services
                 Return New StatutorySettingsSaveResult With {.Success = False, .ErrorMessage = "Salary To must be greater than Salary From."}
             End If
 
-            Dim isOverlapping = Await _repository.OverlapExistsAsync(tableName, item.SalaryFrom, item.SalaryTo, item.Id)
+            ' #6: bawat row ay kabilang sa isang version (EffectiveFrom); ang overlap check ay sa loob lang ng version na iyon.
+            Dim dateError = EffectiveTableRules.ValidateEffectiveFrom(item.EffectiveFrom)
+            If dateError IsNot Nothing Then
+                Return New StatutorySettingsSaveResult With {.Success = False, .ErrorMessage = dateError}
+            End If
+
+            Dim isOverlapping = Await _repository.OverlapExistsAsync(tableName, item.EffectiveFrom, item.SalaryFrom, item.SalaryTo, item.Id)
             If isOverlapping Then
-                Return New StatutorySettingsSaveResult With {.Success = False, .ErrorMessage = "This salary range overlaps with an existing bracket."}
+                Return New StatutorySettingsSaveResult With {.Success = False, .ErrorMessage = "This salary range overlaps with an existing bracket in the same version (Effective From)."}
             End If
 
             If item.Id = 0 Then
@@ -94,6 +101,72 @@ Namespace StatutorySettings.Services
             End If
 
             Return Await _repository.DeleteAsync(tableName, id)
+        End Function
+
+
+        ' =============================================
+        ' #6 EFFECTIVE-DATED VERSIONS
+        ' =============================================
+
+        ''' <summary>Kinokopya ang buong version (lahat ng row) bilang bagong version na may ibang Effective From.</summary>
+        Public Async Function CopyVersionAsync(tableName As String, fromDate As Date, toDate As Date, userName As String) As Task(Of StatutorySettingsSaveResult) _
+            Implements IStatutorySettingsService.CopyVersionAsync
+
+            Dim all = Await _repository.GetAllAsync(tableName)
+            Dim versions = EffectiveTableRules.Versions(all)
+            If Not versions.Contains(fromDate.Date) Then
+                Return New StatutorySettingsSaveResult With {.Success = False, .ErrorMessage = $"The version effective {fromDate:yyyy-MM-dd} no longer exists. Click Refresh."}
+            End If
+            Dim err = EffectiveTableRules.ValidateNewVersionDate(versions, toDate)
+            If err IsNot Nothing Then Return New StatutorySettingsSaveResult With {.Success = False, .ErrorMessage = err}
+
+            Dim copied As Integer
+            Try
+                copied = Await _repository.CopyVersionAsync(tableName, fromDate, toDate, userName)
+            Catch ex As InvalidOperationException
+                Return New StatutorySettingsSaveResult With {.Success = False, .ErrorMessage = ex.Message}
+            End Try
+
+            Await AuditTrail.WriteAsync(AuditModule.Settings, AuditAction.CopyVersion, "Statutory table version",
+                                        $"{tableName} {toDate:yyyy-MM-dd}",
+                                        $"{tableName}: copied {copied} row(s) from version {fromDate:yyyy-MM-dd} to new version {toDate:yyyy-MM-dd}",
+                                        userName:=userName)
+            Return New StatutorySettingsSaveResult With {.Success = True}
+        End Function
+
+        ''' <summary>
+        ''' Para sa maling petsa lang: inililipat ang buong version sa ibang Effective From.
+        ''' Hindi pwede kapag nagamit na ng naka-save na payroll result (sa repository ang huling check, nasa transaction).
+        ''' </summary>
+        Public Async Function ChangeVersionDateAsync(tableName As String, fromDate As Date, toDate As Date, userName As String) As Task(Of StatutorySettingsSaveResult) _
+            Implements IStatutorySettingsService.ChangeVersionDateAsync
+
+            Dim all = Await _repository.GetAllAsync(tableName)
+            Dim versions = EffectiveTableRules.Versions(all)
+            If Not versions.Contains(fromDate.Date) Then
+                Return New StatutorySettingsSaveResult With {.Success = False, .ErrorMessage = $"The version effective {fromDate:yyyy-MM-dd} no longer exists. Click Refresh."}
+            End If
+            Dim err = EffectiveTableRules.ValidateNewVersionDate(versions, toDate)
+            If err IsNot Nothing Then Return New StatutorySettingsSaveResult With {.Success = False, .ErrorMessage = err}
+
+            Dim changed As Integer
+            Try
+                changed = Await _repository.ChangeVersionDateAsync(tableName, fromDate, toDate, userName)
+            Catch ex As InvalidOperationException
+                Return New StatutorySettingsSaveResult With {.Success = False, .ErrorMessage = ex.Message}
+            End Try
+
+            Await AuditTrail.WriteAsync(AuditModule.Settings, AuditAction.ChangeVersionDate, "Statutory table version",
+                                        $"{tableName} {toDate:yyyy-MM-dd}",
+                                        $"{tableName}: Effective From changed {fromDate:yyyy-MM-dd} -> {toDate:yyyy-MM-dd} ({changed} row(s))",
+                                        userName:=userName)
+            Return New StatutorySettingsSaveResult With {.Success = True}
+        End Function
+
+        ''' <summary>Ilang naka-save na payroll result ang gumamit ng version (para sa babala bago mag-edit).</summary>
+        Public Function CountVersionUsageAsync(tableName As String, version As Date) As Task(Of Integer) _
+            Implements IStatutorySettingsService.CountVersionUsageAsync
+            Return _repository.CountVersionUsageAsync(tableName, version)
         End Function
 
     End Class

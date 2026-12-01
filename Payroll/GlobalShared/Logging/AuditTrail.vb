@@ -47,6 +47,9 @@ Namespace GlobalShared.Logging
         Public Const Payment As String = "Payment"
         Public Const PasswordReset As String = "Password reset"
         Public Const PermissionsChanged As String = "Permissions changed"
+        ' #6 Effective-dated statutory/tax tables
+        Public Const CopyVersion As String = "Copy version"
+        Public Const ChangeVersionDate As String = "Change version date"
     End Class
 
     ' Class (hindi Module) para HINDI kumalat ang mga pangalan (hal. Info, Compare) sa bawat file na nag-Imports.

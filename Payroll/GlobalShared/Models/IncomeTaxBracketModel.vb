@@ -8,11 +8,17 @@
     ''' SSS/PhilHealth/Pag-IBIG.
     ''' </summary>
     Public Class IncomeTaxBracketModel
+        Implements IEffectiveDated
+
         Public Property Id As Integer
+
+        ''' <summary>#6 Delivery 9: table version (tingnan ang StatutoryBracketModel.EffectiveFrom).</summary>
+        Public Property EffectiveFrom As Date Implements IEffectiveDated.EffectiveFrom
+
         Public Property SalaryFrom As Decimal
         Public Property SalaryTo As Decimal
         Public Property TaxPercentage As Decimal
         Public Property FixTaxAmount As Decimal
-        Public Property IsActive As Boolean = True
+        Public Property IsActive As Boolean = True Implements IEffectiveDated.IsActive
     End Class
 End Namespace

@@ -40,6 +40,10 @@ Partial Class ucStatutorySettings
         txtEEMPF = New DevExpress.XtraEditors.TextEdit()
         lblEEMPF = New DevExpress.XtraEditors.LabelControl()
         btnExcel = New DevExpress.XtraEditors.SimpleButton()
+        lblVersion = New DevExpress.XtraEditors.LabelControl()
+        cboVersion = New DevExpress.XtraEditors.ComboBoxEdit()
+        btnNewVersion = New DevExpress.XtraEditors.SimpleButton()
+        btnChangeVersionDate = New DevExpress.XtraEditors.SimpleButton()
         txtEEShare = New DevExpress.XtraEditors.TextEdit()
         lblEEShare = New DevExpress.XtraEditors.LabelControl()
         cboERContriType = New DevExpress.XtraEditors.ComboBoxEdit()
@@ -62,6 +66,7 @@ Partial Class ucStatutorySettings
         PanelControl1.SuspendLayout()
         CType(grpDetails, ComponentModel.ISupportInitialize).BeginInit()
         grpDetails.SuspendLayout()
+        CType(cboVersion.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(txtSalaryFrom.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(cboEEContriType.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(txtECCAmount.Properties, ComponentModel.ISupportInitialize).BeginInit()
@@ -136,6 +141,10 @@ Partial Class ucStatutorySettings
         grpDetails.Controls.Add(txtEEMPF)
         grpDetails.Controls.Add(lblEEMPF)
         grpDetails.Controls.Add(btnExcel)
+        grpDetails.Controls.Add(lblVersion)
+        grpDetails.Controls.Add(cboVersion)
+        grpDetails.Controls.Add(btnNewVersion)
+        grpDetails.Controls.Add(btnChangeVersionDate)
         grpDetails.Controls.Add(txtEEShare)
         grpDetails.Controls.Add(lblEEShare)
         grpDetails.Controls.Add(cboERContriType)
@@ -332,6 +341,46 @@ Partial Class ucStatutorySettings
         lblERMPF.TabIndex = 17
         lblERMPF.Text = "ER MPF"
         ' 
+        ' lblVersion
+        ' 
+        lblVersion.Location = New Point(836, 34)
+        lblVersion.Margin = New Padding(3, 2, 3, 2)
+        lblVersion.Name = "lblVersion"
+        lblVersion.Size = New Size(124, 13)
+        lblVersion.TabIndex = 20
+        lblVersion.Text = "Version (Effective From)"
+        ' 
+        ' cboVersion
+        ' 
+        cboVersion.Location = New Point(836, 52)
+        cboVersion.Margin = New Padding(3, 2, 3, 2)
+        cboVersion.Name = "cboVersion"
+        cboVersion.Properties.Buttons.AddRange(New DevExpress.XtraEditors.Controls.EditorButton() {New DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)})
+        cboVersion.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor
+        cboVersion.Size = New Size(170, 20)
+        cboVersion.TabIndex = 21
+        cboVersion.ToolTip = "Table version shown in the grid. Payroll uses the version in effect on the cutoff's Pay Date."
+        ' 
+        ' btnNewVersion
+        ' 
+        btnNewVersion.Location = New Point(836, 100)
+        btnNewVersion.Margin = New Padding(3, 2, 3, 2)
+        btnNewVersion.Name = "btnNewVersion"
+        btnNewVersion.Size = New Size(170, 24)
+        btnNewVersion.TabIndex = 22
+        btnNewVersion.Text = "New version..."
+        btnNewVersion.ToolTip = "Copy the selected version to a new Effective From date (for new government rates)"
+        ' 
+        ' btnChangeVersionDate
+        ' 
+        btnChangeVersionDate.Location = New Point(836, 148)
+        btnChangeVersionDate.Margin = New Padding(3, 2, 3, 2)
+        btnChangeVersionDate.Name = "btnChangeVersionDate"
+        btnChangeVersionDate.Size = New Size(170, 24)
+        btnChangeVersionDate.TabIndex = 23
+        btnChangeVersionDate.Text = "Change date..."
+        btnChangeVersionDate.ToolTip = "Correct the Effective From of the selected version (only if not yet used in processed payroll)"
+        ' 
         ' gridconStatutoryList
         ' 
         gridconStatutoryList.Dock = DockStyle.Fill
@@ -460,6 +509,7 @@ Partial Class ucStatutorySettings
         CType(grpDetails, ComponentModel.ISupportInitialize).EndInit()
         grpDetails.ResumeLayout(False)
         grpDetails.PerformLayout()
+        CType(cboVersion.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(txtSalaryFrom.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(cboEEContriType.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(txtECCAmount.Properties, ComponentModel.ISupportInitialize).EndInit()
@@ -498,6 +548,10 @@ Partial Class ucStatutorySettings
     Friend WithEvents txtERMPF As DevExpress.XtraEditors.TextEdit
     Friend WithEvents lblERMPF As DevExpress.XtraEditors.LabelControl
     Friend WithEvents btnExcel As DevExpress.XtraEditors.SimpleButton
+    Friend WithEvents lblVersion As DevExpress.XtraEditors.LabelControl
+    Friend WithEvents cboVersion As DevExpress.XtraEditors.ComboBoxEdit
+    Friend WithEvents btnNewVersion As DevExpress.XtraEditors.SimpleButton
+    Friend WithEvents btnChangeVersionDate As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents gridconStatutoryList As DevExpress.XtraGrid.GridControl
     Friend WithEvents gridviewStatutoryList As DevExpress.XtraGrid.Views.Grid.GridView
     Friend WithEvents colSalaryFrom As DevExpress.XtraGrid.Columns.GridColumn

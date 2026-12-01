@@ -84,11 +84,11 @@ Namespace PayrollProcessing.Data
 
         Private Const InsertBracketSql As String =
             "INSERT INTO tblPayrollResultBracket
-                (ResultId, Agency, SourceTable, SourceId, BasisAmount, SalaryFrom, SalaryTo,
+                (ResultId, Agency, SourceTable, SourceId, EffectiveFrom, BasisAmount, SalaryFrom, SalaryTo,
                  EEShare, EEContriType, ERShare, ERContriType, ECCAmount, EEMPF, ERMPF,
                  TaxPercentage, FixTaxAmount, MonthlyEE, MonthlyER, SharePercent)
              VALUES
-                (@ResultId, @Agency, @SourceTable, @SourceId, @BasisAmount, @SalaryFrom, @SalaryTo,
+                (@ResultId, @Agency, @SourceTable, @SourceId, @EffectiveFrom, @BasisAmount, @SalaryFrom, @SalaryTo,
                  @EEShare, @EEContriType, @ERShare, @ERContriType, @ECCAmount, @EEMPF, @ERMPF,
                  @TaxPercentage, @FixTaxAmount, @MonthlyEE, @MonthlyER, @SharePercent)"
 

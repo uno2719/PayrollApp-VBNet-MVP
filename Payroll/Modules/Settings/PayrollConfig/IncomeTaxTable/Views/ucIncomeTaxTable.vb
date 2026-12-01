@@ -192,6 +192,11 @@ Public Class ucIncomeTaxTable
 
         gridconIncomeTaxList.Enabled = Not isEditable
 
+        ' #6: hindi pwedeng lumipat/gumawa ng version habang may ine-edit na bracket
+        cboVersion.Enabled = Not isEditable
+        btnNewVersion.Enabled = Not isEditable AndAlso HasEditAccess
+        btnChangeVersionDate.Enabled = Not isEditable AndAlso HasEditAccess AndAlso _presenter IsNot Nothing AndAlso _presenter.SelectedVersion.HasValue
+
         '========================================
         ' NEW / SAVE / UPDATE BUTTON
         '========================================
@@ -246,6 +251,104 @@ Public Class ucIncomeTaxTable
 
     Public Sub DisplayValidationError(message As String) Implements IIncomeTaxTableMaintenanceView.ShowError
         ShowError(message)
+    End Sub
+
+    ' =============================================
+    ' #6 VERSIONS (Effective From)
+    ' Ang grid ay nagpapakita ng IISANG version. Ang payroll ay gumagamit ng
+    ' version na umiiral sa Pay Date ng cutoff (hindi ang napili dito).
+    ' =============================================
+    Private _bindingVersions As Boolean = False
+
+    Public Sub BindVersions(items As List(Of EffectiveVersionItem), selected As EffectiveVersionItem) _
+        Implements IIncomeTaxTableMaintenanceView.BindVersions
+
+        _bindingVersions = True
+        Try
+            cboVersion.Properties.Items.BeginUpdate()
+            Try
+                cboVersion.Properties.Items.Clear()
+                For Each it In items
+                    cboVersion.Properties.Items.Add(it)
+                Next
+            Finally
+                cboVersion.Properties.Items.EndUpdate()
+            End Try
+
+            Dim match = If(selected Is Nothing, Nothing,
+                           items.FirstOrDefault(Function(i) i.EffectiveFrom = selected.EffectiveFrom))
+            cboVersion.SelectedItem = match
+            If match Is Nothing Then cboVersion.EditValue = Nothing
+        Finally
+            _bindingVersions = False
+        End Try
+
+        btnChangeVersionDate.Enabled = Not _isEditing AndAlso HasEditAccess AndAlso selected IsNot Nothing
+    End Sub
+
+    Private Sub cboVersion_SelectedIndexChanged(sender As Object, e As EventArgs) _
+        Handles cboVersion.SelectedIndexChanged
+
+        If _bindingVersions OrElse _isEditing Then Return
+        Dim it = TryCast(cboVersion.SelectedItem, EffectiveVersionItem)
+        If it Is Nothing Then Return
+        _presenter.SelectVersion(it.EffectiveFrom)
+    End Sub
+
+    Private Async Sub btnNewVersion_Click(sender As Object, e As EventArgs) Handles btnNewVersion.Click
+        If _isEditing Then Return
+        If Not HasEditAccess Then
+            DisplayValidationError("You have View Only access to this module.")
+            Return
+        End If
+
+        Dim message As String
+        If Not _presenter.HasAnyVersion Then
+            message = $"This {_tabTitle} table has no rows yet. Enter the Effective From date of its first version " &
+                      "(the date the government rates you will enter took effect)."
+        ElseIf _presenter.SelectedVersion.HasValue Then
+            message = $"All brackets of the version effective {_presenter.SelectedVersion.Value:yyyy-MM-dd} will be copied " &
+                      "to a new version. Then edit the new version to the new rates." & Environment.NewLine &
+                      "New version is effective from:"
+        Else
+            DisplayValidationError("Select the version to copy first.")
+            Return
+        End If
+
+        Dim d = frmVersionDate.Ask(Me, $"{_tabTitle} - New version", message, _presenter.SuggestNewVersionDate())
+        If Not d.HasValue Then Return
+
+        Try
+            Await _presenter.CreateVersionAsync(d.Value)
+        Catch ex As Exception
+            DisplayValidationError(ex.Message)
+        End Try
+    End Sub
+
+    Private Async Sub btnChangeVersionDate_Click(sender As Object, e As EventArgs) Handles btnChangeVersionDate.Click
+        If _isEditing Then Return
+        If Not HasEditAccess Then
+            DisplayValidationError("You have View Only access to this module.")
+            Return
+        End If
+        If Not _presenter.SelectedVersion.HasValue Then
+            DisplayValidationError("Select a version first.")
+            Return
+        End If
+
+        Dim current = _presenter.SelectedVersion.Value
+        Dim message = $"Change the Effective From of the version {current:yyyy-MM-dd}." & Environment.NewLine &
+                      "Use this only to correct a wrong date (not allowed once it was used in processed payroll). " &
+                      "For new rates, use 'New version' instead."
+
+        Dim d = frmVersionDate.Ask(Me, $"{_tabTitle} - Change version date", message, current)
+        If Not d.HasValue OrElse d.Value = current Then Return
+
+        Try
+            Await _presenter.ChangeVersionDateAsync(d.Value)
+        Catch ex As Exception
+            DisplayValidationError(ex.Message)
+        End Try
     End Sub
 
     ' =============================================

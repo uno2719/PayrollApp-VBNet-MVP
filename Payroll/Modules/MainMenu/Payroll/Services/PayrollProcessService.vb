@@ -108,17 +108,17 @@ Namespace PayrollProcessing.Services
                 End If
             Next
 
-            Dim sss = Await _statutoryRepo.GetAllAsync("tblStatutorySSS")
-            Dim philHealth = Await _statutoryRepo.GetAllAsync("tblStatutoryPhilHealth")
-            Dim pagIbig = Await _statutoryRepo.GetAllAsync("tblStatutoryPagIbig")
-            If Not sss.Any(Function(b) b.IsActive) Then Fail("The SSS table has no active rows (Settings > Statutory).")
-            If Not philHealth.Any(Function(b) b.IsActive) Then Fail("The PhilHealth table has no active rows (Settings > Statutory).")
-            If Not pagIbig.Any(Function(b) b.IsActive) Then Fail("The Pag-IBIG table has no active rows (Settings > Statutory).")
+            ' #6: bawat table ay may mga version (EffectiveFrom). Ang ginagamit ay ang version na umiiral sa Pay Date
+            ' (kung walang Pay Date, Cutoff End) - kaya tama pa rin ang rates kapag nire-process ang lumang cutoff.
+            Dim asOf = EffectiveTableRules.AsOfDate(cutoff)
+
+            Dim sss = PickVersion(Await _statutoryRepo.GetAllAsync("tblStatutorySSS"), asOf, "SSS", "Settings > Statutory > SSS")
+            Dim philHealth = PickVersion(Await _statutoryRepo.GetAllAsync("tblStatutoryPhilHealth"), asOf, "PhilHealth", "Settings > Statutory > PhilHealth")
+            Dim pagIbig = PickVersion(Await _statutoryRepo.GetAllAsync("tblStatutoryPagIbig"), asOf, "Pag-IBIG", "Settings > Statutory > Pag-IBIG")
 
             Dim taxTable = PayrollComputationRules.TaxTableNameFor(cutoff.CycleType)
             If taxTable Is Nothing Then Fail($"There is no income tax table for Pay Cycle '{cutoff.CycleType}'.")
-            Dim taxBrackets = Await _taxRepo.GetAllAsync(taxTable)
-            If Not taxBrackets.Any(Function(b) b.IsActive) Then Fail($"The income tax table ({taxTable}) has no active rows (Settings > Income Tax Table).")
+            Dim taxBrackets = PickVersion(Await _taxRepo.GetAllAsync(taxTable), asOf, $"income tax ({taxTable})", "Settings > Income Tax Table")
 
             ' ---------- 5. Mga naunang cutoff ng parehong pay month (para sa SSS base ng buong buwan) ----------
             Dim cycleKey = PayCycleChoices.Normalize(cutoff.CycleType)
@@ -214,6 +214,39 @@ Namespace PayrollProcessing.Services
             }
         End Function
 
+        ''' <summary>
+        ''' #6: ang rows ng version na umiiral sa asOf. Fail (malinaw na mensahe) kung wala pang version noon,
+        ''' o kung ang version na iyon ay walang active na row. Hindi bumabagsak sa ibang version.
+        ''' </summary>
+        Private Shared Function PickVersion(Of T As IEffectiveDated)(allRows As List(Of T), asOf As Date,
+                                                                      tableLabel As String, location As String) As List(Of T)
+            Dim versions = EffectiveTableRules.Versions(allRows)
+            If versions.Count = 0 Then
+                Fail($"The {tableLabel} table has no rows ({location}).")
+            End If
+
+            Dim version = EffectiveTableRules.VersionFor(allRows, asOf)
+            If Not version.HasValue Then
+                Fail($"No {tableLabel} table is effective on {asOf:yyyy-MM-dd} (this cutoff's Pay Date). " &
+                     $"The earliest version starts {versions.Min():yyyy-MM-dd}. Add a version with an earlier Effective From in {location}.")
+            End If
+
+            Dim rows = EffectiveTableRules.RowsOfVersion(allRows, version.Value)
+            If Not rows.Any(Function(r) r.IsActive) Then
+                Fail($"The {tableLabel} table version effective {version.Value:yyyy-MM-dd} has no active rows ({location}).")
+            End If
+            Return rows
+        End Function
+
+        ''' <summary>"SSS 2025-01-01, PhilHealth 2024-01-01, ..." - para sa audit ng Process.</summary>
+        Private Shared Function VersionsUsedText(preview As PayrollRunPreview) As String
+            Dim used = preview.Results.SelectMany(Function(r) r.Brackets).
+                Where(Function(b) b.EffectiveFrom.HasValue).
+                Select(Function(b) $"{b.Agency} {b.EffectiveFrom.Value:yyyy-MM-dd}").
+                Distinct().OrderBy(Function(x) x).ToList()
+            Return If(used.Count = 0, "", "; tables: " & String.Join(", ", used))
+        End Function
+
         Private Shared Function CutoffKey(c As CutoffModel) As String
             If c Is Nothing Then Return "(cutoff)"
             Return $"#{c.CutoffID} {c.DisplayLabel}"
@@ -226,7 +259,8 @@ Namespace PayrollProcessing.Services
             ' #5 Audit
             Await AuditTrail.WriteAsync(AuditModule.Payroll, AuditAction.Process, "Cutoff", CutoffKey(preview.Cutoff),
                                         $"Processed {preview.EmployeeCount} employee(s): Gross {preview.TotalGross:N2}, Net {preview.Results.Sum(Function(x) x.Header.NetPay):N2}" &
-                                        If(preview.Excluded.Count > 0, $", {preview.Excluded.Count} excluded", ""),
+                                        If(preview.Excluded.Count > 0, $", {preview.Excluded.Count} excluded", "") &
+                                        VersionsUsedText(preview),
                                         userName:=userName)
         End Function
 
