@@ -188,7 +188,8 @@ Namespace PayrollProcessing.Presenters
             If cutoff Is Nothing Then Return
             If Not Await EnsureSavedAsync() Then Return
 
-            Dim fileName = $"PayrollInput_{cutoff.CycleType}_{cutoff.CutoffStart:yyyyMMdd}-{cutoff.CutoffEnd:yyyyMMdd}.xlsx"
+            ' Delivery 10: "PayrollInput_D2_Nov2026.xlsx" (galing sa cutoff label)
+            Dim fileName = PayrollFileNames.PayrollInputTemplate(cutoff)
             Dim path = _view.PromptSaveExcelFile(fileName)
             If String.IsNullOrWhiteSpace(path) Then Return
 

@@ -8,6 +8,9 @@ Namespace PayrollSettings.Views
         Property RateBasis As PayRateBasis
         Property IsActive As Boolean
 
+        ''' <summary>Delivery 10: Basic Salary basis lang (nakatago kapag Daily Rate).</summary>
+        Property ProrateMidCutoff As Boolean
+
         ' Cutoff pattern (grid sa ilalim) - kopya ang ibinibigay sa view, kaya ang
         ' mga pagbabago ay hindi nakakaapekto sa list hangga't hindi na-save.
         Sub BindPeriods(items As List(Of PayCyclePeriodModel))

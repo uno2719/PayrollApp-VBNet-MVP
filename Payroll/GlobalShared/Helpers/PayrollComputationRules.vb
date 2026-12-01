@@ -318,19 +318,31 @@ Namespace GlobalShared.Helpers
             h.DailyRateMonthlyFactor = ctx.Settings.DailyRateMonthlyFactor
             h.IsMinimumWage = emp.MinimumWage
 
-            ' ---- Babala: bagong hire / umalis sa gitna ng cutoff (walang proration) ----
-            If emp.DateJoined.HasValue AndAlso emp.DateJoined.Value.Date > cutoff.CutoffStart.Date Then
-                res.Warnings.Add($"Joined {emp.DateJoined.Value:MMM d, yyyy} (mid-cutoff): full pay computed, no proration. Adjust with a deduction if needed.")
-            End If
+            ' ---- Bagong hire / umalis sa gitna ng cutoff (Delivery 10) ----
+            '   Daily Rate basis   : walang gagawin - Days Worked (input) na ang basehan ng sahod.
+            '   Basic Salary basis : Pay Cycle > "Prorate..." naka-check -> kusang prorated (kalendaryong araw);
+            '                        hindi naka-check -> buong basic + babala (manual na adjustment, gaya dati).
+            Dim isDaily = (ctx.PayCycle.RateBasis = PayRateBasis.DailyRate)
             Dim separated = SeparationDateOf(emp)
-            If separated.HasValue AndAlso separated.Value.Date <= cutoff.CutoffEnd.Date Then
-                res.Warnings.Add($"Separated {separated.Value:MMM d, yyyy}: full pay computed, no proration. Adjust with a deduction if needed.")
+            Dim cutoffDays = ProrationRules.CutoffDays(cutoff.CutoffStart, cutoff.CutoffEnd)
+            Dim employedDays = ProrationRules.EmployedDays(cutoff.CutoffStart, cutoff.CutoffEnd, emp.DateJoined, separated)
+            Dim isPartialCutoff = Not isDaily AndAlso employedDays < cutoffDays
+            Dim prorate = isPartialCutoff AndAlso ctx.PayCycle.ProrateMidCutoff
+
+            If isPartialCutoff AndAlso Not prorate Then
+                If emp.DateJoined.HasValue AndAlso emp.DateJoined.Value.Date > cutoff.CutoffStart.Date Then
+                    res.Warnings.Add($"Joined {emp.DateJoined.Value:MMM d, yyyy} (mid-cutoff): full pay computed, no proration " &
+                                     "(turned off in Pay Cycle settings). Adjust with a deduction if needed.")
+                End If
+                If separated.HasValue AndAlso separated.Value.Date < cutoff.CutoffEnd.Date Then
+                    res.Warnings.Add($"Separated {separated.Value:MMM d, yyyy}: full pay computed, no proration " &
+                                     "(turned off in Pay Cycle settings). Adjust with a deduction if needed.")
+                End If
             End If
 
             ' ---- 1. Basic pay ----
-            '   Basic Salary basis : Basic / bilang ng cutoff kada buwan
+            '   Basic Salary basis : Basic / bilang ng cutoff kada buwan (x employed/cutoff days kapag prorated)
             '   Daily Rate basis   : Daily Rate x Days Worked (ang Days Worked ay ang input ng BASIC code sa Input Entry)
-            Dim isDaily = (ctx.PayCycle.RateBasis = PayRateBasis.DailyRate)
             Dim basicSalary = emp.BasicSalary.GetValueOrDefault()
             Dim daysWorked As Decimal = 0D
             Dim basicPay As Decimal
@@ -353,13 +365,21 @@ Namespace GlobalShared.Helpers
                 If daysWorked <= 0D Then res.Warnings.Add($"No Days Worked entered ({ctx.BasicCode.Code}) - basic pay is 0.")
             Else
                 basicPay = Round2(basicSalary / CDec(periods))
+                If prorate Then
+                    ' Hal. 15,000 x 10/15 araw = 10,000. Sa line: Qty = bahagi ng cutoff, Rate = buong basic per cutoff.
+                    basicRate = basicPay
+                    basicQty = Math.Round(CDec(employedDays) / CDec(cutoffDays), 4, MidpointRounding.AwayFromZero)
+                    basicPay = ProrationRules.ProratedAmount(basicPay, employedDays, cutoffDays)
+                    If employedDays <= 0 Then res.Warnings.Add("Not employed on any day of this cutoff - basic pay is 0.")
+                End If
                 If emp.Txns.Any(Function(t) IsBasicTxn(ctx, t) AndAlso t.Qty <> 0D) Then
                     res.Warnings.Add($"Entry for {ctx.BasicCode.Code} ignored: this is not a Daily Rate pay cycle (basic pay is automatic).")
                 End If
             End If
 
             If Not isDaily OrElse basicPay <> 0D Then
-                Dim basicLine = AddLine(res, ResultLineType.Earning, ResultCategory.Basic, ctx.BasicCode.Code, ctx.BasicCode.Description,
+                Dim basicDesc = If(prorate, $"{ctx.BasicCode.Description} (prorated {employedDays}/{cutoffDays} days)", ctx.BasicCode.Description)
+                Dim basicLine = AddLine(res, ResultLineType.Earning, ResultCategory.Basic, ctx.BasicCode.Code, basicDesc,
                                         basicQty, basicUnit, basicRate, basicPay)
                 SetFlags(basicLine, ctx.BasicCode.TaxFlag, ctx.BasicCode.SSSFlag, ctx.BasicCode.PhilHealthFlag, ctx.BasicCode.PagIbigFlag)
             End If

@@ -140,7 +140,27 @@ Public Class ucPayCycle
     Private Sub cboRateBasis_SelectedIndexChanged(sender As Object, e As EventArgs) _
         Handles cboRateBasis.SelectedIndexChanged
 
+        ' Delivery 10: kapag pinalitan ng user ang basis, ibalik sa default ang proration
+        ' (Basic Salary = naka-check, Daily Rate = wala at nakatago).
+        If Not _suppressEvents Then
+            _suppressEvents = True
+            chkProrate.Checked = (RateBasis = PayRateBasis.BasicSalary)
+            _suppressEvents = False
+        End If
+        UpdateProrateUi()
+
         If _presenter IsNot Nothing AndAlso Not _suppressEvents Then _presenter.UpdatePreview()
+    End Sub
+
+    Private Sub chkProrate_CheckedChanged(sender As Object, e As EventArgs) Handles chkProrate.CheckedChanged
+        If _presenter IsNot Nothing AndAlso Not _suppressEvents Then _presenter.UpdatePreview()
+    End Sub
+
+    ' Delivery 10: ang proration checkbox ay para sa Basic Salary basis lang.
+    Private Sub UpdateProrateUi()
+        Dim isBasic = (RateBasis = PayRateBasis.BasicSalary)
+        chkProrate.Visible = isBasic
+        chkProrate.Enabled = _isEditing AndAlso isBasic
     End Sub
 
     Private Sub btnAddPeriod_Click(sender As Object, e As EventArgs) Handles btnAddPeriod.Click
@@ -196,6 +216,18 @@ Public Class ucPayCycle
             _suppressEvents = True
             cboRateBasis.SelectedIndex = CInt(value)
             _suppressEvents = False
+            UpdateProrateUi()
+        End Set
+    End Property
+
+    Public Property ProrateMidCutoff As Boolean Implements IPayCycleMaintenanceView.ProrateMidCutoff
+        Get
+            Return chkProrate.Checked
+        End Get
+        Set(value As Boolean)
+            _suppressEvents = True
+            chkProrate.Checked = value
+            _suppressEvents = False
         End Set
     End Property
 
@@ -237,6 +269,7 @@ Public Class ucPayCycle
         _isEditing = isEditable
 
         chkActive.Enabled = isEditable
+        UpdateProrateUi()
         cboRateBasis.Enabled = isEditable AndAlso Not _rateBasisLocked
         gridViewPeriods.OptionsBehavior.Editable = isEditable
         btnAddPeriod.Enabled = isEditable
@@ -279,6 +312,10 @@ Public Class ucPayCycle
         cboRateBasis.SelectedIndex = 0
         _suppressEvents = False
         chkActive.Checked = False
+        _suppressEvents = True
+        chkProrate.Checked = True
+        _suppressEvents = False
+        UpdateProrateUi()
         BindPeriods(New List(Of PayCyclePeriodModel)())
         lblRateNote.Text = ""
         lblLockNote.Text = ""

@@ -12,7 +12,7 @@ Namespace PayrollSettings.Data
         Private Const PeriodTable As String = "tblPayCyclePeriod"
 
         Private Const CycleColumns As String =
-            "PayCycleId, PayCycleType, RateBasis, IsActive, CreatedAt, CreatedBy, UpdatedAt, UpdatedBy"
+            "PayCycleId, PayCycleType, RateBasis, ProrateMidCutoff, IsActive, CreatedAt, CreatedBy, UpdatedAt, UpdatedBy"
 
         Private Const PeriodColumns As String =
             "PayCyclePeriodId, PayCycleId, PeriodNo, FromDay, FromMonthOffset, ToDay, ToMonthOffset, PayDay"
@@ -64,13 +64,14 @@ Namespace PayrollSettings.Data
                         Dim updateSql = $"
                             UPDATE {CycleTable}
                             SET RateBasis = @RateBasis,
+                                ProrateMidCutoff = @ProrateMidCutoff,
                                 IsActive = @IsActive,
                                 UpdatedAt = SYSDATETIME(),
                                 UpdatedBy = @UserName
                             WHERE PayCycleId = @PayCycleId"
 
                         Dim rows = Await conn.ExecuteAsync(updateSql, New With {
-                            item.PayCycleId, .RateBasis = CByte(item.RateBasis), item.IsActive, userName
+                            item.PayCycleId, .RateBasis = CByte(item.RateBasis), item.ProrateMidCutoff, item.IsActive, userName
                         }, tran)
 
                         If rows = 0 Then

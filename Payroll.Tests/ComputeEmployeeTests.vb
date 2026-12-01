@@ -260,9 +260,12 @@ Public Class ComputeEmployeeTests
 
     <Fact>
     Public Sub MidCutoffJoiner_IsWarned_NoProration()
+        ' Delivery 10: ito na ang kaso kapag NAKA-OFF ang proration sa Pay Cycle
         Dim emp = TestData.Employee()
         emp.DateJoined = New Date(2026, 11, 10)
-        Dim r = PayrollComputationRules.ComputeEmployee(TestData.Context(), emp)
+        Dim ctx = TestData.Context()
+        ctx.PayCycle.ProrateMidCutoff = False
+        Dim r = PayrollComputationRules.ComputeEmployee(ctx, emp)
         Assert.Equal(15000D, r.Header.BasicPay)
         Assert.True(r.Warnings.Any(Function(w) w.Contains("mid-cutoff")))
     End Sub

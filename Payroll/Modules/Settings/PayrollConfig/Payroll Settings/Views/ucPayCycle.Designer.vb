@@ -51,6 +51,7 @@ Partial Class ucPayCycle
         lblRateBasis = New DevExpress.XtraEditors.LabelControl()
         cboRateBasis = New DevExpress.XtraEditors.ComboBoxEdit()
         chkActive = New DevExpress.XtraEditors.CheckEdit()
+        chkProrate = New DevExpress.XtraEditors.CheckEdit()
         lblRateNote = New DevExpress.XtraEditors.LabelControl()
         lblLockNote = New DevExpress.XtraEditors.LabelControl()
         CType(PanelControl1, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -72,6 +73,7 @@ Partial Class ucPayCycle
         CType(txtPayCycle.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(cboRateBasis.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(chkActive.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
+        CType(chkProrate.Properties, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.SuspendLayout()
         '
         ' PanelControl1 - same WindowsUIButtonPanel command-bar convention as ucCutoff
@@ -184,9 +186,9 @@ Partial Class ucPayCycle
         grpPattern.Controls.Add(lblPreview)
         grpPattern.Controls.Add(pnlPatternTools)
         grpPattern.Dock = System.Windows.Forms.DockStyle.Fill
-        grpPattern.Location = New System.Drawing.Point(8, 150)
+        grpPattern.Location = New System.Drawing.Point(8, 176)
         grpPattern.Name = "grpPattern"
-        grpPattern.Size = New System.Drawing.Size(784, 306)
+        grpPattern.Size = New System.Drawing.Size(784, 280)
         grpPattern.TabIndex = 1
         grpPattern.Text = " CUTOFF PATTERN (dates are relative to the pay month)"
         '
@@ -334,6 +336,7 @@ Partial Class ucPayCycle
         grpDetails.AppearanceCaption.Font = New System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CByte(0))
         grpDetails.AppearanceCaption.FontStyleDelta = System.Drawing.FontStyle.Bold
         grpDetails.AppearanceCaption.Options.UseFont = True
+        grpDetails.Controls.Add(chkProrate)
         grpDetails.Controls.Add(lblLockNote)
         grpDetails.Controls.Add(lblRateNote)
         grpDetails.Controls.Add(chkActive)
@@ -344,7 +347,7 @@ Partial Class ucPayCycle
         grpDetails.Dock = System.Windows.Forms.DockStyle.Top
         grpDetails.Location = New System.Drawing.Point(8, 0)
         grpDetails.Name = "grpDetails"
-        grpDetails.Size = New System.Drawing.Size(784, 150)
+        grpDetails.Size = New System.Drawing.Size(784, 176)
         grpDetails.TabIndex = 0
         grpDetails.Text = " DETAILS"
         '
@@ -407,6 +410,16 @@ Partial Class ucPayCycle
         lblLockNote.TabIndex = 6
         lblLockNote.Visible = False
         '
+        ' chkProrate
+        '
+        chkProrate.Location = New System.Drawing.Point(14, 134)
+        chkProrate.Name = "chkProrate"
+        chkProrate.Properties.Caption = "Prorate basic pay of employees who join or leave within a cutoff (by calendar days)"
+        chkProrate.Size = New System.Drawing.Size(560, 20)
+        chkProrate.TabIndex = 7
+        chkProrate.ToolTip = "Basic Salary pay cycles only. Example: joined on day 6 of a 15-day cutoff = basic x 10/15. " &
+                             "Unchecked = full pay with a warning (adjust manually)."
+        '
         ' ucPayCycle
         '
         Appearance.Font = New System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CByte(0))
@@ -442,6 +455,7 @@ Partial Class ucPayCycle
         CType(txtPayCycle.Properties, System.ComponentModel.ISupportInitialize).EndInit()
         CType(cboRateBasis.Properties, System.ComponentModel.ISupportInitialize).EndInit()
         CType(chkActive.Properties, System.ComponentModel.ISupportInitialize).EndInit()
+        CType(chkProrate.Properties, System.ComponentModel.ISupportInitialize).EndInit()
         Me.ResumeLayout(False)
 
     End Sub
@@ -477,6 +491,7 @@ Partial Class ucPayCycle
     Friend WithEvents lblRateBasis As DevExpress.XtraEditors.LabelControl
     Friend WithEvents cboRateBasis As DevExpress.XtraEditors.ComboBoxEdit
     Friend WithEvents chkActive As DevExpress.XtraEditors.CheckEdit
+    Friend WithEvents chkProrate As DevExpress.XtraEditors.CheckEdit
     Friend WithEvents lblRateNote As DevExpress.XtraEditors.LabelControl
     Friend WithEvents lblLockNote As DevExpress.XtraEditors.LabelControl
 

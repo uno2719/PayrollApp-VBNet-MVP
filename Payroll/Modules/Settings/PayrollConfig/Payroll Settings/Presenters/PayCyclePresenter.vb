@@ -56,6 +56,7 @@ Namespace PayrollSettings.Presenters
 
             _view.PayCycleType = cycle.PayCycleType
             _view.RateBasis = cycle.RateBasis
+            _view.ProrateMidCutoff = cycle.ProrateMidCutoff
             _view.IsActive = cycle.IsActive
             _view.BindPeriods(ClonePeriods(cycle.Periods))
             _view.SetFormMode(False)
@@ -89,6 +90,7 @@ Namespace PayrollSettings.Presenters
             Dim item As New PayCycleModel With {
                 .PayCycleType = _selectedType,
                 .RateBasis = _view.RateBasis,
+                .ProrateMidCutoff = (_view.RateBasis = PayRateBasis.BasicSalary) AndAlso _view.ProrateMidCutoff,
                 .IsActive = _view.IsActive,
                 .Periods = _view.GetPeriods()
             }
@@ -126,7 +128,10 @@ Namespace PayrollSettings.Presenters
             If _view.RateBasis = PayRateBasis.DailyRate Then
                 _view.ShowRateBasisNote("Pay per cutoff = daily rate x days worked. Payroll Input Entry asks for Days Worked for employees on this pay cycle.")
             Else
-                _view.ShowRateBasisNote($"Pay per cutoff = basic salary / {Math.Max(rows.Count, 1)} (cutoffs per month).")
+                _view.ShowRateBasisNote($"Pay per cutoff = basic salary / {Math.Max(rows.Count, 1)} (cutoffs per month)." &
+                                        If(_view.ProrateMidCutoff,
+                                           "  New hire / separated within a cutoff: prorated by calendar days (e.g. 10 of 15 days).",
+                                           "  New hire / separated within a cutoff: full pay + warning (adjust manually)."))
             End If
 
             Dim problem = PayCyclePatternHelper.Validate(rows)

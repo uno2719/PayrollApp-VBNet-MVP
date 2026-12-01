@@ -45,6 +45,12 @@ Namespace GlobalShared.Models
         Public Property RateBasis As PayRateBasis = PayRateBasis.BasicSalary
         Public Property IsActive As Boolean
 
+        ''' <summary>
+        ''' Delivery 10: Basic Salary basis lang - kusang i-prorate (kalendaryong araw) ang basic ng bagong pasok /
+        ''' umalis sa gitna ng cutoff. Walang epekto sa Daily Rate basis (Days Worked na ang basehan).
+        ''' </summary>
+        Public Property ProrateMidCutoff As Boolean = True
+
         Public Property CreatedAt As DateTime?
         Public Property CreatedBy As String
         Public Property UpdatedAt As DateTime?
