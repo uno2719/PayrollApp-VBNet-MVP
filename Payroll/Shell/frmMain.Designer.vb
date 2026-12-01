@@ -130,6 +130,7 @@ Partial Class frmMain
         aceHeaderHome.Elements.AddRange(New DevExpress.XtraBars.Navigation.AccordionControlElement() {aceDashboard, aceEmployees, acePayroll, aceLoan, AccordionControlSeparator1, aceLeave})
         aceHeaderHome.Expanded = True
         aceHeaderHome.Hint = "Main Menu"
+        aceHeaderHome.ImageOptions.SvgImage = CType(resources.GetObject("aceHeaderHome.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceHeaderHome.ImageOptions.SvgImageSize = New Size(30, 30)
         aceHeaderHome.Name = "aceHeaderHome"
         aceHeaderHome.Tag = "Main"
@@ -139,6 +140,7 @@ Partial Class frmMain
         ' 
         aceDashboard.Appearance.Default.Font = New Font("Segoe UI", 9.75F)
         aceDashboard.Appearance.Default.Options.UseFont = True
+        aceDashboard.ImageOptions.SvgImage = CType(resources.GetObject("aceDashboard.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceDashboard.ImageOptions.SvgImageSize = New Size(14, 14)
         aceDashboard.Name = "aceDashboard"
         aceDashboard.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -149,6 +151,7 @@ Partial Class frmMain
         ' 
         aceEmployees.Appearance.Default.Font = New Font("Segoe UI", 9.75F)
         aceEmployees.Appearance.Default.Options.UseFont = True
+        aceEmployees.ImageOptions.SvgImage = CType(resources.GetObject("aceEmployees.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceEmployees.ImageOptions.SvgImageSize = New Size(18, 18)
         aceEmployees.Name = "aceEmployees"
         aceEmployees.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -159,6 +162,7 @@ Partial Class frmMain
         ' 
         acePayroll.Appearance.Default.Font = New Font("Segoe UI", 9.75F)
         acePayroll.Appearance.Default.Options.UseFont = True
+        acePayroll.ImageOptions.SvgImage = CType(resources.GetObject("acePayroll.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         acePayroll.ImageOptions.SvgImageSize = New Size(16, 16)
         acePayroll.Name = "acePayroll"
         acePayroll.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -167,6 +171,7 @@ Partial Class frmMain
         ' 
         ' aceLoan
         ' 
+        aceLoan.ImageOptions.SvgImage = CType(resources.GetObject("aceLoan.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceLoan.ImageOptions.SvgImageSize = New Size(16, 16)
         aceLoan.Name = "aceLoan"
         aceLoan.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -179,6 +184,7 @@ Partial Class frmMain
         ' 
         ' aceLeave
         ' 
+        aceLeave.ImageOptions.SvgImage = CType(resources.GetObject("aceLeave.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceLeave.ImageOptions.SvgImageSize = New Size(16, 16)
         aceLeave.Name = "aceLeave"
         aceLeave.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -192,6 +198,7 @@ Partial Class frmMain
         aceHeaderSettings.Elements.AddRange(New DevExpress.XtraBars.Navigation.AccordionControlElement() {aceSettingsPayrollSetup, AccordionControlSeparator9, aceSettingsAppConfig})
         aceHeaderSettings.Expanded = True
         aceHeaderSettings.Hint = "System Settings"
+        aceHeaderSettings.ImageOptions.SvgImage = CType(resources.GetObject("aceHeaderSettings.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceHeaderSettings.ImageOptions.SvgImageSize = New Size(30, 30)
         aceHeaderSettings.Name = "aceHeaderSettings"
         aceHeaderSettings.Tag = "Settings"
@@ -203,6 +210,7 @@ Partial Class frmMain
         aceSettingsPayrollSetup.Appearance.Default.Options.UseFont = True
         aceSettingsPayrollSetup.Elements.AddRange(New DevExpress.XtraBars.Navigation.AccordionControlElement() {aceSettingsGeneral, aceSettingsCompany, aceSettingsMasterData, AccordionControlSeparator6, aceSettings_Leave, aceSettingsHolidays, AccordionControlSeparator7, aceSettingsTaxTable, aceSettingsStatutory, aceSettingsPayroll})
         aceSettingsPayrollSetup.Expanded = True
+        aceSettingsPayrollSetup.ImageOptions.SvgImage = CType(resources.GetObject("aceSettingsPayrollSetup.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceSettingsPayrollSetup.ImageOptions.SvgImageSize = New Size(21, 21)
         aceSettingsPayrollSetup.Name = "aceSettingsPayrollSetup"
         aceSettingsPayrollSetup.Text = "Payroll Setup"
@@ -211,6 +219,7 @@ Partial Class frmMain
         ' 
         aceSettingsGeneral.Appearance.Default.Font = New Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
         aceSettingsGeneral.Appearance.Default.Options.UseFont = True
+        aceSettingsGeneral.ImageOptions.SvgImage = CType(resources.GetObject("aceSettingsGeneral.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceSettingsGeneral.ImageOptions.SvgImageSize = New Size(17, 17)
         aceSettingsGeneral.Name = "aceSettingsGeneral"
         aceSettingsGeneral.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -223,6 +232,7 @@ Partial Class frmMain
         aceSettingsCompany.Appearance.Default.Options.UseFont = True
         aceSettingsCompany.Expanded = True
         aceSettingsCompany.HeaderTemplate.AddRange(New DevExpress.XtraBars.Navigation.HeaderElementInfo() {New DevExpress.XtraBars.Navigation.HeaderElementInfo(DevExpress.XtraBars.Navigation.HeaderElementType.Image), New DevExpress.XtraBars.Navigation.HeaderElementInfo(DevExpress.XtraBars.Navigation.HeaderElementType.Text), New DevExpress.XtraBars.Navigation.HeaderElementInfo(DevExpress.XtraBars.Navigation.HeaderElementType.ContextButtons), New DevExpress.XtraBars.Navigation.HeaderElementInfo(DevExpress.XtraBars.Navigation.HeaderElementType.HeaderControl)})
+        aceSettingsCompany.ImageOptions.SvgImage = CType(resources.GetObject("aceSettingsCompany.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceSettingsCompany.ImageOptions.SvgImageSize = New Size(16, 16)
         aceSettingsCompany.Name = "aceSettingsCompany"
         aceSettingsCompany.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -234,6 +244,7 @@ Partial Class frmMain
         ' 
         aceSettingsMasterData.Appearance.Default.Font = New Font("Segoe UI", 9.75F)
         aceSettingsMasterData.Appearance.Default.Options.UseFont = True
+        aceSettingsMasterData.ImageOptions.SvgImage = CType(resources.GetObject("aceSettingsMasterData.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceSettingsMasterData.ImageOptions.SvgImageSize = New Size(16, 16)
         aceSettingsMasterData.Name = "aceSettingsMasterData"
         aceSettingsMasterData.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -248,6 +259,7 @@ Partial Class frmMain
         ' 
         aceSettings_Leave.Appearance.Default.Font = New Font("Segoe UI", 9.75F)
         aceSettings_Leave.Appearance.Default.Options.UseFont = True
+        aceSettings_Leave.ImageOptions.SvgImage = CType(resources.GetObject("aceSettings_Leave.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceSettings_Leave.ImageOptions.SvgImageSize = New Size(16, 16)
         aceSettings_Leave.Name = "aceSettings_Leave"
         aceSettings_Leave.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -258,6 +270,7 @@ Partial Class frmMain
         ' 
         aceSettingsHolidays.Appearance.Default.Font = New Font("Segoe UI", 9.75F)
         aceSettingsHolidays.Appearance.Default.Options.UseFont = True
+        aceSettingsHolidays.ImageOptions.SvgImage = CType(resources.GetObject("aceSettingsHolidays.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceSettingsHolidays.ImageOptions.SvgImageSize = New Size(16, 16)
         aceSettingsHolidays.Name = "aceSettingsHolidays"
         aceSettingsHolidays.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -272,6 +285,7 @@ Partial Class frmMain
         ' 
         aceSettingsTaxTable.Appearance.Default.Font = New Font("Segoe UI", 9.75F)
         aceSettingsTaxTable.Appearance.Default.Options.UseFont = True
+        aceSettingsTaxTable.ImageOptions.SvgImage = CType(resources.GetObject("aceSettingsTaxTable.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceSettingsTaxTable.ImageOptions.SvgImageSize = New Size(16, 16)
         aceSettingsTaxTable.Name = "aceSettingsTaxTable"
         aceSettingsTaxTable.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -282,6 +296,7 @@ Partial Class frmMain
         ' 
         aceSettingsStatutory.Appearance.Default.Font = New Font("Segoe UI", 9.75F)
         aceSettingsStatutory.Appearance.Default.Options.UseFont = True
+        aceSettingsStatutory.ImageOptions.SvgImage = CType(resources.GetObject("aceSettingsStatutory.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceSettingsStatutory.ImageOptions.SvgImageSize = New Size(16, 16)
         aceSettingsStatutory.Name = "aceSettingsStatutory"
         aceSettingsStatutory.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -292,6 +307,7 @@ Partial Class frmMain
         ' 
         aceSettingsPayroll.Appearance.Default.Font = New Font("Segoe UI", 9.75F)
         aceSettingsPayroll.Appearance.Default.Options.UseFont = True
+        aceSettingsPayroll.ImageOptions.SvgImage = CType(resources.GetObject("aceSettingsPayroll.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceSettingsPayroll.ImageOptions.SvgImageSize = New Size(16, 16)
         aceSettingsPayroll.Name = "aceSettingsPayroll"
         aceSettingsPayroll.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -308,6 +324,7 @@ Partial Class frmMain
         aceSettingsAppConfig.Appearance.Default.Options.UseFont = True
         aceSettingsAppConfig.Elements.AddRange(New DevExpress.XtraBars.Navigation.AccordionControlElement() {aceAppConfigDBSettings, aceAppConfigEmailSettings, aceAppConfigThemes})
         aceSettingsAppConfig.Hint = "App Config"
+        aceSettingsAppConfig.ImageOptions.SvgImage = CType(resources.GetObject("aceSettingsAppConfig.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceSettingsAppConfig.ImageOptions.SvgImageSize = New Size(19, 19)
         aceSettingsAppConfig.Name = "aceSettingsAppConfig"
         aceSettingsAppConfig.Text = "Application Settings"
@@ -325,6 +342,7 @@ Partial Class frmMain
         ' 
         ' aceAppConfigEmailSettings
         ' 
+        aceAppConfigEmailSettings.ImageOptions.SvgImage = CType(resources.GetObject("aceAppConfigEmailSettings.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceAppConfigEmailSettings.ImageOptions.SvgImageSize = New Size(16, 16)
         aceAppConfigEmailSettings.Name = "aceAppConfigEmailSettings"
         aceAppConfigEmailSettings.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -333,6 +351,7 @@ Partial Class frmMain
         ' 
         ' aceAppConfigThemes
         ' 
+        aceAppConfigThemes.ImageOptions.SvgImage = CType(resources.GetObject("aceAppConfigThemes.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceAppConfigThemes.ImageOptions.SvgImageSize = New Size(16, 16)
         aceAppConfigThemes.Name = "aceAppConfigThemes"
         aceAppConfigThemes.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -343,12 +362,14 @@ Partial Class frmMain
         ' 
         aceHeaderReports.Elements.AddRange(New DevExpress.XtraBars.Navigation.AccordionControlElement() {aceReportsHR, aceReportsPayslip, aceReportsPayroll, aceReportsStatutory, aceReportsLoans, AccordionControlSeparator2, aceReportsAlphalist, aceReportsCustom})
         aceHeaderReports.Expanded = True
+        aceHeaderReports.ImageOptions.SvgImage = CType(resources.GetObject("aceHeaderReports.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceHeaderReports.ImageOptions.SvgImageSize = New Size(27, 27)
         aceHeaderReports.Name = "aceHeaderReports"
         aceHeaderReports.Text = "Reports"
         ' 
         ' aceReportsHR
         ' 
+        aceReportsHR.ImageOptions.SvgImage = CType(resources.GetObject("aceReportsHR.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceReportsHR.ImageOptions.SvgImageSize = New Size(16, 16)
         aceReportsHR.Name = "aceReportsHR"
         aceReportsHR.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -357,6 +378,7 @@ Partial Class frmMain
         ' 
         ' aceReportsPayslip
         ' 
+        aceReportsPayslip.ImageOptions.SvgImage = CType(resources.GetObject("aceReportsPayslip.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceReportsPayslip.ImageOptions.SvgImageSize = New Size(16, 16)
         aceReportsPayslip.Name = "aceReportsPayslip"
         aceReportsPayslip.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -365,6 +387,7 @@ Partial Class frmMain
         ' 
         ' aceReportsPayroll
         ' 
+        aceReportsPayroll.ImageOptions.SvgImage = CType(resources.GetObject("aceReportsPayroll.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceReportsPayroll.ImageOptions.SvgImageSize = New Size(16, 16)
         aceReportsPayroll.Name = "aceReportsPayroll"
         aceReportsPayroll.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -373,6 +396,7 @@ Partial Class frmMain
         ' 
         ' aceReportsStatutory
         ' 
+        aceReportsStatutory.ImageOptions.SvgImage = CType(resources.GetObject("aceReportsStatutory.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceReportsStatutory.ImageOptions.SvgImageSize = New Size(16, 16)
         aceReportsStatutory.Name = "aceReportsStatutory"
         aceReportsStatutory.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -381,6 +405,7 @@ Partial Class frmMain
         ' 
         ' aceReportsLoans
         ' 
+        aceReportsLoans.ImageOptions.SvgImage = CType(resources.GetObject("aceReportsLoans.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceReportsLoans.ImageOptions.SvgImageSize = New Size(16, 16)
         aceReportsLoans.Name = "aceReportsLoans"
         aceReportsLoans.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -393,6 +418,7 @@ Partial Class frmMain
         ' 
         ' aceReportsAlphalist
         ' 
+        aceReportsAlphalist.ImageOptions.SvgImage = CType(resources.GetObject("aceReportsAlphalist.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceReportsAlphalist.ImageOptions.SvgImageSize = New Size(16, 16)
         aceReportsAlphalist.Name = "aceReportsAlphalist"
         aceReportsAlphalist.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -401,6 +427,7 @@ Partial Class frmMain
         ' 
         ' aceReportsCustom
         ' 
+        aceReportsCustom.ImageOptions.SvgImage = CType(resources.GetObject("aceReportsCustom.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceReportsCustom.ImageOptions.SvgImageSize = New Size(16, 16)
         aceReportsCustom.Name = "aceReportsCustom"
         aceReportsCustom.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -412,12 +439,14 @@ Partial Class frmMain
         aceHeaderAdministration.ControlFooterAlignment = DevExpress.XtraBars.Navigation.AccordionItemFooterAlignment.Far
         aceHeaderAdministration.Elements.AddRange(New DevExpress.XtraBars.Navigation.AccordionControlElement() {aceAdminUsers, aceAdminModules, aceAdminAuditLog})
         aceHeaderAdministration.Expanded = True
+        aceHeaderAdministration.ImageOptions.SvgImage = CType(resources.GetObject("aceHeaderAdministration.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceHeaderAdministration.ImageOptions.SvgImageSize = New Size(30, 30)
         aceHeaderAdministration.Name = "aceHeaderAdministration"
         aceHeaderAdministration.Text = "Administration"
         ' 
         ' aceAdminUsers
         ' 
+        aceAdminUsers.ImageOptions.SvgImage = CType(resources.GetObject("aceAdminUsers.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceAdminUsers.ImageOptions.SvgImageSize = New Size(16, 16)
         aceAdminUsers.Name = "aceAdminUsers"
         aceAdminUsers.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -426,6 +455,7 @@ Partial Class frmMain
         ' 
         ' aceAdminModules
         ' 
+        aceAdminModules.ImageOptions.SvgImage = CType(resources.GetObject("aceAdminModules.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceAdminModules.ImageOptions.SvgImageSize = New Size(16, 16)
         aceAdminModules.Name = "aceAdminModules"
         aceAdminModules.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -434,6 +464,7 @@ Partial Class frmMain
         ' 
         ' aceAdminAuditLog
         ' 
+        aceAdminAuditLog.ImageOptions.SvgImage = CType(resources.GetObject("aceAdminAuditLog.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceAdminAuditLog.ImageOptions.SvgImageSize = New Size(16, 16)
         aceAdminAuditLog.Name = "aceAdminAuditLog"
         aceAdminAuditLog.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
@@ -451,6 +482,8 @@ Partial Class frmMain
         FluentDesignFormControl1.Size = New Size(1398, 31)
         FluentDesignFormControl1.TabIndex = 2
         FluentDesignFormControl1.TabStop = False
+        FluentDesignFormControl1.TitleItemLinks.Add(SkinDropDownButtonItem1)
+        FluentDesignFormControl1.TitleItemLinks.Add(SkinPaletteDropDownButtonItem1)
         ' 
         ' SkinDropDownButtonItem1
         ' 
