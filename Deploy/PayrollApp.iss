@@ -1,38 +1,42 @@
 ; =====================================================================
-;  Deploy\PayrollApp.iss  -  Installer ng Pacsports Payroll (Delivery 11)
+;  Deploy\PayrollApp.iss  -  Pacsports Payroll installer
 ; ---------------------------------------------------------------------
-;  Kailangan: Inno Setup 6.3 o mas bago (https://jrsoftware.org/isinfo.php).
-;  Paano:     patakbuhin ang Deploy\build-release.cmd (test + publish + ito),
-;             o kaya: i-publish muna (FolderProfile), tapos buksan ito sa Inno Setup > Compile.
-;  Output:    Deploy\Output\PayrollApp_Setup_<version>.exe
+;  Requires: Inno Setup 7 (or 6.3+)  -  https://jrsoftware.org/isinfo.php
+;  How:      run Deploy\build-release.cmd (tests + publish + this script).
+;            To compile this script by itself, publish first so that
+;            <repo>\publish\win-x64\Payroll.exe exists, then open this file in Inno Setup > Compile.
+;            Different publish folder:  ISCC.exe /DPublishDir="D:\some\folder" PayrollApp.iss
+;  Output:   Deploy\Output\PayrollApp_Setup_<version>.exe
 ;
-;  Ang ginagawa ng Setup:
-;    - Naka-install sa C:\Program Files\PACSPORTS\Payroll (para sa LAHAT ng Windows user ng PC).
-;      Kailangan ng administrator (UAC) - pareho rin sa first-time setup ng C:\ProgramData\PayrollApp.
-;    - Self-contained: kasama na ang .NET 10 runtime. Walang ibang kailangang i-install.
-;    - UPGRADE: patakbuhin lang ulit ang bagong Setup. Sinasara muna ang Payroll.exe kung bukas,
-;      binubura ang mga lumang DLL sa install folder, tapos kinokopya ang bago.
-;    - HINDI GINAGALAW ang C:\ProgramData\PayrollApp (PIN + database connection) - kahit sa upgrade
-;      o sa uninstall. Hindi rin ito ginagawa ng Setup mismo: ang app (naka-admin) ang gumagawa at
-;      nagse-secure nito (Users = Read lang). Kapag ang Setup ang gumawa, mamanahin ang default na
-;      permissions ng ProgramData kung saan puwedeng gumawa ng file ang ordinaryong user.
-;    - Bagong PC (wala pang PIN): may page para sa Settings PIN, tapos may checkbox sa dulo
-;      para buksan agad ang Database Settings.
-;    - Hindi rin binubura ang logs (%LOCALAPPDATA%\PayrollApp\Logs) at theme settings (%APPDATA%\PayrollApp).
+;  What the Setup does:
+;    - Installs to C:\Program Files\PACSPORTS\Payroll for ALL Windows users of the PC.
+;      Needs administrator rights (UAC), the same as the first-time setup of C:\ProgramData\PayrollApp.
+;    - Self-contained: the .NET 10 runtime is included. Nothing else needs to be installed.
+;    - UPGRADE: just run the new Setup. It closes Payroll.exe if it is open, deletes the old
+;      DLLs in the install folder, then copies the new files.
+;    - NEVER touches C:\ProgramData\PayrollApp (Settings PIN + database connection), not even on
+;      upgrade or uninstall. The Setup does not create that folder either: the app (running as admin)
+;      creates and secures it (Users = read only). If the Setup created it, the folder would inherit
+;      the default ProgramData permissions, which let ordinary users create files in it.
+;    - New PC (no PIN yet): shows a Settings PIN page, and a checkbox at the end to open
+;      Database Settings right away.
+;    - Logs (%LOCALAPPDATA%\PayrollApp\Logs) and theme settings (%APPDATA%\PayrollApp) are not deleted either.
 ;
-;  HUWAG PALITAN ANG AppId - ito ang paraan ng Windows para malaman na upgrade ito ng parehong app.
+;  NEVER CHANGE THE AppId - it is how Windows knows this is an upgrade of the same app.
 ; =====================================================================
 
 #define AppName      "Pacsports Payroll"
 #define AppPublisher "PACSPORTS"
 #define AppExeName   "Payroll.exe"
-#define PublishDir   SourcePath + "..\publish\win-x64"
-
-#if !FileExists(PublishDir + "\" + AppExeName)
-  #error Wala pang publish output sa publish\win-x64. Patakbuhin muna ang Deploy\build-release.cmd (o Publish > FolderProfile sa Visual Studio).
+#ifndef PublishDir
+  #define PublishDir SourcePath + "..\publish\win-x64"
 #endif
 
-; Galing sa <VersionPrefix> ng Payroll.vbproj (hal. 1.11.0.0)
+#if !FileExists(PublishDir + "\" + AppExeName)
+  #error No publish output: <repo>\publish\win-x64\Payroll.exe is missing. Run Deploy\build-release.cmd first (or Publish > FolderProfile in Visual Studio).
+#endif
+
+; Comes from <VersionPrefix> in Payroll.vbproj (e.g. 1.11.0.0)
 #define AppVersion GetVersionNumbersString(PublishDir + "\" + AppExeName)
 
 [Setup]
@@ -51,7 +55,7 @@ DisableDirPage=auto
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-; Windows 10 version 1809 pataas (lahat ng Windows 11 ay pasok)
+; Windows 10 version 1809 or newer (every Windows 11 version qualifies)
 MinVersion=10.0.17763
 OutputDir=Output
 OutputBaseFilename=PayrollApp_Setup_{#AppVersion}
@@ -61,10 +65,10 @@ UninstallDisplayName={#AppName}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-; Isasara ang Payroll.exe kung bukas habang nag-a-upgrade
+; Closes Payroll.exe if it is open during an upgrade
 CloseApplications=yes
 RestartApplications=no
-; Huwag i-on ang SetupLogging: nakatala sa log ang mga command line, at ayaw nating mapunta roon ang PIN.
+; Do not turn on SetupLogging: the log records command lines, and the PIN must not end up there.
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -73,8 +77,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [InstallDelete]
-; Malinis na upgrade: tanggalin ang mga lumang file ng app bago kopyahin ang bago
-; (para walang matirang DLL na wala na sa bagong version). Install folder LANG - hindi ang ProgramData.
+; Clean upgrade: delete the old app files before copying the new ones
+; (so no DLL from an older version is left behind). Install folder ONLY - never ProgramData.
 Type: files;          Name: "{app}\*.dll"
 Type: files;          Name: "{app}\*.pdb"
 Type: files;          Name: "{app}\*.json"
@@ -88,15 +92,15 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"
 Name: "{autodesktop}\{#AppName}";  Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
 
 [Run]
-; Elevated ito (naka-admin ang Setup) kaya walang PIN na hihingin - pareho ng "Payroll.exe --db-settings".
+; Runs elevated (the Setup is admin), so no PIN is asked - same as "Payroll.exe --db-settings".
 Filename: "{app}\{#AppExeName}"; Parameters: "--db-settings"; \
     Description: "Open Database Settings now (first-time setup of this PC)"; \
     Flags: postinstall waituntilterminated; Check: NeedsConnectionSetup
-; Bubuksan bilang ang naka-login na Windows user (hindi admin)
+; Opens as the signed-in Windows user (not as admin)
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; \
     Flags: postinstall nowait skipifsilent runasoriginaluser
 
-; Walang [UninstallDelete] para sa ProgramData - sinasadya (tingnan sa itaas).
+; No [UninstallDelete] for ProgramData - on purpose (see the header).
 
 [Code]
 var
@@ -168,7 +172,7 @@ begin
   if CurStep <> ssPostInstall then Exit;
   if PinAlreadySet or (PinPage.Values[0] = '') then Exit;
 
-  { Gagawin din nito ang C:\ProgramData\PayrollApp na naka-secure. May lalabas na mensahe galing sa app. }
+  { This also creates C:\ProgramData\PayrollApp, secured. The app shows its own message. }
   if not Exec(ExpandConstant('{app}\{#AppExeName}'),
               '--set-settings-pin "' + PinPage.Values[0] + '"',
               '', SW_SHOW, ewWaitUntilTerminated, ResultCode) then

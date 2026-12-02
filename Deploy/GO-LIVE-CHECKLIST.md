@@ -1,39 +1,41 @@
-# Pacsports Payroll — Go-Live Checklist (Delivery 11)
+# Pacsports Payroll — Go-Live Checklist
 
-Para sa: 3–4 PCs (Windows 10 at 11), SERVER = SQL Server 2008 R2 Standard (RTM 10.50.1600), ikaw ang nag-i-install bawat PC.
-Lagyan ng ✔ habang ginagawa. **Huwag laktawan ang Backup (B1).**
+Setup: 3–4 PCs (Windows 10 and 11), SERVER = SQL Server 2008 R2 Standard (RTM 10.50.1600), you install each PC yourself.
+Tick each box as you go. **Never skip the backup (C1).**
 
 ---
 
-## A. Sa dev PC mo (isang beses lang)
+## A. Your dev PC (one time)
 
-- [ ] **A1. Visual Studio 2026** (may .NET 10 SDK). *Hula batay sa Microsoft support matrix:* VS 2026 ang opisyal na para sa .NET 10; sa VS 2022 malamang hindi ito mag-build.
-      I-check: `dotnet --list-sdks` → may `10.0.xxx`.
-- [ ] **A2. DevExpress 26.1.3** naka-install/naka-license pa rin sa PC na ito (kailangan sa build, hindi sa mga user PC).
-- [ ] **A3. Inno Setup 6.3 o mas bago** — https://jrsoftware.org/isinfo.php
-- [ ] **A4. Unang build pagkatapos ng net10:** sa VS → *Build > Clean Solution*, isara ang VS, burahin ang `bin` at `obj` ng **Payroll** at **Payroll.Tests**, buksan ulit, *Rebuild*.
+- [ ] **A1. .NET SDK 10 or newer.** Visual Studio 2026 includes it (SDK 11.x is fine — it builds `net10.0-windows`).
+      Check: `"C:\Program Files\dotnet\dotnet.exe" --list-sdks` shows a `10.x` or newer line.
+- [ ] **A2. DevExpress 26.1.3** still installed/licensed on this PC (needed to build, not on the user PCs).
+- [ ] **A3. Inno Setup 7** (or 6.3+) — https://jrsoftware.org/isinfo.php
+- [ ] **A4. First build after the net10 switch:** in VS → *Build > Clean Solution*, close VS, delete `bin` and `obj` in **Payroll** and **Payroll.Tests**, reopen, *Rebuild*.
 - [ ] **A5. Test Explorer > Run All → 57/57 green.**
-- [ ] **A6. Smoke test (F5):** Login → Employees → Payroll Input → Compute ng isang test cutoff → Payslip preview → Export Excel. Tingnan ang log (`%LOCALAPPDATA%\PayrollApp\Logs\payroll-YYYYMMDD.log`): dapat may `App started. Version 1.11.0.0 (.NET 10.x)`.
+- [ ] **A6. Smoke test (F5):** Login → Employees → Payroll Input → Compute a test cutoff → Payslip preview → Export Excel.
+      Check the log (`%LOCALAPPDATA%\PayrollApp\Logs\payroll-YYYYMMDD.log`): it must contain `App started. Version 1.11.0.0 (.NET 10.x)`.
 
-## B. Gumawa ng installer
+## B. Build the installer
 
-- [ ] **B0.** Itaas ang `<VersionPrefix>` sa `Payroll\Payroll.vbproj` kapag bagong release (ngayon: `1.11.0`).
-- [ ] **B1.** I-double-click ang `Deploy\build-release.cmd` → test → publish → installer.
-      Output: `Deploy\Output\PayrollApp_Setup_1.11.0.0.exe` (mga 150–250 MB — kasama na ang .NET runtime at DevExpress. *Hula ang laki.*)
-- [ ] **B2.** Kopyahin ang Setup .exe sa USB o shared folder.
+- [ ] **B0.** Raise `<VersionPrefix>` in `Payroll\Payroll.vbproj` for every new release (now: `1.11.0`).
+- [ ] **B1.** Double-click `Deploy\build-release.cmd` → it runs the tests, publishes to `publish\win-x64`, then builds the installer.
+      Output: `Deploy\Output\PayrollApp_Setup_1.11.0.0.exe` (roughly 150–250 MB — includes the .NET runtime and DevExpress; *size is an estimate*).
+      Do **not** compile `PayrollApp.iss` directly unless `publish\win-x64\Payroll.exe` already exists.
+- [ ] **B2.** Copy the Setup .exe to a USB drive or shared folder.
 
-## C. SERVER database (gawin BAGO i-install ang app sa mga PC)
+## C. SERVER database (do this BEFORE installing the app on the PCs)
 
-Sa SSMS, naka-connect sa SERVER, **naka-select ang Payroll database** sa dropdown.
+In SSMS, connected to the SERVER, with **the Payroll database selected** in the dropdown.
 
-- [ ] **C1. BACKUP:** patakbuhin ang `SQL\2026-12-05_GoLive_Backup.sql` → kopyahin ang `.bak` sa ibang lugar (USB / ibang PC).
-- [ ] **C2. Patakbuhin ang `SQL\2026-12-05_GoLive_Preflight.sql`** → tingnan ang result #2. Ang may `MISSING` lang ang patakbuhin, **sunod-sunod ayon sa petsa**:
+- [ ] **C1. BACKUP:** run `SQL\2026-12-05_GoLive_Backup.sql` → copy the `.bak` file somewhere else (USB / another PC).
+- [ ] **C2. Run `SQL\2026-12-05_GoLive_Preflight.sql`** → look at result #2. Run only the scripts marked `MISSING`, **in date order**:
 
-  | # | Script | Tandaan |
-  |---|--------|---------|
-  | 0 | `000_Base_Schema.sql` | **BAGONG database lang.** Hindi kailangan sa SERVER na gumagana na |
+  | # | Script | Notes |
+  |---|--------|-------|
+  | 0 | `000_Base_Schema.sql` | **New database only.** Not needed on a SERVER that already works |
   | 1 | `2026-10-20_PayrollResults.sql` | |
-  | 2 | `2026-10-21_DaysWorked_To_Basic.sql` | data migration (optional kung tapos na) |
+  | 2 | `2026-10-21_DaysWorked_To_Basic.sql` | data migration (optional if already done) |
   | 3 | `2026-11-06_Settings_DeleteCheck_Preflight.sql` | read-only (optional) |
   | 4 | `2026-11-11_Employee_Phase3_Files.sql` | |
   | 5 | `2026-11-12_Employee_Rehire.sql` | |
@@ -46,87 +48,88 @@ Sa SSMS, naka-connect sa SERVER, **naka-select ang Payroll database** sa dropdow
   | 12 | `2026-11-27_Employee_Contract_MinimumWage.sql` | |
   | 13 | `2026-11-27_Employee_FixTransactions.sql` | |
   | 14 | `2026-11-28_Employee_JobClass_Optional.sql` | |
-  | 15 | `2026-11-30_Create_payroll_app_Login.sql` | **kailangan sa SERVER** (login ng app) |
+  | 15 | `2026-11-30_Create_payroll_app_Login.sql` | **required on SERVER** (the app's SQL login) |
   | 16 | `2026-11-30_Employee_Import_EmailOptional.sql` | |
   | 17 | `2026-12-01_SchemaVersion.sql` | |
   | 18 | `2026-12-02_AuditLog.sql` | |
   | 19 | `2026-12-03_EffectiveDated_Tables.sql` | |
-  | 20 | `2026-12-04_PayCycle_Prorate.sql` | ← ito ang hinahanap ng app (RequiredSchemaScript) |
-  | 21 | `2026-12-05_GoLive_Preflight.sql` | read-only, patakbuhin ulit sa dulo |
+  | 20 | `2026-12-04_PayCycle_Prorate.sql` | ← the one the app checks for (RequiredSchemaScript) |
+  | 21 | `2026-12-05_GoLive_Preflight.sql` | read-only, run again at the end |
 
-  **HUWAG patakbuhin sa SERVER:** `TEST_ONLY_*.sql`.
-- [ ] **C3. Preflight ulit** → result #6 dapat `READY`.
+  **NEVER run on the SERVER:** `TEST_ONLY_*.sql`.
+- [ ] **C3. Run Preflight again** → result #6 must say `READY`.
 
-## D. Bawat PC (3–4 PCs)
+## D. Each PC (3–4 PCs)
 
-- [ ] **D1.** I-right-click ang Setup → *Run as administrator* (o i-type ang admin password sa UAC).
-- [ ] **D2.** **Settings PIN page** (lalabas lang kung wala pang PIN sa PC): ilagay ang PIN. Iisang PIN sa lahat ng PC para madaling tandaan — itago sa ligtas na lugar.
-- [ ] **D3.** Sa dulo, naka-check ang **"Open Database Settings now"** → ilagay ang SERVER, database, at `payroll_app` login → *Test* → *Save*.
-- [ ] **D4.** Buksan ang app bilang ang tunay na user (hindi admin) → dapat diretso sa Login, walang schema warning.
-- [ ] **D5.** Mag-login, buksan ang Employees at isang Posted cutoff. Kung **"pre-login handshake"** o **"SSL/TLS"** ang error → tingnan ang *Troubleshooting* sa ibaba.
-- [ ] **D6.** Isulat: PC name / Windows 10 o 11 / OK ba.
+- [ ] **D1.** Right-click the Setup → *Run as administrator* (or enter the admin password at the UAC prompt).
+- [ ] **D2.** **Settings PIN page** (only appears if the PC has no PIN yet): enter the PIN. Use the same PIN on every PC so it is easy to remember — keep it somewhere safe.
+- [ ] **D3.** On the last page, keep **"Open Database Settings now"** ticked → enter the SERVER, database, and `payroll_app` login → *Test* → *Save*.
+- [ ] **D4.** Open the app as the real user (not admin) → it must go straight to Login, with no schema warning.
+- [ ] **D5.** Log in, open Employees and one Posted cutoff. If you get a **"pre-login handshake"** or **"SSL/TLS"** error → see *Troubleshooting* below.
+- [ ] **D6.** Write down: PC name / Windows 10 or 11 / OK or not.
 
-> Upgrade sa susunod na delivery: patakbuhin lang ang bagong Setup sa bawat PC. Hindi na hihingi ng PIN o DB settings
-> (nasa `C:\ProgramData\PayrollApp` — hindi ginagalaw ng Setup, kahit uninstall).
-> **Laging SQL muna sa SERVER, bago ang bagong app sa PCs.**
+> Upgrading in a later delivery: just run the new Setup on each PC. It will not ask for the PIN or DB settings again
+> (they live in `C:\ProgramData\PayrollApp`, which the Setup never touches — not even on uninstall).
+> **Always run the new SQL on the SERVER first, then install the new app on the PCs.**
 
-## E. First-run setup sa app (isang beses, sa isang PC)
+## E. First-run setup in the app (once, on one PC)
 
 - [ ] Company Profile, Agency Registration (SSS/PhilHealth/Pag-IBIG/TIN), Company Bank
-- [ ] Users + Module Access (huwag gamitin ang admin account sa araw-araw)
-- [ ] General Settings, Pay Cycles (tingnan ang **Prorate mid-cutoff**: ON sa Basic Salary)
-- [ ] Statutory tables + Withholding tax table — tama ang **EffectiveFrom** (D9)
-- [ ] Minimum Wage rates + Wage Area ng branches
-- [ ] Cutoffs (Generate Cutoff) para sa parallel run at sa go-live month
+- [ ] Users + Module Access (don't use the admin account day to day)
+- [ ] General Settings, Pay Cycles (check **Prorate mid-cutoff**: ON for Basic Salary)
+- [ ] Statutory tables + Withholding tax table — with the correct **EffectiveFrom** dates
+- [ ] Minimum Wage rates + Wage Area of each branch
+- [ ] Cutoffs (Generate Cutoff) for the parallel run and the go-live month
 - [ ] Employees (import), Fix Transactions
-- [ ] Loans — **hinihintay pa sa Accounting Head.** Hangga't wala, ang Net Pay ay HINDI magtutugma sa C1Pay (normal).
-- [ ] 13th month — **manual pa rin ngayong 2026.** Huwag itong ilagay sa app ngayong taon para walang doble.
+- [ ] Loans — **still waiting for the Accounting Head.** Until they are entered, Net Pay will NOT match C1Pay (expected).
+- [ ] 13th month — **still manual for 2026.** Do not put it in the app this year, so nothing is paid twice.
 
-## F. Parallel run (C1Pay + PayrollApp nang sabay)
+## F. Parallel run (C1Pay and PayrollApp side by side)
 
-**Default na plano (palitan kung iba ang gusto mo):** 2 cutoffs ng Disyembre 2026 = parallel run;
-**go-live = unang cutoff ng Enero 2027** (malinis ang simula ng taon para sa tax at 13th month ng 2027).
+**Default plan (change it if you prefer):** the 2 cutoffs of December 2026 = parallel run;
+**go-live = first cutoff of January 2027** (a clean start of the year for tax and the 2027 13th month).
 
-Bawat parallel cutoff:
-1. Parehong input sa C1Pay at sa PayrollApp (iisang attendance/OT file).
-2. Compute sa app (huwag munang i-Post).
-3. I-compare bawat empleyado, column by column:
+For each parallel cutoff:
+1. Same inputs in C1Pay and in PayrollApp (the same attendance/OT file).
+2. Compute in the app (do not Post yet).
+3. Compare each employee, column by column:
 
-   | Column | Dapat |
+   | Column | Expected |
    |---|---|
-   | Basic / Days worked / OT / Holiday / ND | **Pareho** |
-   | Gross Pay | **Pareho** |
-   | SSS / PhilHealth / Pag-IBIG | **Pareho** (kung parehong table) |
-   | Withholding Tax | **May diperensya** — luma ang tax table ng C1Pay. Isulat ang diperensya at dahilan. |
-   | Loans | Wala pa sa app → huwag munang i-compare |
-   | Net Pay | Diperensya = Tax diff + Loans lang. **Kapag may iba pang dahilan, bug iyon — i-report.** |
+   | Basic / Days worked / OT / Holiday / ND | **Same** |
+   | Gross Pay | **Same** |
+   | SSS / PhilHealth / Pag-IBIG | **Same** (if both use the same tables) |
+   | Withholding Tax | **Different** — C1Pay's tax table is outdated. Write down the difference and why. |
+   | Loans | Not in the app yet → skip for now |
+   | Net Pay | Difference = tax difference + loans only. **Any other cause is a bug — report it.** |
 
-4. **Paraan para mapatunayang tama ang tax computation kahit luma ang table ng C1Pay:**
-   i-restore ang backup ng SERVER sa LOCAL bilang hiwalay na database (hal. `PayrollDB_Parallel`),
-   at doon gumawa ng **bagong version** ng withholding tax table na kapareho ng nasa C1Pay
-   (*New version*, EffectiveFrom ≤ Pay Date ng test cutoff — D9). Compute ulit doon:
-   dapat **eksaktong** pareho na sa C1Pay. Kapag ganoon, ang diperensya sa SERVER ay dahil lang sa table.
-   **LOCAL copy lang ito — huwag gawin sa SERVER.**
-5. Kapag 2 cutoffs na pasado → go-live. Kapag hindi → C1Pay pa rin ang opisyal, ayusin, ulitin.
+4. **How to prove the tax computation is right even though C1Pay's table is old:**
+   restore the SERVER backup on LOCAL as a separate database (e.g. `PayrollDB_Parallel`),
+   and there create a **new version** of the withholding tax table identical to C1Pay's
+   (*New version*, EffectiveFrom ≤ the Pay Date of the test cutoff). Compute again there:
+   it must now match C1Pay **exactly**. If it does, the difference on the SERVER comes from the table alone.
+   **LOCAL copy only — never do this on the SERVER.**
+5. After 2 cutoffs pass → go live. If not → C1Pay stays official; fix, then repeat.
 
 ## G. Backup plan (SERVER)
 
-- [ ] **Araw-araw na full backup** gamit ang SQL Server Agent → *Maintenance Plan* (may Agent ang Standard edition), itago ang 14 na araw.
-- [ ] **Bago mag-Post ng cutoff** at **bago magpatakbo ng bagong SQL script**: `2026-12-05_GoLive_Backup.sql`.
-- [ ] Linggo-linggo: kopyahin ang pinakabagong `.bak` palabas ng server (USB / ibang PC / cloud ng company).
-- [ ] Minsan sa isang buwan: subukang i-restore sa LOCAL — ang backup na hindi pa nasusubukang i-restore ay hindi pa sigurado.
-- [ ] Itago sa ligtas na lugar: Settings PIN, password ng `payroll_app`, admin account ng app.
-      (Hindi kailangang i-backup ang `C:\ProgramData\PayrollApp` — mas mabilis i-setup ulit gamit ang Setup + PIN + DB Settings.)
+- [ ] **Daily full backup** using SQL Server Agent → *Maintenance Plan* (Standard edition has the Agent); keep 14 days.
+- [ ] **Before posting a cutoff** and **before running any new SQL script**: run `2026-12-05_GoLive_Backup.sql`.
+- [ ] Weekly: copy the latest `.bak` off the server (USB / another PC / company cloud).
+- [ ] Monthly: test-restore a backup on LOCAL — a backup that has never been restored is not proven.
+- [ ] Keep in a safe place: the Settings PIN, the `payroll_app` password, the app's admin account.
+      (No need to back up `C:\ProgramData\PayrollApp` — it is faster to set up again with the Setup + PIN + DB Settings.)
 
 ## H. Troubleshooting
 
-| Sintomas | Malamang na dahilan | Gagawin |
+| Symptom | Likely cause | What to do |
 |---|---|---|
-| "pre-login handshake" / "SSL Provider" error sa isang PC lang | **Hula:** TLS 1.0 lang ang kaya ng SQL 2008 R2 **RTM**; baka naka-off ang TLS 1.0 sa Windows ng PC na iyon (mas posible sa bagong Windows 11) | Ipakita sa akin ang buong error mula sa log. Ang pangmatagalang ayos ay i-update ang SQL Server 2008 R2 sa SP3 + TLS 1.2 update (kailangan ng IT/DBA approval) |
-| Schema warning bago ang Login | May kulang na SQL script sa SERVER | Section C |
-| "needs administrator rights" kapag nagse-save ng DB settings | Normal — admin lang ang unang setup | `Payroll.exe --db-settings` sa Command Prompt (Run as administrator) |
-| Nakalimutan ang PIN | — | `Payroll.exe --set-settings-pin <bagong PIN>` (Run as administrator) |
-| Nakalimutan ang password / naka-lock | — | `Payroll.exe --reset-password <username> <bagong password>` |
-| Ayaw mag-upgrade ("file in use") | Bukas ang Payroll.exe sa ibang Windows user | Pa-sign out ang user o i-restart ang PC, tapos Setup ulit |
+| `publish\win-x64\Payroll.exe is missing` when compiling the .iss | The .iss was compiled before publishing, or publish went to a different folder | Run `Deploy\build-release.cmd` (it publishes to `publish\win-x64` before compiling) |
+| "pre-login handshake" / "SSL Provider" error on one PC only | **Guess:** SQL 2008 R2 **RTM** only supports TLS 1.0; that PC's Windows may have TLS 1.0 turned off (more likely on newer Windows 11) | Send the full error from the log. The long-term fix is updating SQL Server 2008 R2 to SP3 + the TLS 1.2 update (needs IT/DBA approval) |
+| Schema warning before Login | A SQL script is missing on the SERVER | Section C |
+| "needs administrator rights" when saving DB settings | Normal — only an admin can do the first setup | `Payroll.exe --db-settings` from a Command Prompt (Run as administrator) |
+| Forgot the PIN | — | `Payroll.exe --set-settings-pin <new PIN>` (Run as administrator) |
+| Forgot the password / account locked | — | `Payroll.exe --reset-password <username> <new password>` |
+| Upgrade fails ("file in use") | Payroll.exe is open under another Windows user | Have that user sign out or restart the PC, then run the Setup again |
 
-`Payroll.exe` ay nasa `C:\Program Files\PACSPORTS\Payroll\`.
+`Payroll.exe` is in `C:\Program Files\PACSPORTS\Payroll\`.
