@@ -77,7 +77,7 @@ Namespace PayrollReports.Services
 
         Private Shared Sub WriteRegisterSheet(wb As XLWorkbook, t As RegisterTable)
             Dim ws = wb.Worksheets.Add("Register")
-            WriteTitle(ws, t.Company, "PAYROLL REGISTER", t.IsDraft,
+            WriteTitle(ws, t.Company, "PAYROLL REGISTER" & t.AllowanceNote.ToUpperInvariant(), t.IsDraft,
                        "Period: " & t.PeriodText,
                        "Pay date: " & t.PayDateText & "     " & GeneratedText(t.GeneratedAt, t.Options.GeneratedBy))
 
@@ -235,7 +235,7 @@ Namespace PayrollReports.Services
 
         Private Shared Sub WriteRegisterSummary(wb As XLWorkbook, t As RegisterTable)
             Dim ws = wb.Worksheets.Add("Summary")
-            WriteTitle(ws, t.Company, "PAYROLL REGISTER SUMMARY", t.IsDraft,
+            WriteTitle(ws, t.Company, "PAYROLL REGISTER SUMMARY" & t.AllowanceNote.ToUpperInvariant(), t.IsDraft,
                        "Period: " & t.PeriodText,
                        "Pay date: " & t.PayDateText & "     " & GeneratedText(t.GeneratedAt, t.Options.GeneratedBy))
 
@@ -308,6 +308,12 @@ Namespace PayrollReports.Services
                 ws.Cell(r, 7).Value = Stamp(c.PostedDate, c.PostedBy)
                 r += 1
             Next
+
+            If Not t.Options.IncludeAllowance Then
+                r += 1
+                ws.Cell(r, 1).Value = $"Allowance excluded: {t.ExcludedAllowance:N2} was left out of Gross and Net (codes with ""Allowance (Payslip)"" in Payroll Settings > Compensation)."
+                ws.Cell(r, 1).Style.Font.SetFontColor(XLColor.DarkOrange)
+            End If
 
             If t.MismatchCount > 0 Then
                 r += 1

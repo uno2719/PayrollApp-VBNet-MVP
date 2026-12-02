@@ -29,6 +29,7 @@ Partial Class ucPayrollRegister
         cboGroupBy = New DevExpress.XtraEditors.ComboBoxEdit()
         chkShowQty = New DevExpress.XtraEditors.CheckEdit()
         chkShowEmployer = New DevExpress.XtraEditors.CheckEdit()
+        chkIncludeAllowance = New DevExpress.XtraEditors.CheckEdit()
         btnExportExcel = New DevExpress.XtraEditors.SimpleButton()
         lblSummary = New DevExpress.XtraEditors.LabelControl()
         gridControl = New DevExpress.XtraGrid.GridControl()
@@ -40,6 +41,7 @@ Partial Class ucPayrollRegister
         CType(cboGroupBy.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(chkShowQty.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(chkShowEmployer.Properties, ComponentModel.ISupportInitialize).BeginInit()
+        CType(chkIncludeAllowance.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(gridControl, ComponentModel.ISupportInitialize).BeginInit()
         CType(gridView, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
@@ -56,6 +58,7 @@ Partial Class ucPayrollRegister
         PanelControl1.Controls.Add(cboGroupBy)
         PanelControl1.Controls.Add(chkShowQty)
         PanelControl1.Controls.Add(chkShowEmployer)
+        PanelControl1.Controls.Add(chkIncludeAllowance)
         PanelControl1.Controls.Add(btnExportExcel)
         PanelControl1.Controls.Add(lblSummary)
         PanelControl1.Dock = DockStyle.Top
@@ -157,6 +160,16 @@ Partial Class ucPayrollRegister
         chkShowEmployer.TabIndex = 9
         chkShowEmployer.ToolTip = "Add SSS ER, MPF ER, ECC, PhilHealth ER and Pag-IBIG ER columns."
         '
+        ' chkIncludeAllowance
+        '
+        chkIncludeAllowance.EditValue = True
+        chkIncludeAllowance.Location = New Point(976, 44)
+        chkIncludeAllowance.Name = "chkIncludeAllowance"
+        chkIncludeAllowance.Properties.Caption = "Include Allowance"
+        chkIncludeAllowance.Size = New Size(130, 20)
+        chkIncludeAllowance.TabIndex = 12
+        chkIncludeAllowance.ToolTip = "Uncheck to leave out the allowance codes (Payroll Settings > Compensation > Allowance (Payslip)). Gross and Net are recomputed, same as the Payslip."
+        '
         ' btnExportExcel
         '
         btnExportExcel.Location = New Point(300, 74)
@@ -210,6 +223,7 @@ Partial Class ucPayrollRegister
         CType(cboGroupBy.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(chkShowQty.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(chkShowEmployer.Properties, ComponentModel.ISupportInitialize).EndInit()
+        CType(chkIncludeAllowance.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(gridControl, ComponentModel.ISupportInitialize).EndInit()
         CType(gridView, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
@@ -227,6 +241,7 @@ Partial Class ucPayrollRegister
     Friend WithEvents cboGroupBy As DevExpress.XtraEditors.ComboBoxEdit
     Friend WithEvents chkShowQty As DevExpress.XtraEditors.CheckEdit
     Friend WithEvents chkShowEmployer As DevExpress.XtraEditors.CheckEdit
+    Friend WithEvents chkIncludeAllowance As DevExpress.XtraEditors.CheckEdit
     Friend WithEvents btnExportExcel As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents lblSummary As DevExpress.XtraEditors.LabelControl
     Friend WithEvents gridControl As DevExpress.XtraGrid.GridControl

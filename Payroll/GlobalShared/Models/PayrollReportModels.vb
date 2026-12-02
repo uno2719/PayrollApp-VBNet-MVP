@@ -67,6 +67,11 @@ Namespace GlobalShared.Models
         Public Property ShowQuantities As Boolean = False
         ''' <summary>Dagdag na columns ng employer share (SSS ER, MPF ER, ECC, PhilHealth ER, Pag-IBIG ER).</summary>
         Public Property ShowEmployerShare As Boolean = False
+        ''' <summary>
+        ''' False = huwag isama ang allowance codes (Payroll Settings > Compensation > "Allowance (Payslip)"),
+        ''' parehong patakaran ng Payslip: walang column, at ibinabawas sa Gross at Net. Hindi apektado ang deductions/tax.
+        ''' </summary>
+        Public Property IncludeAllowance As Boolean = True
         Public Property GeneratedBy As String
     End Class
 
@@ -77,6 +82,8 @@ Namespace GlobalShared.Models
         Public Property Lines As List(Of PayrollResultLineModel) = New List(Of PayrollResultLineModel)()
         Public Property Employees As List(Of ReportEmployeeInfo) = New List(Of ReportEmployeeInfo)()
         Public Property Company As ReportCompanyInfo = New ReportCompanyInfo()
+        ''' <summary>Mga Compensation code na naka-check ang "Allowance (Payslip)".</summary>
+        Public Property AllowanceCodes As HashSet(Of String) = New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
     End Class
 
     ''' <summary>Isang amount (o qty) column ng register. Ang Key ang susi sa RegisterRow.Values.</summary>
@@ -127,6 +134,15 @@ Namespace GlobalShared.Models
         ''' <summary>Detalye ng bawat linya (para sa "Detail" sheet - pang-pivot kontra C1Pay).</summary>
         Public Property Lines As List(Of RegisterDetailLine) = New List(Of RegisterDetailLine)()
         Public Property GeneratedAt As DateTime = DateTime.Now
+        ''' <summary>Kabuuang allowance na hindi isinama (IncludeAllowance = False).</summary>
+        Public Property ExcludedAllowance As Decimal
+
+        ''' <summary>"" o " (allowance excluded)" - idinudugtong sa title.</summary>
+        Public ReadOnly Property AllowanceNote As String
+            Get
+                Return If(Options.IncludeAllowance, "", " (allowance excluded)")
+            End Get
+        End Property
 
         ''' <summary>True kung may kahit isang cutoff na hindi pa Posted.</summary>
         Public ReadOnly Property IsDraft As Boolean

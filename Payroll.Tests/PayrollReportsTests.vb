@@ -129,6 +129,23 @@ Public Class PayrollReportsTests
         Assert.Contains(t.Lines, Function(l) l.LineType = ResultLineType.Employer)
     End Sub
 
+    <Fact>
+    Public Sub Register_ExcludeAllowance_DropsColumnAndReducesGrossAndNet()
+        Dim src = SampleRegister()
+        src.AllowanceCodes.Add("ALLOW")
+        Dim t = PayrollRegisterBuilder.Build(src, New RegisterOptions With {.IncludeAllowance = False})
+        Assert.DoesNotContain(t.Columns, Function(c) c.Key = "E|COMPENSATION|ALLOW")
+        Dim ben = t.Rows.Single(Function(r) r.RecordId = 200)
+        Assert.Equal(8000D, ben.GetValue(PayrollRegisterBuilder.KeyGross))
+        Assert.Equal(8000D, ben.GetValue(PayrollRegisterBuilder.KeyNet))
+        Assert.Equal(500D, t.ExcludedAllowance)
+        Assert.Equal(0, t.MismatchCount)                 ' check: tugma pa rin sa naka-save na header
+        Assert.DoesNotContain(t.Lines, Function(l) l.Code = "ALLOW")
+        ' Naka-check (default): kasama pa rin
+        Dim withAllow = PayrollRegisterBuilder.Build(src, New RegisterOptions())
+        Assert.Equal(8500D, withAllow.Rows.Single(Function(r) r.RecordId = 200).GetValue(PayrollRegisterBuilder.KeyGross))
+    End Sub
+
     ' ---------- Remittance ----------
 
     Private Shared Function SampleMonth() As RemittanceSource

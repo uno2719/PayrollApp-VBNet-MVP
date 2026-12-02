@@ -178,7 +178,8 @@ Public Class ucPayrollRegister
         Return New RegisterOptions With {
             .GroupBy = CType(Math.Max(0, cboGroupBy.SelectedIndex), RegisterGroupBy),
             .ShowQuantities = chkShowQty.Checked,
-            .ShowEmployerShare = chkShowEmployer.Checked}
+            .ShowEmployerShare = chkShowEmployer.Checked,
+            .IncludeAllowance = chkIncludeAllowance.Checked}
     End Function
 
     Public Sub DisplayRegister(table As RegisterTable) Implements IPayrollRegisterView.DisplayRegister
@@ -401,7 +402,8 @@ Public Class ucPayrollRegister
     End Sub
 
     Private Async Sub Options_Changed(sender As Object, e As EventArgs) _
-        Handles cboGroupBy.SelectedIndexChanged, chkShowQty.CheckedChanged, chkShowEmployer.CheckedChanged
+        Handles cboGroupBy.SelectedIndexChanged, chkShowQty.CheckedChanged, chkShowEmployer.CheckedChanged,
+                chkIncludeAllowance.CheckedChanged
         If _initializing OrElse _presenter Is Nothing Then Return
         Await RebuildAsync()
     End Sub
@@ -458,6 +460,7 @@ Public Class ucPayrollRegister
             Dim t = _table
             lblSummary.Text = $"{t.Rows.Count} row(s)   Gross {t.Total(PayrollRegisterBuilder.KeyGross):N2}   " &
                               $"Deductions {t.Total(PayrollRegisterBuilder.KeyTotalDeduction):N2}   Net {t.Total(PayrollRegisterBuilder.KeyNet):N2}" &
+                              If(t.Options.IncludeAllowance, "", $"   |   Allowance excluded: {t.ExcludedAllowance:N2}") &
                               If(t.MismatchCount > 0, $"   |   {t.MismatchCount} row(s) do not match - re-process", "")
             lblSummary.Appearance.ForeColor = If(t.MismatchCount > 0, Color.Firebrick, Color.Empty)
         End If

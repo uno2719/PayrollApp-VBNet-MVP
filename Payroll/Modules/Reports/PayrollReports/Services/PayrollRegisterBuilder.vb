@@ -84,6 +84,14 @@ Namespace PayrollReports.Services
             End Select
         End Function
 
+        ''' <summary>Allowance line = Compensation na naka-check ang "Allowance (Payslip)" (parehong patakaran ng Payslip).</summary>
+        Public Shared Function IsAllowance(ln As PayrollResultLineModel, allowanceCodes As HashSet(Of String)) As Boolean
+            Return allowanceCodes IsNot Nothing AndAlso
+                   String.Equals(ln.LineType, ResultLineType.Earning, StringComparison.OrdinalIgnoreCase) AndAlso
+                   String.Equals(ln.Category, ResultCategory.Compensation, StringComparison.OrdinalIgnoreCase) AndAlso
+                   Not String.IsNullOrWhiteSpace(ln.Code) AndAlso allowanceCodes.Contains(ln.Code.Trim())
+        End Function
+
         Public Shared Function Build(source As RegisterSource, options As RegisterOptions) As RegisterTable
             If source Is Nothing Then Throw New ArgumentNullException(NameOf(source))
             If options Is Nothing Then options = New RegisterOptions()
@@ -96,11 +104,28 @@ Namespace PayrollReports.Services
 
             Dim cutoffById = source.Cutoffs.GroupBy(Function(c) c.CutoffID).ToDictionary(Function(g) g.Key, Function(g) g.First())
             Dim empById = source.Employees.GroupBy(Function(e) e.RecordId).ToDictionary(Function(g) g.Key, Function(g) g.First())
-            Dim linesByResult = source.Lines.GroupBy(Function(l) l.ResultId).ToDictionary(Function(g) g.Key, Function(g) g.OrderBy(Function(x) x.SeqNo).ToList())
+            ' Allowance na hindi isasama: tinatanggal na rito para walang column, walang Detail line at wala sa check
+            Dim allowanceCodes = If(source.AllowanceCodes, New HashSet(Of String)(StringComparer.OrdinalIgnoreCase))
+            Dim excludedByResult As New Dictionary(Of Integer, Decimal)()
+            Dim keptLines = source.Lines
+            If Not options.IncludeAllowance Then
+                keptLines = New List(Of PayrollResultLineModel)()
+                For Each ln In source.Lines
+                    If IsAllowance(ln, allowanceCodes) Then
+                        Dim cur As Decimal
+                        excludedByResult.TryGetValue(ln.ResultId, cur)
+                        excludedByResult(ln.ResultId) = cur + ln.Amount
+                    Else
+                        keptLines.Add(ln)
+                    End If
+                Next
+            End If
+
+            Dim linesByResult = keptLines.GroupBy(Function(l) l.ResultId).ToDictionary(Function(g) g.Key, Function(g) g.OrderBy(Function(x) x.SeqNo).ToList())
 
             ' ---------- 1. Dynamic columns (mga code na may laman lang) ----------
             Dim dyn As New Dictionary(Of String, DynamicCol)(StringComparer.Ordinal)
-            For Each ln In source.Lines
+            For Each ln In keptLines
                 Dim key = LineKey(ln)
                 If key Is Nothing Then Continue For
                 Dim col As DynamicCol = Nothing
@@ -194,13 +219,17 @@ Namespace PayrollReports.Services
                     If ln.Qty <> 0D AndAlso Not String.IsNullOrWhiteSpace(ln.Unit) Then AddTo(row.Values, QtyKey(key), ln.Qty)
                 Next
 
-                row.Values(KeyGross) = h.GrossPay
+                Dim excluded As Decimal = 0D
+                excludedByResult.TryGetValue(h.ResultId, excluded)
+                table.ExcludedAllowance += excluded
+
+                row.Values(KeyGross) = h.GrossPay - excluded
                 row.Values(KeySss) = h.SSSEE + h.SSSMPFEE
                 row.Values(KeyPhilHealth) = h.PhilHealthEE
                 row.Values(KeyPagIbig) = h.PagIbigEE
                 row.Values(KeyTax) = h.WithholdingTax
                 row.Values(KeyTotalDeduction) = h.TotalDeduction
-                row.Values(KeyNet) = h.NetPay
+                row.Values(KeyNet) = h.NetPay - excluded
                 If options.ShowEmployerShare Then
                     row.Values(KeySssER) = h.SSSER
                     row.Values(KeyMpfER) = h.SSSMPFER
@@ -210,7 +239,8 @@ Namespace PayrollReports.Services
                     row.Values(KeyTotalER) = h.SSSER + h.SSSMPFER + h.ECC + h.PhilHealthER + h.PagIbigER
                 End If
 
-                row.CheckText = CheckRow(h, sumEarn, sumDed, lines.Count)
+                ' Check laban sa header: ibalik ang allowance na tinanggal para tugma pa rin sa naka-save na Gross
+                row.CheckText = CheckRow(h, sumEarn + excluded, sumDed, lines.Count + If(excluded <> 0D, 1, 0))
                 row.GroupText = GroupTextOf(row, c, options.GroupBy)
                 table.Rows.Add(row)
 

@@ -48,7 +48,7 @@ Namespace PayrollReports.Services
             Dim payDate = If(first.PayDate.HasValue, first.PayDate.Value, first.CutoffEnd)
             Dim label = If(table.Cutoffs.Count > 1, "PayDate",
                            If(String.IsNullOrWhiteSpace(first.CutoffLabel), first.CycleType, first.CutoffLabel).Replace(" ", ""))
-            Dim name = $"PayrollRegister_{label}_{payDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}{If(table.IsDraft, "_DRAFT", "")}.xlsx"
+            Dim name = $"PayrollRegister_{label}_{payDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}{If(table.Options.IncludeAllowance, "", "_NoAllowance")}{If(table.IsDraft, "_DRAFT", "")}.xlsx"
             Return SharedFileStorage.SanitizeFileName(name)
         End Function
 

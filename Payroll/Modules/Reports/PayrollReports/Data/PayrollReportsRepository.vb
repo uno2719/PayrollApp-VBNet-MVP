@@ -101,6 +101,10 @@ Namespace PayrollReports.Data
                     "SELECT * FROM tblPayrollResultLine WHERE CutoffID IN @ids ORDER BY ResultId, SeqNo", New With {ids})).ToList()
                 src.Employees = (Await conn.QueryAsync(Of ReportEmployeeInfo)(EmployeeInfoSql, New With {.cutoffIds = ids})).ToList()
                 src.Company = Await LoadCompanyAsync(conn)
+                ' Parehong pinagkukunan ng Payslip ("Allowance (Payslip)" sa Compensation)
+                src.AllowanceCodes = New HashSet(Of String)(
+                    Await conn.QueryAsync(Of String)("SELECT Code FROM tblCompensation WHERE IsPayslipAllowance = 1"),
+                    StringComparer.OrdinalIgnoreCase)
             End Using
 
             Return src
