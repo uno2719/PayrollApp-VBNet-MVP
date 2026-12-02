@@ -100,6 +100,7 @@ Public Class ucCompensation
     ' =============================================
     ' ICompensationMaintenanceView - FORM FIELDS
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Code As String Implements ICompensationMaintenanceView.Code
         Get
             Return txtCode.Text
@@ -109,6 +110,7 @@ Public Class ucCompensation
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Description As String Implements ICompensationMaintenanceView.Description
         Get
             Return txtDescription.Text
@@ -118,6 +120,7 @@ Public Class ucCompensation
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property TaxFlag As Boolean Implements ICompensationMaintenanceView.TaxFlag
         Get
             Return chkTaxFlag.Checked
@@ -127,6 +130,7 @@ Public Class ucCompensation
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SSSFlag As Boolean Implements ICompensationMaintenanceView.SSSFlag
         Get
             Return chkSSSFlag.Checked
@@ -136,6 +140,7 @@ Public Class ucCompensation
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PhilHealthFlag As Boolean Implements ICompensationMaintenanceView.PhilHealthFlag
         Get
             Return chkPhilHealthFlag.Checked
@@ -145,6 +150,7 @@ Public Class ucCompensation
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PagIbigFlag As Boolean Implements ICompensationMaintenanceView.PagIbigFlag
         Get
             Return chkPagIbigFlag.Checked
@@ -154,6 +160,7 @@ Public Class ucCompensation
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Component2316 As String Implements ICompensationMaintenanceView.Component2316
         Get
             Return cbo2316Component.Text
@@ -163,6 +170,7 @@ Public Class ucCompensation
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DeminimisFlag As Boolean Implements ICompensationMaintenanceView.DeminimisFlag
         Get
             Return chkDeminimisFlag.Checked
@@ -172,6 +180,7 @@ Public Class ucCompensation
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsPayslipAllowance As Boolean Implements ICompensationMaintenanceView.IsPayslipAllowance
         Get
             Return chkIsPayslipAllowance.Checked
@@ -181,6 +190,7 @@ Public Class ucCompensation
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CeilingAmount As Decimal Implements ICompensationMaintenanceView.CeilingAmount
         Get
             Return If(Decimal.TryParse(txtCeilingAmount.Text, Nothing), CDec(txtCeilingAmount.Text), 0D)
@@ -190,6 +200,7 @@ Public Class ucCompensation
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Frequency As String Implements ICompensationMaintenanceView.Frequency
         Get
             Return cboFrequency.Text
@@ -199,6 +210,7 @@ Public Class ucCompensation
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements ICompensationMaintenanceView.IsActive
         Get
             Return _isActive
@@ -210,6 +222,7 @@ Public Class ucCompensation
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property InputUnit As PayrollInputUnit Implements ICompensationMaintenanceView.InputUnit
         Get
             Return CType(Math.Max(cboInputUnit.SelectedIndex, 0), PayrollInputUnit)
@@ -225,6 +238,7 @@ Public Class ucCompensation
                                                           MessageBoxIcon.Warning) = DialogResult.Yes
     End Function
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsEssential As Boolean Implements ICompensationMaintenanceView.IsEssential
         Get
             Return chkIsEssential.Checked

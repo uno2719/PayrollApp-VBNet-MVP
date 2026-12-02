@@ -60,6 +60,7 @@ Public Class ThemeSkinCard
         _pv = preview
     End Sub
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsSelected As Boolean
         Get
             Return _selected
@@ -71,6 +72,7 @@ Public Class ThemeSkinCard
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsFavorite As Boolean
         Get
             Return _favorite

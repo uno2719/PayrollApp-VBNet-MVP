@@ -111,9 +111,11 @@ Public Class ucEmployeesEmployment
     ' =============================================
     ' INTERFACE PROPERTIES
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property RecordId As Integer _
         Implements Employee.Views.IEmployeesEmploymentView.RecordId
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property EmployeeStatus As String _
         Implements Employee.Views.IEmployeesEmploymentView.EmployeeStatus
         Get
@@ -124,6 +126,7 @@ Public Class ucEmployeesEmployment
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property EmploymentType As String _
     Implements Employee.Views.IEmployeesEmploymentView.EmploymentType
         Get
@@ -168,6 +171,7 @@ Public Class ucEmployeesEmployment
     End Sub
 
     ' ✅ BranchId
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property BranchId As Integer? _
      Implements Employee.Views.IEmployeesEmploymentView.BranchId
         Get
@@ -182,6 +186,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ DepartmentId
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DepartmentId As Integer? _
     Implements Employee.Views.IEmployeesEmploymentView.DepartmentId
         Get
@@ -195,6 +200,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ PositionId
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PositionId As Integer? _
     Implements Employee.Views.IEmployeesEmploymentView.PositionId
         Get
@@ -208,6 +214,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ CategoryId
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CategoryId As Integer? _
     Implements Employee.Views.IEmployeesEmploymentView.CategoryId
         Get
@@ -221,6 +228,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ JobClassId
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property JobClassId As Integer? _
     Implements Employee.Views.IEmployeesEmploymentView.JobClassId
         Get
@@ -234,6 +242,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ SuperiorRecordId
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SuperiorRecordId As Integer? _
     Implements Employee.Views.IEmployeesEmploymentView.SuperiorRecordId
         Get
@@ -247,6 +256,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ LeaveGroupId
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property LeaveGroupId As Integer? _
     Implements Employee.Views.IEmployeesEmploymentView.LeaveGroupId
         Get
@@ -260,6 +270,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ ScheduleGroupId
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ScheduleGroupId As Integer? _
     Implements Employee.Views.IEmployeesEmploymentView.ScheduleGroupId
         Get
@@ -273,6 +284,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ DateJoined
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DateJoined As Date? _
     Implements Employee.Views.IEmployeesEmploymentView.DateJoined
         Get
@@ -286,6 +298,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ DateRegularization
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DateRegularization As Date? _
     Implements Employee.Views.IEmployeesEmploymentView.DateRegularization
         Get
@@ -299,6 +312,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ DateLastPromoted
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DateLastPromoted As Date? _
     Implements Employee.Views.IEmployeesEmploymentView.DateLastPromoted
         Get
@@ -312,6 +326,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ DateResigned
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DateResigned As Date? _
     Implements Employee.Views.IEmployeesEmploymentView.DateResigned
         Get
@@ -325,6 +340,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ DateRetired
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DateRetired As Date? _
     Implements Employee.Views.IEmployeesEmploymentView.DateRetired
         Get
@@ -338,6 +354,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ DateEndOfContract
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DateEndOfContract As Date? _
     Implements Employee.Views.IEmployeesEmploymentView.DateEndOfContract
         Get
@@ -351,6 +368,7 @@ Public Class ucEmployeesEmployment
     End Property
 
     ' ✅ DateTerminated
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DateTerminated As Date? _
     Implements Employee.Views.IEmployeesEmploymentView.DateTerminated
         Get
@@ -363,6 +381,7 @@ Public Class ucEmployeesEmployment
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property TimekeepingControlNo As String _
         Implements Employee.Views.IEmployeesEmploymentView.TimekeepingControlNo
         Get

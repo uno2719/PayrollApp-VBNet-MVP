@@ -58,6 +58,7 @@ Public Class ucEmailSettings
 
     ' === IEmailSettingsView ===
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SmtpHost As String Implements IEmailSettingsView.SmtpHost
         Get
             Return txtSmtpHost.Text.Trim()
@@ -67,6 +68,7 @@ Public Class ucEmailSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SmtpPort As Integer Implements IEmailSettingsView.SmtpPort
         Get
             Dim parsed As Integer
@@ -77,6 +79,7 @@ Public Class ucEmailSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SmtpUsername As String Implements IEmailSettingsView.SmtpUsername
         Get
             Return txtSmtpUsername.Text.Trim()
@@ -86,6 +89,7 @@ Public Class ucEmailSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SmtpPassword As String Implements IEmailSettingsView.SmtpPassword
         Get
             Return txtSmtpPassword.Text
@@ -95,6 +99,7 @@ Public Class ucEmailSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property UseSsl As Boolean Implements IEmailSettingsView.UseSsl
         Get
             Return chkUseSsl.Checked
@@ -104,6 +109,7 @@ Public Class ucEmailSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property TestRecipient As String Implements IEmailSettingsView.TestRecipient
         Get
             Return txtTestRecipient.Text.Trim()

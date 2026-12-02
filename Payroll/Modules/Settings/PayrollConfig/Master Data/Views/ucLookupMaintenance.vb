@@ -106,6 +106,7 @@ Public Class ucLookupMaintenance
     ' =============================================
     ' ILookupMaintenanceView - FORM FIELDS
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Code As String Implements ILookupMaintenanceView.Code
         Get
             Return txtCode.Text
@@ -115,6 +116,7 @@ Public Class ucLookupMaintenance
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Shadows Property Name As String Implements ILookupMaintenanceView.Name
         Get
             Return txtName.Text
@@ -124,6 +126,7 @@ Public Class ucLookupMaintenance
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements ILookupMaintenanceView.IsActive
         Get
             Return _isActive

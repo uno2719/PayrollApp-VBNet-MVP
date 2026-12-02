@@ -86,6 +86,7 @@ Public Class ucPayrollRateEntry
     ' =============================================
     ' IPayrollRateEntryMaintenanceView - FORM FIELDS
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Code As String Implements IPayrollRateEntryMaintenanceView.Code
         Get
             Return txtCode.Text
@@ -95,6 +96,7 @@ Public Class ucPayrollRateEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Description As String Implements IPayrollRateEntryMaintenanceView.Description
         Get
             Return txtDescription.Text
@@ -104,6 +106,7 @@ Public Class ucPayrollRateEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property TaxFlag As Boolean Implements IPayrollRateEntryMaintenanceView.TaxFlag
         Get
             Return chkTaxFlag.Checked
@@ -113,6 +116,7 @@ Public Class ucPayrollRateEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SSSFlag As Boolean Implements IPayrollRateEntryMaintenanceView.SSSFlag
         Get
             Return chkSSSFlag.Checked
@@ -122,6 +126,7 @@ Public Class ucPayrollRateEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PhilHealthFlag As Boolean Implements IPayrollRateEntryMaintenanceView.PhilHealthFlag
         Get
             Return chkPhilHealthFlag.Checked
@@ -131,6 +136,7 @@ Public Class ucPayrollRateEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PagIbigFlag As Boolean Implements IPayrollRateEntryMaintenanceView.PagIbigFlag
         Get
             Return chkPagIbigFlag.Checked
@@ -140,6 +146,7 @@ Public Class ucPayrollRateEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Rate As Decimal Implements IPayrollRateEntryMaintenanceView.Rate
         Get
             Return If(Decimal.TryParse(txtRate.Text, Nothing), CDec(txtRate.Text), 0D)
@@ -149,6 +156,7 @@ Public Class ucPayrollRateEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property MapCode As String Implements IPayrollRateEntryMaintenanceView.MapCode
         Get
             Return txtMapCode.Text
@@ -158,6 +166,7 @@ Public Class ucPayrollRateEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements IPayrollRateEntryMaintenanceView.IsActive
         Get
             Return _isActive
@@ -169,6 +178,7 @@ Public Class ucPayrollRateEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property InputUnit As PayrollInputUnit Implements IPayrollRateEntryMaintenanceView.InputUnit
         Get
             Return CType(Math.Max(cboInputUnit.SelectedIndex, 0), PayrollInputUnit)
@@ -184,6 +194,7 @@ Public Class ucPayrollRateEntry
                                                           MessageBoxIcon.Warning) = DialogResult.Yes
     End Function
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsEssential As Boolean Implements IPayrollRateEntryMaintenanceView.IsEssential
         Get
             Return chkIsEssential.Checked

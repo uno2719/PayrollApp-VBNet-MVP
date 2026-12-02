@@ -27,6 +27,7 @@ Public Class frmLoanOffset
     Private _isLoading As Boolean = True
 
     ''' <summary>Ang pinili ni user. Cancel kapag isinara ang window.</summary>
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Result As New LoanOffsetDialogResult With {.Choice = LoanOffsetChoice.Cancel}
 
     Public Sub New(candidates As List(Of LoanOffsetCandidate), newLoan As EmployeeLoanModel)

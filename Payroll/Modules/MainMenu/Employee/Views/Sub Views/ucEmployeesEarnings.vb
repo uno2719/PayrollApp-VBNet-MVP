@@ -203,9 +203,11 @@ Public Class ucEmployeesEarnings
     ' =============================================
     ' INTERFACE PROPERTIES
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property RecordId As Integer _
         Implements Employee.Views.IEmployeesEarningsView.RecordId
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property BasicSalary As Decimal? _
         Implements Employee.Views.IEmployeesEarningsView.BasicSalary
         Get
@@ -218,6 +220,7 @@ Public Class ucEmployeesEarnings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DailyRate As Decimal? _
         Implements Employee.Views.IEmployeesEarningsView.DailyRate
         Get
@@ -230,6 +233,7 @@ Public Class ucEmployeesEarnings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property HourlyRate As Decimal? _
         Implements Employee.Views.IEmployeesEarningsView.HourlyRate
         Get
@@ -242,6 +246,7 @@ Public Class ucEmployeesEarnings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DaysInYear As Integer? _
         Implements Employee.Views.IEmployeesEarningsView.DaysInYear
         Get
@@ -254,6 +259,7 @@ Public Class ucEmployeesEarnings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property WorkHourPer As Decimal? _
         Implements Employee.Views.IEmployeesEarningsView.WorkHourPer
         Get
@@ -266,6 +272,7 @@ Public Class ucEmployeesEarnings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PayrollFlag As Boolean _
         Implements Employee.Views.IEmployeesEarningsView.PayrollFlag
         Get
@@ -276,6 +283,7 @@ Public Class ucEmployeesEarnings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property MinimumWage As Boolean _
         Implements Employee.Views.IEmployeesEarningsView.MinimumWage
         Get
@@ -286,6 +294,7 @@ Public Class ucEmployeesEarnings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PayCycle As String _
         Implements Employee.Views.IEmployeesEarningsView.PayCycle
         Get
@@ -296,6 +305,7 @@ Public Class ucEmployeesEarnings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PayBy As String _
         Implements Employee.Views.IEmployeesEarningsView.PayBy
         Get
@@ -306,6 +316,7 @@ Public Class ucEmployeesEarnings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property BankId As Integer? _
         Implements Employee.Views.IEmployeesEarningsView.BankId
         Get
@@ -318,6 +329,7 @@ Public Class ucEmployeesEarnings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property BankAccount As String _
         Implements Employee.Views.IEmployeesEarningsView.BankAccount
         Get

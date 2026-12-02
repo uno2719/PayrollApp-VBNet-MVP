@@ -96,6 +96,7 @@ Public Class ucEmployeesPersonalInfo
     ' =============================================
     ' INTERFACE PROPERTIES
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property RecordId As Integer _
         Implements Employee.Views.IEmployeesPersonalInfoView.RecordId
         Get
@@ -111,6 +112,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property EmployeeNo As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.EmployeeNo
         Get
@@ -121,6 +123,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property FirstName As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.FirstName
         Get
@@ -131,6 +134,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property MiddleName As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.MiddleName
         Get
@@ -141,6 +145,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property LastName As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.LastName
         Get
@@ -151,6 +156,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Suffix As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.Suffix
         Get
@@ -161,6 +167,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property EmailAddress As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.EmailAddress
         Get
@@ -171,6 +178,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ContactNo As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.ContactNo
         Get
@@ -181,6 +189,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property BirthDate As DateTimeOffset? _
         Implements Employee.Views.IEmployeesPersonalInfoView.BirthDate
         Get
@@ -191,6 +200,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property BirthPlace As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.BirthPlace
         Get
@@ -201,6 +211,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Gender As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.Gender
         Get
@@ -211,6 +222,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CivilStatus As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.CivilStatus
         Get
@@ -221,6 +233,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Religion As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.Religion
         Get
@@ -231,6 +244,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Citizenship As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.Citizenship
         Get
@@ -241,6 +255,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property MailAddress1 As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.MailAddress1
         Get
@@ -251,6 +266,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property MailAddress2 As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.MailAddress2
         Get
@@ -261,6 +277,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property MailZipCode As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.MailZipCode
         Get
@@ -271,6 +288,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PermanentAddress1 As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.PermanentAddress1
         Get
@@ -281,6 +299,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PermanentAddress2 As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.PermanentAddress2
         Get
@@ -291,6 +310,7 @@ Public Class ucEmployeesPersonalInfo
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PermanentZipCode As String _
         Implements Employee.Views.IEmployeesPersonalInfoView.PermanentZipCode
         Get

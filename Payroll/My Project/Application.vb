@@ -23,7 +23,7 @@ Namespace My
             '   - Task na walang Await/Catch: TaskScheduler.UnobservedTaskException -> log lang, hindi na isasara ang app.
             AddHandler AppDomain.CurrentDomain.UnhandledException, AddressOf OnDomainUnhandledException
             AddHandler TaskScheduler.UnobservedTaskException, AddressOf OnUnobservedTaskException
-            AppLog.Info($"App started. Args: {String.Join(" ", commandLineArgs)}")
+            AppLog.Info($"App started. Version {Me.Info.Version} ({Runtime.InteropServices.RuntimeInformation.FrameworkDescription}). Args: {String.Join(" ", commandLineArgs)}")
 
             ' 🔥 GLOBAL DEFAULT FONT - dapat ito ang UNANG mangyari, bago pa
             ' ang skin registration at bago pa ang unang form. Isang lugar

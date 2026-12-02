@@ -8,6 +8,7 @@ Imports Payroll.Login.Services
 ''' </summary>
 Public Class frmConfirmPassword
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Verifier As Func(Of String, Task(Of PasswordCheckResult))
 
     Private ReadOnly _itemDescription As String
@@ -25,6 +26,7 @@ Public Class frmConfirmPassword
     ''' Kapag may laman, ito ang ipapakitang mensahe imbes na ang "Enter your password to delete ...".
     ''' Para sa mga Admin na aksyon na hindi Delete (hal. Loans > Undo offset).
     ''' </summary>
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PromptText As String
 
     Private Sub frmConfirmPassword_Load(sender As Object, e As EventArgs) Handles MyBase.Load

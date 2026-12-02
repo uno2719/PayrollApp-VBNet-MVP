@@ -87,6 +87,7 @@ Public Class ucPayrollFlaggedEntry
     ' =============================================
     ' IPayrollFlaggedEntryMaintenanceView - FORM FIELDS
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Code As String Implements IPayrollFlaggedEntryMaintenanceView.Code
         Get
             Return txtCode.Text
@@ -96,6 +97,7 @@ Public Class ucPayrollFlaggedEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Description As String Implements IPayrollFlaggedEntryMaintenanceView.Description
         Get
             Return txtDescription.Text
@@ -105,6 +107,7 @@ Public Class ucPayrollFlaggedEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property TaxFlag As Boolean Implements IPayrollFlaggedEntryMaintenanceView.TaxFlag
         Get
             Return chkTaxFlag.Checked
@@ -114,6 +117,7 @@ Public Class ucPayrollFlaggedEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SSSFlag As Boolean Implements IPayrollFlaggedEntryMaintenanceView.SSSFlag
         Get
             Return chkSSSFlag.Checked
@@ -123,6 +127,7 @@ Public Class ucPayrollFlaggedEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PhilHealthFlag As Boolean Implements IPayrollFlaggedEntryMaintenanceView.PhilHealthFlag
         Get
             Return chkPhilHealthFlag.Checked
@@ -132,6 +137,7 @@ Public Class ucPayrollFlaggedEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PagIbigFlag As Boolean Implements IPayrollFlaggedEntryMaintenanceView.PagIbigFlag
         Get
             Return chkPagIbigFlag.Checked
@@ -141,6 +147,7 @@ Public Class ucPayrollFlaggedEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements IPayrollFlaggedEntryMaintenanceView.IsActive
         Get
             Return _isActive
@@ -152,6 +159,7 @@ Public Class ucPayrollFlaggedEntry
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property InputUnit As PayrollInputUnit Implements IPayrollFlaggedEntryMaintenanceView.InputUnit
         Get
             Return CType(Math.Max(cboInputUnit.SelectedIndex, 0), PayrollInputUnit)
@@ -167,6 +175,7 @@ Public Class ucPayrollFlaggedEntry
                                                           MessageBoxIcon.Warning) = DialogResult.Yes
     End Function
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsEssential As Boolean Implements IPayrollFlaggedEntryMaintenanceView.IsEssential
         Get
             Return chkIsEssential.Checked

@@ -28,6 +28,7 @@ Public Class frmEmployeeLoansQuickView
     Private _initializing As Boolean = True
 
     ''' <summary>True kung pinindot ang "Open in Loans module" (isinara ang dialog para pumunta sa Loans).</summary>
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property OpenInLoansRequested As Boolean
 
     Public Sub New(loanService As Loans.Services.IEmployeeLoanService,

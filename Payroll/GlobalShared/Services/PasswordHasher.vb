@@ -34,9 +34,10 @@ Namespace GlobalShared.Services
         End Function
 
         Private Shared Function GenerateHash(password As String, saltBytes As Byte()) As Byte()
-            Using pbkdf2 As New Rfc2898DeriveBytes(password, saltBytes, Iterations, HashAlgorithmName.SHA256)
-                Return pbkdf2.GetBytes(KeySize)
-            End Using
+            ' D11 (.NET 10): static Pbkdf2 na (luma na ang New Rfc2898DeriveBytes - SYSLIB0060).
+            ' PAREHONG algorithm at PAREHONG bytes ang lumalabas, kaya gumagana pa rin ang lahat ng
+            ' naka-save na password sa tblUsers - walang kailangang i-reset.
+            Return Rfc2898DeriveBytes.Pbkdf2(password, saltBytes, Iterations, HashAlgorithmName.SHA256, KeySize)
         End Function
 
     End Class

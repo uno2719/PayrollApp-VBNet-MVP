@@ -55,9 +55,11 @@
     ' =============================================
     ' INTERFACE PROPERTIES
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property RecordId As Integer _
         Implements Employee.Views.IEmployeesStatutoryView.RecordId
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property TIN As String _
         Implements Employee.Views.IEmployeesStatutoryView.TIN
         Get
@@ -68,6 +70,7 @@
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SSSNo As String _
         Implements Employee.Views.IEmployeesStatutoryView.SSSNo
         Get
@@ -78,6 +81,7 @@
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PagIBIGNo As String _
         Implements Employee.Views.IEmployeesStatutoryView.PagIBIGNo
         Get
@@ -88,6 +92,7 @@
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PagIBIGVoluntary As Decimal? _
         Implements Employee.Views.IEmployeesStatutoryView.PagIBIGVoluntary
         Get
@@ -102,6 +107,7 @@
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PhilHealthNo As String _
         Implements Employee.Views.IEmployeesStatutoryView.PhilHealthNo
         Get
@@ -112,6 +118,7 @@
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property FixTax As Decimal? _
         Implements Employee.Views.IEmployeesStatutoryView.FixTax
         Get

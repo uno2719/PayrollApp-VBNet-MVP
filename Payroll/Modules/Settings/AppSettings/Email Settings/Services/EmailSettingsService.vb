@@ -154,9 +154,9 @@ Namespace EmailSettings.Services
             {&H50, &H41, &H43, &H53, &H50, &H4F, &H52, &H54, &H53, &H32, &H30, &H32, &H36, &H21, &H40, &H23}
 
         Private Shared Function BuildKey() As Byte()
-            Using derive As New Rfc2898DeriveBytes(KeyMaterial, KeySalt, 100000, HashAlgorithmName.SHA256)
-                Return derive.GetBytes(32)   ' AES-256
-            End Using
+            ' D11 (.NET 10): static Pbkdf2 (SYSLIB0060). Parehong key ang lumalabas, kaya nababasa pa rin
+            ' ang SMTP password na naka-save na sa database.
+            Return Rfc2898DeriveBytes.Pbkdf2(KeyMaterial, KeySalt, 100000, HashAlgorithmName.SHA256, 32)   ' AES-256
         End Function
 
         Private Shared Function EncryptString(plainText As String) As String

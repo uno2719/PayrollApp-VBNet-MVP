@@ -93,6 +93,7 @@ Public Class ucGeneralSettings
 
     ' === IGeneralSettingsView : Payroll Parameters ===
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property BonusCeiling As Decimal Implements IGeneralSettingsView.BonusCeiling
         Get
             Return ToDecimal(txtBonusCeiling.Text)
@@ -102,6 +103,7 @@ Public Class ucGeneralSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property TotalDaysPerYear As Integer Implements IGeneralSettingsView.TotalDaysPerYear
         Get
             Return ToInteger(txtTotalDaysPerYear.Text)
@@ -111,6 +113,7 @@ Public Class ucGeneralSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property WorkHourPerDay As Decimal Implements IGeneralSettingsView.WorkHourPerDay
         Get
             Return ToDecimal(txtWorkHourPerDay.Text)
@@ -120,6 +123,7 @@ Public Class ucGeneralSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property AmountPrecision As Integer Implements IGeneralSettingsView.AmountPrecision
         Get
             Return ToInteger(txtAmountPrecision.Text)
@@ -129,6 +133,7 @@ Public Class ucGeneralSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PercentPrecision As Integer Implements IGeneralSettingsView.PercentPrecision
         Get
             Return ToInteger(txtPercentPrecision.Text)
@@ -138,6 +143,7 @@ Public Class ucGeneralSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DailyRateMonthlyFactor As Decimal Implements IGeneralSettingsView.DailyRateMonthlyFactor
         Get
             Return ToDecimal(txtDailyRateMonthlyFactor.Text)
@@ -149,6 +155,7 @@ Public Class ucGeneralSettings
 
     ' === IGeneralSettingsView : Employment ===
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ProbationMonths As Integer Implements IGeneralSettingsView.ProbationMonths
         Get
             Return ToInteger(txtProbationMonths.Text)
@@ -158,6 +165,7 @@ Public Class ucGeneralSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ContractMonths As Integer Implements IGeneralSettingsView.ContractMonths
         Get
             Return ToInteger(txtContractMonths.Text)
@@ -169,6 +177,7 @@ Public Class ucGeneralSettings
 
     ' === IGeneralSettingsView : Files ===
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property FileStorageRoot As String Implements IGeneralSettingsView.FileStorageRoot
         Get
             Return txtFilesFolder.Text.Trim()
@@ -207,6 +216,7 @@ Public Class ucGeneralSettings
 
     ' === IGeneralSettingsView : Code Mapping ===
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property BasicSalaryCodePlusId As Integer? Implements IGeneralSettingsView.BasicSalaryCodePlusId
         Get
             Return ToNullableInt(lookupBasicSalaryCodePlus.EditValue)
@@ -216,6 +226,7 @@ Public Class ucGeneralSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property BasicSalaryCodeMinusId As Integer? Implements IGeneralSettingsView.BasicSalaryCodeMinusId
         Get
             Return ToNullableInt(lookupBasicSalaryCodeMinus.EditValue)
@@ -225,6 +236,7 @@ Public Class ucGeneralSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property AbsentCodeId As Integer? Implements IGeneralSettingsView.AbsentCodeId
         Get
             Return ToNullableInt(lookupAbsentCode.EditValue)
@@ -234,6 +246,7 @@ Public Class ucGeneralSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property LateInCodeId As Integer? Implements IGeneralSettingsView.LateInCodeId
         Get
             Return ToNullableInt(lookupLateInCode.EditValue)
@@ -243,6 +256,7 @@ Public Class ucGeneralSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property EarlyOutCodeId As Integer? Implements IGeneralSettingsView.EarlyOutCodeId
         Get
             Return ToNullableInt(lookupEarlyOutCode.EditValue)
@@ -252,6 +266,7 @@ Public Class ucGeneralSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property LoanRefundCodeId As Integer? Implements IGeneralSettingsView.LoanRefundCodeId
         Get
             Return ToNullableInt(lookupLoanRefundCode.EditValue)
@@ -263,6 +278,7 @@ Public Class ucGeneralSettings
 
     ' === IGeneralSettingsView : Statutory Basis ===
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SSSBasedOn As String Implements IGeneralSettingsView.SSSBasedOn
         Get
             Return cboSSSBasedOn.Text
@@ -272,6 +288,7 @@ Public Class ucGeneralSettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PhilHealthBasedOn As String Implements IGeneralSettingsView.PhilHealthBasedOn
         Get
             Return cboPhilHealthBasedOn.Text

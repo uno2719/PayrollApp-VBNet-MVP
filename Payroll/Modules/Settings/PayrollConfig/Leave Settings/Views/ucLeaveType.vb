@@ -101,6 +101,7 @@ Public Class ucLeaveType
     ' =============================================
     ' ILeaveTypeMaintenanceView - FORM FIELDS
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Code As String Implements ILeaveTypeMaintenanceView.Code
         Get
             Return txtCode.Text
@@ -110,6 +111,7 @@ Public Class ucLeaveType
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Shadows Property Name As String Implements ILeaveTypeMaintenanceView.Name
         Get
             Return txtName.Text
@@ -119,6 +121,7 @@ Public Class ucLeaveType
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Category As String Implements ILeaveTypeMaintenanceView.Category
         Get
             Return cboCategory.Text
@@ -128,6 +131,7 @@ Public Class ucLeaveType
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements ILeaveTypeMaintenanceView.IsActive
         Get
             Return _isActive

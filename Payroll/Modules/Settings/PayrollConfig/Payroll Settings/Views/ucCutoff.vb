@@ -156,6 +156,7 @@ Public Class ucCutoff
 
 #Region "ICutoffMaintenanceView"
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CycleType As String Implements ICutoffMaintenanceView.CycleType
         Get
             Return CStr(If(cboCycleType.EditValue, ""))
@@ -165,6 +166,7 @@ Public Class ucCutoff
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CutoffYear As Integer Implements ICutoffMaintenanceView.CutoffYear
         Get
             Return CInt(numCutoffYear.Value)
@@ -174,6 +176,7 @@ Public Class ucCutoff
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CutoffStart As Date Implements ICutoffMaintenanceView.CutoffStart
         Get
             Return dateCutoffStart.DateTime
@@ -183,6 +186,7 @@ Public Class ucCutoff
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CutoffEnd As Date Implements ICutoffMaintenanceView.CutoffEnd
         Get
             Return dateCutoffEnd.DateTime
@@ -192,6 +196,7 @@ Public Class ucCutoff
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PayDate As Date? Implements ICutoffMaintenanceView.PayDate
         Get
             If datePayDate.EditValue Is Nothing OrElse datePayDate.EditValue Is DBNull.Value Then Return Nothing
@@ -202,6 +207,7 @@ Public Class ucCutoff
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CutoffLabel As String Implements ICutoffMaintenanceView.CutoffLabel
         Get
             Return txtCutoffLabel.Text
@@ -211,6 +217,7 @@ Public Class ucCutoff
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Status As CutoffStatus Implements ICutoffMaintenanceView.Status
         Get
             Return [Enum].Parse(GetType(CutoffStatus), cboStatus.Text)
@@ -221,6 +228,7 @@ Public Class ucCutoff
     End Property
 
     ' --- Filter: "(All)" = Nothing ---
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property FilterCycleType As String Implements ICutoffMaintenanceView.FilterCycleType
         Get
             Dim text = CStr(If(cboFilterCycle.EditValue, ""))
@@ -233,6 +241,7 @@ Public Class ucCutoff
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property FilterYear As Integer? Implements ICutoffMaintenanceView.FilterYear
         Get
             Dim text = CStr(If(cboFilterYear.EditValue, ""))

@@ -94,6 +94,7 @@ Public Class ucUsers
     ' =============================================
     ' IUsersView - PROPERTIES
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Username As String Implements IUsersView.Username
         Get
             Return txtUsername.Text
@@ -103,6 +104,7 @@ Public Class ucUsers
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SelectedEmployeeNo As String Implements IUsersView.SelectedEmployeeNo
         Get
             Return If(lueEmployee.EditValue?.ToString(), String.Empty)
@@ -112,6 +114,7 @@ Public Class ucUsers
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsAdmin As Boolean Implements IUsersView.IsAdmin
         Get
             Return chkIsAdmin.Checked
@@ -123,6 +126,7 @@ Public Class ucUsers
 
     ' Public Property IsActive As Boolean Implements IUsersView.IsActive
     Private _isActive As Boolean
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements IUsersView.IsActive
         Get
             Return _isActive

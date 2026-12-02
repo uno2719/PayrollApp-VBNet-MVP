@@ -75,6 +75,7 @@ Public Class ucCompanyBank
 
     ' === ICompanyBankMaintenanceView - FORM FIELDS ===
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property BankName As String Implements ICompanyBankMaintenanceView.BankName
         Get
             Return txtBankName.Text
@@ -84,6 +85,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property BankCode As String Implements ICompanyBankMaintenanceView.BankCode
         Get
             Return txtBankCode.Text
@@ -93,6 +95,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property AccountName As String Implements ICompanyBankMaintenanceView.AccountName
         Get
             Return txtAccountName.Text
@@ -102,6 +105,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property AccountNo As String Implements ICompanyBankMaintenanceView.AccountNo
         Get
             Return txtAccountNo.Text
@@ -111,6 +115,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Branch As String Implements ICompanyBankMaintenanceView.Branch
         Get
             Return txtBranch.Text
@@ -120,6 +125,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Address1 As String Implements ICompanyBankMaintenanceView.Address1
         Get
             Return txtAddress1.Text
@@ -129,6 +135,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Address2 As String Implements ICompanyBankMaintenanceView.Address2
         Get
             Return txtAddress2.Text
@@ -138,6 +145,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Address3 As String Implements ICompanyBankMaintenanceView.Address3
         Get
             Return txtAddress3.Text
@@ -147,6 +155,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Country As String Implements ICompanyBankMaintenanceView.Country
         Get
             Return txtCountry.Text
@@ -156,6 +165,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PostCode As String Implements ICompanyBankMaintenanceView.PostCode
         Get
             Return txtPostCode.Text
@@ -165,6 +175,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property TelephoneNo As String Implements ICompanyBankMaintenanceView.TelephoneNo
         Get
             Return txtTelephoneNo.Text
@@ -174,6 +185,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property FaxNo As String Implements ICompanyBankMaintenanceView.FaxNo
         Get
             Return txtFaxNo.Text
@@ -183,6 +195,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ContactPersonRecordId As Integer? Implements ICompanyBankMaintenanceView.ContactPersonRecordId
         Get
             Return ToNullableInt(lookupContactPerson.EditValue)
@@ -192,6 +205,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ContactPersonEmail As String Implements ICompanyBankMaintenanceView.ContactPersonEmail
         Get
             Return txtContactPersonEmail.Text
@@ -201,6 +215,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PersonInCharge1RecordId As Integer? Implements ICompanyBankMaintenanceView.PersonInCharge1RecordId
         Get
             Return ToNullableInt(lookupPersonInCharge1.EditValue)
@@ -210,6 +225,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PersonInCharge1Email As String Implements ICompanyBankMaintenanceView.PersonInCharge1Email
         Get
             Return txtPersonInCharge1Email.Text
@@ -219,6 +235,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PersonInCharge2RecordId As Integer? Implements ICompanyBankMaintenanceView.PersonInCharge2RecordId
         Get
             Return ToNullableInt(lookupPersonInCharge2.EditValue)
@@ -228,6 +245,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PersonInCharge2Email As String Implements ICompanyBankMaintenanceView.PersonInCharge2Email
         Get
             Return txtPersonInCharge2Email.Text
@@ -237,6 +255,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SwiftCode As String Implements ICompanyBankMaintenanceView.SwiftCode
         Get
             Return txtSwiftCode.Text
@@ -246,6 +265,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property BranchNo As String Implements ICompanyBankMaintenanceView.BranchNo
         Get
             Return txtBranchNo.Text
@@ -255,6 +275,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CustomerID As String Implements ICompanyBankMaintenanceView.CustomerID
         Get
             Return txtCustomerID.Text
@@ -264,6 +285,7 @@ Public Class ucCompanyBank
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements ICompanyBankMaintenanceView.IsActive
         Get
             Return _isActive

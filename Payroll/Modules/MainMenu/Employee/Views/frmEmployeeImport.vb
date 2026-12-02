@@ -21,6 +21,7 @@ Public Class frmEmployeeImport
     Private _boldFont As Font
 
     ''' <summary>Ilan ang na-import (para malaman ng ucEmployees kung magre-refresh).</summary>
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ImportedCount As Integer
 
     Public Sub New()

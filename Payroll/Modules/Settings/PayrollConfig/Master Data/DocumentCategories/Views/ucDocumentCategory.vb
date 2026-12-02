@@ -100,6 +100,7 @@ Public Class ucDocumentCategory
     ' =============================================
     ' IDocCategoryMaintenanceView - FORM FIELDS
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CategoryName As String Implements IDocCategoryMaintenanceView.CategoryName
         Get
             Return txtName.Text
@@ -109,6 +110,7 @@ Public Class ucDocumentCategory
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsRequired As Boolean Implements IDocCategoryMaintenanceView.IsRequired
         Get
             Return chkRequired.Checked
@@ -118,6 +120,7 @@ Public Class ucDocumentCategory
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SortOrder As Integer Implements IDocCategoryMaintenanceView.SortOrder
         Get
             Return Convert.ToInt32(spnSortOrder.Value)
@@ -127,6 +130,7 @@ Public Class ucDocumentCategory
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements IDocCategoryMaintenanceView.IsActive
         Get
             Return _isActive

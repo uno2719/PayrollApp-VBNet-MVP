@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>Payroll</RootNamespace>
 	<StartupObject>Payroll.My.MyApplication</StartupObject>
    <!-- <StartupObject>Payroll.My.MyApplication</StartupObject> -->
@@ -11,11 +11,16 @@
     <ImportedNamespaces>Payroll.GlobalShared.Base=False,Payroll.GlobalShared.Constants=False,Payroll.GlobalShared.Database=False,Payroll.GlobalShared.Extensions=False,Payroll.GlobalShared.Helpers=False,System.Data=False,System.Drawing=False,System.Windows.Forms=False,Microsoft.VisualBasic=True,System=True,System.Collections=True,System.Collections.Generic=True,System.Diagnostics=True,System.Linq=True,System.Xml.Linq=True,System.Threading.Tasks=True,Payroll=True</ImportedNamespaces>
     <ApplicationIcon>App_Logo.ico</ApplicationIcon>
     <ApplicationManifest>My Project\app.manifest</ApplicationManifest>
-    <Version>$(VersionPrefix)</Version>
-    <!-- PANSAMANTALA: ang mga NuGet 11.0.0 (Microsoft.Extensions.*, System.*) ay para sa .NET 10.
-         Gumagana sa net8 pero "not tested" ang babala. Tanggalin ito kapag lumipat na sa net10.0-windows
-         (end of support na ang .NET 8 noong Nov 10, 2026). -->
-    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+    <!-- D11: VERSION NG APP. Isang lugar lang ito: dito kinukuha ng installer (Deploy\PayrollApp.iss)
+         ang version at ang pangalan ng Setup file, at ito rin ang nakikita sa log ("App started. Version ...").
+         Patakaran: 1.<Delivery>.<patch>  (hal. Delivery 12 = 1.12.0, hotfix ng D12 = 1.12.1).
+         Itaas ito BAGO mag-build ng bagong installer, kung hindi ay hindi mag-a-upgrade nang tama. -->
+    <VersionPrefix>1.11.0</VersionPrefix>
+    <Company>PACSPORTS</Company>
+    <Product>Pacsports Payroll</Product>
+    <Copyright>Copyright © PACSPORTS 2026</Copyright>
+    <!-- English lang ang satellite resources na isasama sa publish (mas maliit ang installer). -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>

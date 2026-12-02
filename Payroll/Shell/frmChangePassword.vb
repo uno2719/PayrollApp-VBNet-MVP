@@ -10,6 +10,7 @@ Public Class frmChangePassword
         _presenter = presenter
     End Sub
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CurrentPassword As String Implements IChangePasswordView.CurrentPassword
         Get
             Return txtCurrentPassword.Text
@@ -19,6 +20,7 @@ Public Class frmChangePassword
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property NewPassword As String Implements IChangePasswordView.NewPassword
         Get
             Return txtNewPassword.Text
@@ -28,6 +30,7 @@ Public Class frmChangePassword
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ConfirmNewPassword As String Implements IChangePasswordView.ConfirmNewPassword
         Get
             Return txtConfirmPassword.Text

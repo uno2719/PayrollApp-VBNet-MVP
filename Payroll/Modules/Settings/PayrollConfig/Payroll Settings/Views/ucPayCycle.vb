@@ -199,6 +199,7 @@ Public Class ucPayCycle
 
 #Region "IPayCycleMaintenanceView"
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PayCycleType As String Implements IPayCycleMaintenanceView.PayCycleType
         Get
             Return txtPayCycle.Text
@@ -208,6 +209,7 @@ Public Class ucPayCycle
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property RateBasis As PayRateBasis Implements IPayCycleMaintenanceView.RateBasis
         Get
             Return CType(Math.Max(cboRateBasis.SelectedIndex, 0), PayRateBasis)
@@ -220,6 +222,7 @@ Public Class ucPayCycle
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ProrateMidCutoff As Boolean Implements IPayCycleMaintenanceView.ProrateMidCutoff
         Get
             Return chkProrate.Checked
@@ -231,6 +234,7 @@ Public Class ucPayCycle
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements IPayCycleMaintenanceView.IsActive
         Get
             Return chkActive.Checked

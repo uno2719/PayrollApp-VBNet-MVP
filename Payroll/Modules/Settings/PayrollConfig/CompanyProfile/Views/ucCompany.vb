@@ -55,6 +55,7 @@ Public Class ucCompany
 
     ' === ICompanyView ===
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CompanyCode As String Implements ICompanyView.CompanyCode
         Get
             Return txtCompanyCode.Text
@@ -64,6 +65,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Shadows Property CompanyName As String Implements ICompanyView.CompanyName
         Get
             Return txtCompanyName.Text
@@ -73,6 +75,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Industry As String Implements ICompanyView.Industry
         Get
             Return txtIndustry.Text
@@ -82,6 +85,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Country As String Implements ICompanyView.Country
         Get
             Return txtCountry.Text
@@ -91,6 +95,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PostCode As String Implements ICompanyView.PostCode
         Get
             Return txtPostCode.Text
@@ -100,6 +105,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property TelephoneNo As String Implements ICompanyView.TelephoneNo
         Get
             Return txtTelephoneNo.Text
@@ -109,6 +115,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property FaxNo As String Implements ICompanyView.FaxNo
         Get
             Return txtFaxNo.Text
@@ -118,6 +125,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ContactPersonRecordId As Integer? Implements ICompanyView.ContactPersonRecordId
         Get
             Return ToNullableInt(lookupContactPerson.EditValue)
@@ -127,6 +135,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ContactPersonEmail As String Implements ICompanyView.ContactPersonEmail
         Get
             Return txtContactPersonEmail.Text
@@ -136,6 +145,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Address1 As String Implements ICompanyView.Address1
         Get
             Return txtAddress1.Text
@@ -145,6 +155,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Address2 As String Implements ICompanyView.Address2
         Get
             Return txtAddress2.Text
@@ -154,6 +165,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Address3 As String Implements ICompanyView.Address3
         Get
             Return txtAddress3.Text
@@ -163,6 +175,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SECRegistrationNo As String Implements ICompanyView.SECRegistrationNo
         Get
             Return txtSECRegistrationNo.Text
@@ -172,6 +185,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Website As String Implements ICompanyView.Website
         Get
             Return txtWebsite.Text
@@ -181,6 +195,7 @@ Public Class ucCompany
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements ICompanyView.IsActive
         Get
             Return chkActive.Checked

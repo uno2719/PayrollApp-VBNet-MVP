@@ -101,6 +101,7 @@ Public Class ucLoan
     ' =============================================
     ' ILoanMaintenanceView - FORM FIELDS
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Code As String Implements ILoanMaintenanceView.Code
         Get
             Return txtCode.Text
@@ -110,6 +111,7 @@ Public Class ucLoan
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Description As String Implements ILoanMaintenanceView.Description
         Get
             Return txtDescription.Text
@@ -119,6 +121,7 @@ Public Class ucLoan
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property LoanType As String Implements ILoanMaintenanceView.LoanType
         Get
             Return cboLoanType.Text
@@ -128,6 +131,7 @@ Public Class ucLoan
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DefaultInterestMethod As String Implements ILoanMaintenanceView.DefaultInterestMethod
         Get
             Dim text = cboDefaultInterestMethod.Text
@@ -139,6 +143,7 @@ Public Class ucLoan
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DefaultInterestRate As Decimal? Implements ILoanMaintenanceView.DefaultInterestRate
         Get
             If DefaultInterestMethod Is Nothing Then Return Nothing
@@ -149,6 +154,7 @@ Public Class ucLoan
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property DefaultRatePeriod As String Implements ILoanMaintenanceView.DefaultRatePeriod
         Get
             Return If(String.IsNullOrWhiteSpace(cboDefaultRatePeriod.Text), Nothing, cboDefaultRatePeriod.Text)
@@ -158,6 +164,7 @@ Public Class ucLoan
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements ILoanMaintenanceView.IsActive
         Get
             Return _isActive

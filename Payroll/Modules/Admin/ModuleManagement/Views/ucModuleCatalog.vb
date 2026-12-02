@@ -78,6 +78,7 @@ Public Class ucModuleCatalog
 
     End Sub
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Shadows Property ModuleCode As String Implements IModuleCatalogView.ModuleCode
         Get
             Return txtModuleCode.Text
@@ -87,6 +88,7 @@ Public Class ucModuleCatalog
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ModuleName As String Implements IModuleCatalogView.ModuleName
         Get
             Return txtModuleName.Text
@@ -96,6 +98,7 @@ Public Class ucModuleCatalog
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property GroupName As String Implements IModuleCatalogView.GroupName
         Get
             Return cboGroupName.Text
@@ -105,6 +108,7 @@ Public Class ucModuleCatalog
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SortOrder As Integer Implements IModuleCatalogView.SortOrder
         Get
             Return CInt(spnSortOrder.Value)
@@ -114,6 +118,7 @@ Public Class ucModuleCatalog
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements IModuleCatalogView.IsActive
         Get
             Return chkIsActive.Checked

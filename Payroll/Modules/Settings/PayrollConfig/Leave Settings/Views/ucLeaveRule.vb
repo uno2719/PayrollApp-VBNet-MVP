@@ -160,6 +160,7 @@ Public Class ucLeaveRule
     ' =============================================
     ' ILeaveRuleMaintenanceView - HEADER FIELDS
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property LeaveGroupId As Integer Implements ILeaveRuleMaintenanceView.LeaveGroupId
         Get
             Return If(ToNullableInt(lueLeaveGroup.EditValue), 0)
@@ -169,6 +170,7 @@ Public Class ucLeaveRule
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property LeaveTypeId As Integer Implements ILeaveRuleMaintenanceView.LeaveTypeId
         Get
             Return If(ToNullableInt(lueLeaveType.EditValue), 0)
@@ -178,6 +180,7 @@ Public Class ucLeaveRule
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property EntitlementMethod As String Implements ILeaveRuleMaintenanceView.EntitlementMethod
         Get
             Return cboEntitlementMethod.Text
@@ -187,6 +190,7 @@ Public Class ucLeaveRule
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ComputeBasedOn As String Implements ILeaveRuleMaintenanceView.ComputeBasedOn
         Get
             Return cboComputeBasedOn.Text
@@ -196,6 +200,7 @@ Public Class ucLeaveRule
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PlotBasedOn As String Implements ILeaveRuleMaintenanceView.PlotBasedOn
         Get
             Return cboPlotBasedOn.Text
@@ -205,6 +210,7 @@ Public Class ucLeaveRule
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property AnniversaryPlotOn As String Implements ILeaveRuleMaintenanceView.AnniversaryPlotOn
         Get
             Return cboAnniversaryPlotOn.Text
@@ -214,6 +220,7 @@ Public Class ucLeaveRule
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property UnitOfMeasure As String Implements ILeaveRuleMaintenanceView.UnitOfMeasure
         Get
             Return cboUnitOfMeasure.Text
@@ -223,6 +230,7 @@ Public Class ucLeaveRule
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property HolidayIncluded As Boolean Implements ILeaveRuleMaintenanceView.HolidayIncluded
         Get
             Return chkHolidayIncluded.Checked
@@ -232,6 +240,7 @@ Public Class ucLeaveRule
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property RequireAttachment As Boolean Implements ILeaveRuleMaintenanceView.RequireAttachment
         Get
             Return chkRequireAttachment.Checked
@@ -241,6 +250,7 @@ Public Class ucLeaveRule
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Monetize As Boolean Implements ILeaveRuleMaintenanceView.Monetize
         Get
             Return chkMonetize.Checked
@@ -250,6 +260,7 @@ Public Class ucLeaveRule
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ShowEntitlement As Boolean Implements ILeaveRuleMaintenanceView.ShowEntitlement
         Get
             Return chkShowEntitlement.Checked
@@ -259,6 +270,7 @@ Public Class ucLeaveRule
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements ILeaveRuleMaintenanceView.IsActive
         Get
             Return _isActive

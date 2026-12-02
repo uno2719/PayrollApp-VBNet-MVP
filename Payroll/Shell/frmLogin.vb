@@ -18,6 +18,7 @@ Public Class frmLogin
         _presenter = presenter
     End Sub
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Username As String Implements ILoginView.Username
         Get
             Return txtUsername.Text
@@ -27,6 +28,7 @@ Public Class frmLogin
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Password As String Implements ILoginView.Password
         Get
             Return txtPassword.Text
@@ -36,6 +38,7 @@ Public Class frmLogin
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property RememberMe As Boolean Implements ILoginView.RememberMe
         Get
             Return chkRememberMe.Checked

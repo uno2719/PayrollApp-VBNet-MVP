@@ -105,6 +105,7 @@ Public Class ucCompanyAgencyRegistration
         txtPersonInCharge2Position.Text = If(matched?.PositionName, "")
     End Sub
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property RegistrationNo As String Implements ICompanyAgencyRegistrationView.RegistrationNo
         Get
             Return txtRegistrationNo.Text
@@ -114,6 +115,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Branch As String Implements ICompanyAgencyRegistrationView.Branch
         Get
             Return txtBranch.Text
@@ -123,6 +125,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Address1 As String Implements ICompanyAgencyRegistrationView.Address1
         Get
             Return txtAddress1.Text
@@ -132,6 +135,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Address2 As String Implements ICompanyAgencyRegistrationView.Address2
         Get
             Return txtAddress2.Text
@@ -141,6 +145,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Address3 As String Implements ICompanyAgencyRegistrationView.Address3
         Get
             Return txtAddress3.Text
@@ -150,6 +155,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Country As String Implements ICompanyAgencyRegistrationView.Country
         Get
             Return txtCountry.Text
@@ -159,6 +165,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PostCode As String Implements ICompanyAgencyRegistrationView.PostCode
         Get
             Return txtPostCode.Text
@@ -168,6 +175,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property TelephoneNo As String Implements ICompanyAgencyRegistrationView.TelephoneNo
         Get
             Return txtTelephoneNo.Text
@@ -177,6 +185,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property FaxNo As String Implements ICompanyAgencyRegistrationView.FaxNo
         Get
             Return txtFaxNo.Text
@@ -186,6 +195,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ContactPersonRecordId As Integer? Implements ICompanyAgencyRegistrationView.ContactPersonRecordId
         Get
             Return ToNullableInt(lookupContactPerson.EditValue)
@@ -195,6 +205,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ContactPersonEmail As String Implements ICompanyAgencyRegistrationView.ContactPersonEmail
         Get
             Return txtContactPersonEmail.Text
@@ -204,6 +215,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PersonInCharge1RecordId As Integer? Implements ICompanyAgencyRegistrationView.PersonInCharge1RecordId
         Get
             Return ToNullableInt(lookupPersonInCharge1.EditValue)
@@ -213,6 +225,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PersonInCharge1Email As String Implements ICompanyAgencyRegistrationView.PersonInCharge1Email
         Get
             Return txtPersonInCharge1Email.Text
@@ -222,6 +235,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PersonInCharge2RecordId As Integer? Implements ICompanyAgencyRegistrationView.PersonInCharge2RecordId
         Get
             Return ToNullableInt(lookupPersonInCharge2.EditValue)
@@ -231,6 +245,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PersonInCharge2Email As String Implements ICompanyAgencyRegistrationView.PersonInCharge2Email
         Get
             Return txtPersonInCharge2Email.Text
@@ -240,6 +255,7 @@ Public Class ucCompanyAgencyRegistration
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Remarks As String Implements ICompanyAgencyRegistrationView.Remarks
         Get
             Return memoRemarks.Text

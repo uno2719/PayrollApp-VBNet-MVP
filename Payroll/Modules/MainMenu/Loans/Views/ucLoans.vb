@@ -209,6 +209,7 @@ Public Class ucLoans
     ' ========================================================
     ' IEmployeeLoanView - FORM FIELDS
     ' ========================================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property LoanCode As String Implements IEmployeeLoanView.LoanCode
         Get
             Return If(lueLoanCode.EditValue?.ToString(), String.Empty)
@@ -218,6 +219,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property InputDate As Date Implements IEmployeeLoanView.InputDate
         Get
             Return If(dtInputDate.EditValue Is Nothing, Date.Today, dtInputDate.DateTime.Date)
@@ -227,6 +229,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property LoanStartDate As Date Implements IEmployeeLoanView.LoanStartDate
         Get
             Return If(dtLoanStartDate.EditValue Is Nothing, Date.Today, dtLoanStartDate.DateTime.Date)
@@ -236,6 +239,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Frequency As String Implements IEmployeeLoanView.Frequency
         Get
             Return cboFrequency.Text
@@ -245,6 +249,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property AmortizationMethod As String Implements IEmployeeLoanView.AmortizationMethod
         Get
             Return If(rgAmortizationMethod.EditValue?.ToString(), LoanAmortizationMethod.BasedOnTerm)
@@ -254,6 +259,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property InterestMethod As String Implements IEmployeeLoanView.InterestMethod
         Get
             Return If(rgInterestMethod.EditValue?.ToString(), LoanInterestMethod.StraightLine)
@@ -263,6 +269,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property InterestRate As Decimal Implements IEmployeeLoanView.InterestRate
         Get
             Return spnInterestRate.Value
@@ -272,6 +279,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Terms As Integer Implements IEmployeeLoanView.Terms
         Get
             Return CInt(spnTerms.Value)
@@ -281,6 +289,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property RatePeriod As String Implements IEmployeeLoanView.RatePeriod
         Get
             Return If(String.IsNullOrWhiteSpace(cboRatePeriod.Text), LoanRatePeriod.PerPeriod, cboRatePeriod.Text)
@@ -290,6 +299,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property AmortBasis As String Implements IEmployeeLoanView.AmortBasis
         Get
             Return If(String.IsNullOrWhiteSpace(cboAmortBasis.Text), LoanAmortBasis.PerDeduction, cboAmortBasis.Text)
@@ -299,6 +309,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Remark As String Implements IEmployeeLoanView.Remark
         Get
             Return txtRemark.Text
@@ -308,6 +319,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property OpeningPaidInstallments As Integer Implements IEmployeeLoanView.OpeningPaidInstallments
         Get
             Return CInt(spnOpeningPaid.Value)
@@ -317,6 +329,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PrincipalAmount As Decimal Implements IEmployeeLoanView.PrincipalAmount
         Get
             Return spnPrincipalAmount.Value
@@ -326,6 +339,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property InterestAmount As Decimal Implements IEmployeeLoanView.InterestAmount
         Get
             Return spnInterestAmount.Value
@@ -335,6 +349,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property TotalLoanAmount As Decimal Implements IEmployeeLoanView.TotalLoanAmount
         Get
             Return spnTotalLoanAmount.Value
@@ -344,6 +359,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PrincipalAmortization As Decimal Implements IEmployeeLoanView.PrincipalAmortization
         Get
             Return spnPrincipalAmortization.Value
@@ -353,6 +369,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property InterestAmortization As Decimal Implements IEmployeeLoanView.InterestAmortization
         Get
             Return spnInterestAmortization.Value
@@ -362,6 +379,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property TotalAmortization As Decimal Implements IEmployeeLoanView.TotalAmortization
         Get
             Return spnTotalAmortization.Value
@@ -371,6 +389,7 @@ Public Class ucLoans
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property StatusText As String Implements IEmployeeLoanView.StatusText
         Get
             Return lblStatusValue.Text

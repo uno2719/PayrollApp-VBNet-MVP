@@ -119,6 +119,7 @@ Public Class ucIncomeTaxTable
     ' Peso-value fields: TextEdit na naka-Numeric mask (SetAsCurrency),
     ' kaya Decimal na agad ang EditValue - walang manual string parsing.
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SalaryFrom As Decimal Implements IIncomeTaxTableMaintenanceView.SalaryFrom
         Get
             Return If(txtSalaryFrom.EditValue Is Nothing, 0D, Convert.ToDecimal(txtSalaryFrom.EditValue))
@@ -128,6 +129,7 @@ Public Class ucIncomeTaxTable
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SalaryTo As Decimal Implements IIncomeTaxTableMaintenanceView.SalaryTo
         Get
             Return If(txtSalaryTo.EditValue Is Nothing, 0D, Convert.ToDecimal(txtSalaryTo.EditValue))
@@ -137,6 +139,7 @@ Public Class ucIncomeTaxTable
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property TaxPercentage As Decimal Implements IIncomeTaxTableMaintenanceView.TaxPercentage
         Get
             Return If(txtTaxPercentage.EditValue Is Nothing, 0D, Convert.ToDecimal(txtTaxPercentage.EditValue))
@@ -146,6 +149,7 @@ Public Class ucIncomeTaxTable
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property FixTaxAmount As Decimal Implements IIncomeTaxTableMaintenanceView.FixTaxAmount
         Get
             Return If(txtFixTaxAmount.EditValue Is Nothing, 0D, Convert.ToDecimal(txtFixTaxAmount.EditValue))
@@ -155,6 +159,7 @@ Public Class ucIncomeTaxTable
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements IIncomeTaxTableMaintenanceView.IsActive
         Get
             Return _isActive

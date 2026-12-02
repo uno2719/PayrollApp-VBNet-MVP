@@ -5,7 +5,9 @@
 ''' </summary>
 Public Class frmVersionDate
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property PromptText As String
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SelectedDate As Date
 
     ''' <summary>Ipakita ang dialog. Nothing kung Cancel.</summary>

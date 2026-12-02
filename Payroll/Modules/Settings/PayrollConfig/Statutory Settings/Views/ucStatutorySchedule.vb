@@ -337,6 +337,7 @@ Public Class ucStatutorySchedule
         gridViewSchedule.UpdateCurrentRow()
     End Sub
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property VoluntaryMode As PagIbigVoluntaryMode Implements IStatutoryScheduleView.VoluntaryMode
         Get
             Return SelectedVoluntaryMode()

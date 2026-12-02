@@ -49,6 +49,7 @@ Public Class frmGenerateCutoff
 
 #Region "IGenerateCutoffView"
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CycleType As String Implements IGenerateCutoffView.CycleType
         Get
             Return CStr(If(cboCycleType.EditValue, ""))
@@ -60,6 +61,7 @@ Public Class frmGenerateCutoff
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property CutoffYear As Integer Implements IGenerateCutoffView.CutoffYear
         Get
             Return CInt(numYear.Value)

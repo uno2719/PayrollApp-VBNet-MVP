@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# D11: Windows batch files laging CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf

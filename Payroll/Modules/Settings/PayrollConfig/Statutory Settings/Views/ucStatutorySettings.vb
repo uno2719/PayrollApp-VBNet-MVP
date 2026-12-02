@@ -113,6 +113,7 @@ Public Class ucStatutorySettings
     ' Peso-value fields: TextEdit na naka-Numeric mask (SetAsCurrency),
     ' kaya Decimal na agad ang EditValue - walang manual string parsing.
     ' =============================================
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SalaryFrom As Decimal Implements IStatutorySettingsMaintenanceView.SalaryFrom
         Get
             Return If(txtSalaryFrom.EditValue Is Nothing, 0D, Convert.ToDecimal(txtSalaryFrom.EditValue))
@@ -122,6 +123,7 @@ Public Class ucStatutorySettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property SalaryTo As Decimal Implements IStatutorySettingsMaintenanceView.SalaryTo
         Get
             Return If(txtSalaryTo.EditValue Is Nothing, 0D, Convert.ToDecimal(txtSalaryTo.EditValue))
@@ -131,6 +133,7 @@ Public Class ucStatutorySettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property EEShare As Decimal Implements IStatutorySettingsMaintenanceView.EEShare
         Get
             Return If(txtEEShare.EditValue Is Nothing, 0D, Convert.ToDecimal(txtEEShare.EditValue))
@@ -140,6 +143,7 @@ Public Class ucStatutorySettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property EEContriType As String Implements IStatutorySettingsMaintenanceView.EEContriType
         Get
             Return cboEEContriType.Text
@@ -149,6 +153,7 @@ Public Class ucStatutorySettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ERShare As Decimal Implements IStatutorySettingsMaintenanceView.ERShare
         Get
             Return If(txtERShare.EditValue Is Nothing, 0D, Convert.ToDecimal(txtERShare.EditValue))
@@ -158,6 +163,7 @@ Public Class ucStatutorySettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ERContriType As String Implements IStatutorySettingsMaintenanceView.ERContriType
         Get
             Return cboERContriType.Text
@@ -167,6 +173,7 @@ Public Class ucStatutorySettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ECCAmount As Decimal Implements IStatutorySettingsMaintenanceView.ECCAmount
         Get
             Return If(txtECCAmount.EditValue Is Nothing, 0D, Convert.ToDecimal(txtECCAmount.EditValue))
@@ -176,6 +183,7 @@ Public Class ucStatutorySettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property EEMPF As Decimal Implements IStatutorySettingsMaintenanceView.EEMPF
         Get
             Return If(txtEEMPF.EditValue Is Nothing, 0D, Convert.ToDecimal(txtEEMPF.EditValue))
@@ -185,6 +193,7 @@ Public Class ucStatutorySettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property ERMPF As Decimal Implements IStatutorySettingsMaintenanceView.ERMPF
         Get
             Return If(txtERMPF.EditValue Is Nothing, 0D, Convert.ToDecimal(txtERMPF.EditValue))
@@ -194,6 +203,7 @@ Public Class ucStatutorySettings
         End Set
     End Property
 
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property IsActive As Boolean Implements IStatutorySettingsMaintenanceView.IsActive
         Get
             Return _isActive

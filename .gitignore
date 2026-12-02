@@ -29,3 +29,7 @@ TempModuleFolder/
 appsettings.json
 **/appsettings.json
 !**/appsettings.sample.json
+
+## D11 Deployment kit - build output (huwag i-commit)
+publish/
+Deploy/Output/

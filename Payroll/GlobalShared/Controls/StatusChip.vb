@@ -45,6 +45,7 @@ Namespace GlobalShared.Controls
         End Sub
 
         ''' <summary>Bold ang text (hal. para sa pangunahing status chip).</summary>
+        <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
         Public Property Bold As Boolean
             Get
                 Return _bold

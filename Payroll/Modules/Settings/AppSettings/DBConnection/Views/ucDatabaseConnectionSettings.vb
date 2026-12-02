@@ -20,6 +20,7 @@ Namespace DBConnection.Views
             btnSave.Enabled = _canSave
         End Sub
 
+        <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
         Public Property ServerAddress As String Implements IDatabaseConnectionSettingsView.ServerAddress
             Get
                 Return txtServerAddress.Text
@@ -29,6 +30,7 @@ Namespace DBConnection.Views
             End Set
         End Property
 
+        <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
         Public Property DatabaseName As String Implements IDatabaseConnectionSettingsView.DatabaseName
             Get
                 Return txtDatabaseName.Text
@@ -38,6 +40,7 @@ Namespace DBConnection.Views
             End Set
         End Property
 
+        <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
         Public Property AuthenticationType As Models.DbAuthenticationType _
             Implements IDatabaseConnectionSettingsView.AuthenticationType
             Get
@@ -51,6 +54,7 @@ Namespace DBConnection.Views
             End Set
         End Property
 
+        <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
         Public Property SqlUsername As String Implements IDatabaseConnectionSettingsView.SqlUsername
             Get
                 Return txtSqlUsername.Text
@@ -60,6 +64,7 @@ Namespace DBConnection.Views
             End Set
         End Property
 
+        <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
         Public Property SqlPassword As String Implements IDatabaseConnectionSettingsView.SqlPassword
             Get
                 Return txtSqlPassword.Text

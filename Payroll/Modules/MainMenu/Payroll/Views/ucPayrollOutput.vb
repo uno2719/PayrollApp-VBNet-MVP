@@ -21,9 +21,11 @@ Public Class ucPayrollOutput
     ''' Para sa Reports button: itatakda ng Shell kapag nagawa na ang Reports module (parameter = mga napiling CutoffID).
     ''' Hangga't Nothing, magpapakita lang ng "not available yet".
     ''' </summary>
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property OpenReportsAction As Action(Of List(Of Integer))
 
     ''' <summary>Pareho, para sa Payslips button (Payslip module).</summary>
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property OpenPayslipAction As Action(Of List(Of Integer))
 
     Public Sub New()
