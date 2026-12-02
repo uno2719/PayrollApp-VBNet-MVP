@@ -45,6 +45,9 @@ Imports Payroll.PayrollSettings.Services
 Imports Payroll.Payslips.Data
 Imports Payroll.Payslips.Presenters
 Imports Payroll.Payslips.Services
+Imports Payroll.PayrollReports.Data
+Imports Payroll.PayrollReports.Presenters
+Imports Payroll.PayrollReports.Services
 Imports Payroll.StatutorySettings.Data
 Imports Payroll.StatutorySettings.Presenters
 Imports Payroll.StatutorySettings.Services
@@ -683,6 +686,30 @@ Public Class AppComposition
 
         Dim view As New ucPayslip()
         Dim presenter As New PayslipPresenter(view, service)
+        view.SetPresenter(presenter)
+
+        Return view
+
+    End Function
+
+    ' D12: Reports > Payroll Register (grid + Excel: Register / Summary / Detail).
+    Public Shared Function BuildPayrollRegisterView() As ucPayrollRegister
+
+        Dim service As New PayrollReportsService(New PayrollReportsRepository())
+        Dim view As New ucPayrollRegister()
+        Dim presenter As New PayrollRegisterPresenter(view, service)
+        view.SetPresenter(presenter)
+
+        Return view
+
+    End Function
+
+    ' D12: Reports > Remittance Summary (SSS / PhilHealth / Pag-IBIG / Withholding Tax kada pay month).
+    Public Shared Function BuildRemittanceSummaryView() As ucRemittanceSummary
+
+        Dim service As New PayrollReportsService(New PayrollReportsRepository())
+        Dim view As New ucRemittanceSummary()
+        Dim presenter As New RemittanceSummaryPresenter(view, service)
         view.SetPresenter(presenter)
 
         Return view

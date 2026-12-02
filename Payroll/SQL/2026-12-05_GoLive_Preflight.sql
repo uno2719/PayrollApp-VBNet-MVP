@@ -64,7 +64,8 @@ UNION ALL SELECT 16, N'2026-11-30_Employee_Import_EmailOptional',  'required'
 UNION ALL SELECT 17, N'2026-12-01_SchemaVersion',                  'required'
 UNION ALL SELECT 18, N'2026-12-02_AuditLog',                       'required'
 UNION ALL SELECT 19, N'2026-12-03_EffectiveDated_Tables',          'required'
-UNION ALL SELECT 20, N'2026-12-04_PayCycle_Prorate',               'required';
+UNION ALL SELECT 20, N'2026-12-04_PayCycle_Prorate',               'required'
+UNION ALL SELECT 21, N'2026-12-06_Reports_Register_Remittance',   'required';   -- D12: modules lang (Payroll Register / Remittance Summary)
 
 IF OBJECT_ID(N'dbo.tblSchemaVersion', N'U') IS NULL
 BEGIN

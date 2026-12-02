@@ -392,7 +392,7 @@ Partial Class frmMain
         aceReportsPayroll.Name = "aceReportsPayroll"
         aceReportsPayroll.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
         aceReportsPayroll.Tag = "reports_Payroll"
-        aceReportsPayroll.Text = "Payroll"
+        aceReportsPayroll.Text = "Payroll Register"
         ' 
         ' aceReportsStatutory
         ' 
@@ -401,7 +401,7 @@ Partial Class frmMain
         aceReportsStatutory.Name = "aceReportsStatutory"
         aceReportsStatutory.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
         aceReportsStatutory.Tag = "reports_Statutory"
-        aceReportsStatutory.Text = "Statutory"
+        aceReportsStatutory.Text = "Remittance Summary"
         ' 
         ' aceReportsLoans
         ' 

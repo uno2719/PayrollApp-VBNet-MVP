@@ -218,6 +218,12 @@ Public Class frmMain
             Case "reports_Payslip"
                 _nav.NavigateTo(Of ucPayslip)(Function() AppComposition.BuildPayslipView())
 
+            Case "reports_Payroll"
+                _nav.NavigateTo(Of ucPayrollRegister)(Function() AppComposition.BuildPayrollRegisterView())
+
+            Case "reports_Statutory"
+                _nav.NavigateTo(Of ucRemittanceSummary)(Function() AppComposition.BuildRemittanceSummaryView())
+
             Case "settings_Themes"
                 _nav.NavigateTo(Of ucThemeSettings)(Function() AppComposition.BuildThemeSettingsView())
 
@@ -329,6 +335,7 @@ Public Class frmMain
     Private Function CreatePayrollView() As ucPayroll
         Dim view = AppComposition.BuildPayrollView()
         view.OutputView.OpenPayslipAction = AddressOf OnOpenPayslipRequested
+        view.OutputView.OpenReportsAction = AddressOf OnOpenReportsRequested
         Return view
     End Function
 
@@ -349,6 +356,27 @@ Public Class frmMain
             If payslip IsNot Nothing Then Await payslip.FocusCutoffAsync(cutoffIds)
         Catch ex As Exception
             XtraMessageBox.Show(ex.Message, "Payslip", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        End Try
+    End Sub
+
+    ' D12: "Reports" button ng Output tab -> Reports > Payroll Register (piliin ang cutoff / pay date).
+    Private Async Sub OnOpenReportsRequested(cutoffIds As List(Of Integer))
+        If Not PermissionService.CanView(GlobalShared.Constants.ModuleCodes.Reports_Payroll) Then
+            XtraMessageBox.Show("You do not have access to the Payroll Register." & Environment.NewLine &
+                                "Please contact your system administrator.",
+                                "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
+        Try
+            _nav.NavigateTo(Of ucPayrollRegister)(Function() AppComposition.BuildPayrollRegisterView())
+            btnBack.Enabled = _nav.IsNavigationChanged
+            btnForward.Enabled = False
+
+            Dim register = _nav.TryGetView(Of ucPayrollRegister)()
+            If register IsNot Nothing Then Await register.FocusCutoffAsync(cutoffIds)
+        Catch ex As Exception
+            XtraMessageBox.Show(ex.Message, "Payroll Register", MessageBoxButtons.OK, MessageBoxIcon.Warning)
         End Try
     End Sub
 

@@ -54,7 +54,8 @@ In SSMS, connected to the SERVER, with **the Payroll database selected** in the 
   | 18 | `2026-12-02_AuditLog.sql` | |
   | 19 | `2026-12-03_EffectiveDated_Tables.sql` | |
   | 20 | `2026-12-04_PayCycle_Prorate.sql` | ← the one the app checks for (RequiredSchemaScript) |
-  | 21 | `2026-12-05_GoLive_Preflight.sql` | read-only, run again at the end |
+  | 21 | `2026-12-06_Reports_Register_Remittance.sql` | D12: adds the Payroll Register / Remittance Summary modules (permissions) |
+  | 22 | `2026-12-05_GoLive_Preflight.sql` | read-only, run again at the end |
 
   **NEVER run on the SERVER:** `TEST_ONLY_*.sql`.
 - [ ] **C3. Run Preflight again** → result #6 must say `READY`.
