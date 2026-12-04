@@ -108,6 +108,28 @@ Namespace GlobalShared.Models
         ''' <summary>False = "Printed [date]." lang, walang "by [user]".</summary>
         Public Property ShowPrintedBy As Boolean
 
+        ''' <summary>True = "PRORATED 13TH MONTH PAY" sa title at "13th Month Pay (Prorated)" sa Earnings.</summary>
+        Public Property Prorated As Boolean = True
+
+        Public ReadOnly Property TitleText As String
+            Get
+                Return If(Prorated, "PRORATED 13TH MONTH PAY", "13TH MONTH PAY")
+            End Get
+        End Property
+
+        Public ReadOnly Property EarningText As String
+            Get
+                Return If(Prorated, "13th Month Pay (Prorated)", "13th Month Pay")
+            End Get
+        End Property
+
+        ''' <summary>Para sa email subject/body: "Prorated 13th Month Pay" o "13th Month Pay".</summary>
+        Public ReadOnly Property NameText As String
+            Get
+                Return If(Prorated, "Prorated 13th Month Pay", "13th Month Pay")
+            End Get
+        End Property
+
         Public ReadOnly Property PeriodText As String
             Get
                 Return "Year " & PayYear.ToString()

@@ -15,7 +15,6 @@ Namespace Payslips.Services
     ''' </summary>
     Public Class ThirteenthMonthPayslipService
 
-        Public Const ReportTitle As String = "13TH MONTH PAY"
         Private Const NetTolerance As Decimal = 0.01D
 
         Private ReadOnly _repo As ThirteenthMonthRepository
@@ -129,7 +128,7 @@ Namespace Payslips.Services
             Dim batch As New PayslipBatch With {
                 .Company = company,
                 .IsDraft = False,
-                .Title = ReportTitle
+                .Title = options.TitleText
             }
 
             For Each row In rows.Where(Function(r) r.IsMatched).OrderBy(Function(r) r.EmployeeName).ThenBy(Function(r) r.EmployeeNo)
@@ -157,7 +156,7 @@ Namespace Payslips.Services
                 .PayPeriod = options.PeriodText,
                 .PayDate = options.PayDate.Date,
                 .PayDateText = options.PayDate.ToString("MMM d, yyyy"),
-                .PayCycle = "13th Month Pay",
+                .PayCycle = options.NameText,
                 .RefNo = "13M-" & options.PayYear.ToString(),
                 .EmailAddress = row.EmailAddress,
                 .BirthDate = row.BirthDate
@@ -176,7 +175,7 @@ Namespace Payslips.Services
             For i = 0 To bodyCount - 1
                 Dim pr As New PayslipPairRow With {.LeftKind = PayslipCellKind.Blank, .RightKind = PayslipCellKind.Blank}
                 If i = 0 Then
-                    pr.LeftText = "13th Month Pay"
+                    pr.LeftText = options.EarningText
                     pr.LeftAmount = row.ThirteenthMonth
                     pr.LeftKind = PayslipCellKind.Line
                 End If
@@ -259,7 +258,7 @@ Namespace Payslips.Services
                                 Using msg As New MailMessage()
                                     msg.From = sender
                                     msg.To.Add(New MailAddress(r.EmailAddress, doc.EmployeeName))
-                                    msg.Subject = $"13th Month Pay - {options.PeriodText} (Pay date {doc.PayDateText})"
+                                    msg.Subject = $"{options.NameText} - {options.PeriodText} (Pay date {doc.PayDateText})"
                                     msg.Body = BuildBody(doc, options, senderName)
                                     msg.IsBodyHtml = False
                                     msg.Attachments.Add(New Attachment(ms, FileNameFor(doc, options.PayYear), "application/pdf"))
@@ -307,12 +306,12 @@ Namespace Payslips.Services
             Dim nl = Environment.NewLine
             Dim sb As New System.Text.StringBuilder()
             sb.Append("Hi ").Append(doc.EmployeeName).Append(",").Append(nl).Append(nl)
-            sb.Append("Attached is your 13th month pay slip for ").Append(options.PeriodText).
+            sb.Append("Attached is your ").Append(options.NameText.ToLowerInvariant()).Append(" slip for ").Append(options.PeriodText).
                Append(" (pay date ").Append(doc.PayDateText).Append(").").Append(nl)
             If options.ProtectPdf Then
                 sb.Append(nl).Append("The PDF is password-protected. To open it, use ").Append(PayslipPdf.PasswordHintFor(doc)).Append(".").Append(nl)
             End If
-            sb.Append(nl).Append("For questions about your 13th month pay, please contact HR / Accounting.").Append(nl)
+            sb.Append(nl).Append("For questions about your ").Append(options.NameText.ToLowerInvariant()).Append(", please contact HR / Accounting.").Append(nl)
             sb.Append("This is a system-generated email. Please do not reply.").Append(nl).Append(nl)
             sb.Append(companyName)
             Return sb.ToString()

@@ -24,6 +24,7 @@ Partial Class frmThirteenthMonthPayslip
         btnTemplate = New DevExpress.XtraEditors.SimpleButton()
         txtFile = New DevExpress.XtraEditors.TextEdit()
         chkShowPrintedBy = New DevExpress.XtraEditors.CheckEdit()
+        chkProrated = New DevExpress.XtraEditors.CheckEdit()
         lblYear = New DevExpress.XtraEditors.LabelControl()
         spnYear = New DevExpress.XtraEditors.SpinEdit()
         lblPayDate = New DevExpress.XtraEditors.LabelControl()
@@ -53,6 +54,7 @@ Partial Class frmThirteenthMonthPayslip
         CType(dtPayDate.Properties.CalendarTimeProperties, ComponentModel.ISupportInitialize).BeginInit()
         CType(chkProtectPdf.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(chkShowPrintedBy.Properties, ComponentModel.ISupportInitialize).BeginInit()
+        CType(chkProrated.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(pnlProgress, ComponentModel.ISupportInitialize).BeginInit()
         pnlProgress.SuspendLayout()
         CType(progressEmail.Properties, ComponentModel.ISupportInitialize).BeginInit()
@@ -74,6 +76,7 @@ Partial Class frmThirteenthMonthPayslip
         pnlTop.Controls.Add(btnTemplate)
         pnlTop.Controls.Add(txtFile)
         pnlTop.Controls.Add(chkShowPrintedBy)
+        pnlTop.Controls.Add(chkProrated)
         pnlTop.Controls.Add(lblYear)
         pnlTop.Controls.Add(spnYear)
         pnlTop.Controls.Add(lblPayDate)
@@ -200,6 +203,16 @@ Partial Class frmThirteenthMonthPayslip
         chkShowPrintedBy.Size = New Size(160, 20)
         chkShowPrintedBy.TabIndex = 18
         chkShowPrintedBy.ToolTip = "Unchecked: the payslip footer says only ""Printed [date]."" without the user's name."
+        '
+        ' chkProrated
+        '
+        chkProrated.EditValue = True
+        chkProrated.Location = New Point(980, 80)
+        chkProrated.Name = "chkProrated"
+        chkProrated.Properties.Caption = "Prorated"
+        chkProrated.Size = New Size(90, 20)
+        chkProrated.TabIndex = 19
+        chkProrated.ToolTip = "Checked: title ""PRORATED 13TH MONTH PAY"" and earning ""13th Month Pay (Prorated)"". Unchecked: ""13TH MONTH PAY"" / ""13th Month Pay""."
         '
         ' btnCheckAll
         '
@@ -368,6 +381,7 @@ Partial Class frmThirteenthMonthPayslip
         CType(dtPayDate.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(chkProtectPdf.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(chkShowPrintedBy.Properties, ComponentModel.ISupportInitialize).EndInit()
+        CType(chkProrated.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(pnlProgress, ComponentModel.ISupportInitialize).EndInit()
         pnlProgress.ResumeLayout(False)
         pnlProgress.PerformLayout()
@@ -390,6 +404,7 @@ Partial Class frmThirteenthMonthPayslip
     Friend WithEvents btnTemplate As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents txtFile As DevExpress.XtraEditors.TextEdit
     Friend WithEvents chkShowPrintedBy As DevExpress.XtraEditors.CheckEdit
+    Friend WithEvents chkProrated As DevExpress.XtraEditors.CheckEdit
     Friend WithEvents lblYear As DevExpress.XtraEditors.LabelControl
     Friend WithEvents spnYear As DevExpress.XtraEditors.SpinEdit
     Friend WithEvents lblPayDate As DevExpress.XtraEditors.LabelControl

@@ -44,7 +44,8 @@ Public Class frmThirteenthMonthPayslip
             .ProtectPdf = chkProtectPdf.Checked,
             .SourceFile = If(_filePath Is Nothing, Nothing, IO.Path.GetFileName(_filePath)),
             .PrintedBy = AppSession.CurrentUser,
-            .ShowPrintedBy = chkShowPrintedBy.Checked
+            .ShowPrintedBy = chkShowPrintedBy.Checked,
+            .Prorated = chkProrated.Checked
         }
     End Function
 
@@ -217,7 +218,7 @@ Public Class frmThirteenthMonthPayslip
     End Sub
 
     ' Ang "by [user]" sa ibaba ng payslip: i-refresh lang ang preview kung may naka-display.
-    Private Async Sub chkShowPrintedBy_CheckedChanged(sender As Object, e As EventArgs) Handles chkShowPrintedBy.CheckedChanged
+    Private Async Sub chkShowPrintedBy_CheckedChanged(sender As Object, e As EventArgs) Handles chkShowPrintedBy.CheckedChanged, chkProrated.CheckedChanged
         If _busy OrElse documentViewer.DocumentSource Is Nothing OrElse _rows.Count = 0 Then Return
         Await RunAsync(Function() PreviewAsync(GetViewTargets()))
     End Sub
@@ -449,6 +450,7 @@ Public Class frmThirteenthMonthPayslip
         btnLoadExcel.Enabled = idle
         btnTemplate.Enabled = idle
         chkShowPrintedBy.Enabled = idle
+        chkProrated.Enabled = idle
         spnYear.Enabled = idle
         dtPayDate.Enabled = idle
         chkProtectPdf.Enabled = idle
