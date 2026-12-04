@@ -414,6 +414,17 @@ Public Class ucPayslip
         Await RunAsync(Function() _presenter.EmailAsync(singleFocused:=True))
     End Sub
 
+    ' 13th month (manual ngayong taon): Excel ni Accounting -> parehong payslip design -> email.
+    Private Sub btn13thMonth_Click(sender As Object, e As EventArgs) Handles btn13thMonth.Click
+        Try
+            Using frm = AppComposition.BuildThirteenthMonthPayslipDialog()
+                frm.ShowDialog(Me.FindForm())
+            End Using
+        Catch ex As Exception
+            ShowError(ex.Message)
+        End Try
+    End Sub
+
     Private Sub btnStopEmail_Click(sender As Object, e As EventArgs) Handles btnStopEmail.Click
         btnStopEmail.Enabled = False
         lblProgress.Text = "Stopping after the current email..."
@@ -455,6 +466,7 @@ Public Class ucPayslip
         Dim canEmail = idle AndAlso allPosted AndAlso HasEditAccess
         btnEmail.Enabled = canEmail
         btnEmailOne.Enabled = canEmail
+        btn13thMonth.Enabled = HasEditAccess AndAlso Not sending AndAlso Not _busy
 
         ' Status ng napili (isang cutoff, o buod ng mga cutoff ng pay date)
         If cutoffs.Count = 0 Then

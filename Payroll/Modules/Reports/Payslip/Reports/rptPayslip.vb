@@ -31,6 +31,14 @@ Public Class rptPayslip
         rpt.DataSource = docs
         rpt.DisplayName = "Payslip " & batch.DisplayLabel
 
+        ' Espesyal na payslip (hal. 13th month): ibang title, walang Loans section.
+        If Not String.IsNullOrWhiteSpace(batch.Title) Then
+            rpt.lblTitle.Text = batch.Title
+            rpt.lblTitle.WidthF = 220.0F
+            rpt.drLoans.Visible = False
+            rpt.DisplayName = batch.Title
+        End If
+
         ' Logo (iisa para sa lahat): file path mula sa Company Profile. Walang logo = itatago at aatras ang pangalan.
         Dim logo = batch.Company?.LogoFullPath
         If Not String.IsNullOrWhiteSpace(logo) AndAlso File.Exists(logo) Then

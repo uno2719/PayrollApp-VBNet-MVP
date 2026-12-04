@@ -128,6 +128,12 @@ Namespace GlobalShared.Models
         Public Property IsDraft As Boolean
         Public Property Documents As List(Of PayslipDocument) = New List(Of PayslipDocument)()
 
+        ''' <summary>
+        ''' Espesyal na payslip (hal. "13TH MONTH PAY"): papalitan ang title na "PAYSLIP" at itatago ang Loans section.
+        ''' Blangko = karaniwang payslip ng cutoff.
+        ''' </summary>
+        Public Property Title As String
+
         ''' <summary>Lahat ng payslip ay DRAFT (para sa watermark ng buong report).</summary>
         Public ReadOnly Property AllDraft As Boolean
             Get

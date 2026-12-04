@@ -38,6 +38,7 @@ Partial Class ucPayslip
         btnExportEach = New DevExpress.XtraEditors.SimpleButton()
         btnEmail = New DevExpress.XtraEditors.SimpleButton()
         btnEmailOne = New DevExpress.XtraEditors.SimpleButton()
+        btn13thMonth = New DevExpress.XtraEditors.SimpleButton()
         pnlProgress = New DevExpress.XtraEditors.PanelControl()
         progressEmail = New DevExpress.XtraEditors.ProgressBarControl()
         lblProgress = New DevExpress.XtraEditors.LabelControl()
@@ -87,6 +88,7 @@ Partial Class ucPayslip
         PanelControl1.Controls.Add(btnExportEach)
         PanelControl1.Controls.Add(btnEmail)
         PanelControl1.Controls.Add(btnEmailOne)
+        PanelControl1.Controls.Add(btn13thMonth)
         PanelControl1.Dock = DockStyle.Top
         PanelControl1.Location = New Point(4, 4)
         PanelControl1.Margin = New Padding(3, 2, 3, 2)
@@ -266,6 +268,17 @@ Partial Class ucPayslip
         btnEmailOne.Text = "Email this Employee"
         btnEmailOne.ToolTip = "Email only the highlighted (focused) employee."
         ' 
+        ' btn13thMonth
+        ' 
+        btn13thMonth.Appearance.Font = New Font("Tahoma", 8.25F, FontStyle.Bold)
+        btn13thMonth.Appearance.Options.UseFont = True
+        btn13thMonth.Location = New Point(1031, 43)
+        btn13thMonth.Name = "btn13thMonth"
+        btn13thMonth.Size = New Size(150, 25)
+        btn13thMonth.TabIndex = 19
+        btn13thMonth.Text = "13th Month (Excel)..."
+        btn13thMonth.ToolTip = "Email 13th month payslips from Accounting's Excel file (same payslip design). Needs Edit access."
+        ' 
         ' pnlProgress
         ' 
         pnlProgress.Controls.Add(progressEmail)
@@ -401,6 +414,7 @@ Partial Class ucPayslip
     Friend WithEvents btnExportEach As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents btnEmail As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents btnEmailOne As DevExpress.XtraEditors.SimpleButton
+    Friend WithEvents btn13thMonth As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents pnlProgress As DevExpress.XtraEditors.PanelControl
     Friend WithEvents progressEmail As DevExpress.XtraEditors.ProgressBarControl
     Friend WithEvents lblProgress As DevExpress.XtraEditors.LabelControl

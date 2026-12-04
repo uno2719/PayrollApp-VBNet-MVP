@@ -692,6 +692,17 @@ Public Class AppComposition
 
     End Function
 
+    ' Reports > Payslip > 13th Month (Excel): parehong payslip design, galing sa Excel ni Accounting ang amounts.
+    Public Shared Function BuildThirteenthMonthPayslipDialog() As frmThirteenthMonthPayslip
+
+        Dim emailService As New EmailSettingsService(New EmailSettingsRepository())
+        Dim payslipService As New PayslipService(New PayslipRepository(), emailService)
+        Dim service As New ThirteenthMonthPayslipService(New ThirteenthMonthRepository(), emailService, payslipService)
+
+        Return New frmThirteenthMonthPayslip(service)
+
+    End Function
+
     ' D12: Reports > Payroll Register (grid + Excel: Register / Summary / Detail).
     Public Shared Function BuildPayrollRegisterView() As ucPayrollRegister
 

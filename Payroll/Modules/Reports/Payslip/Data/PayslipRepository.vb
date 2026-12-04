@@ -195,7 +195,7 @@ Namespace Payslips.Data
             Return src
         End Function
 
-        Private Shared Async Function LoadCompanyAsync(conn As System.Data.IDbConnection) As Task(Of PayslipCompanyInfo)
+        Friend Shared Async Function LoadCompanyAsync(conn As System.Data.IDbConnection) As Task(Of PayslipCompanyInfo)
             Dim info As New PayslipCompanyInfo()
             Dim row = Await conn.QuerySingleOrDefaultAsync(Of CompanyRow)(CompanySql)
             If row Is Nothing Then
