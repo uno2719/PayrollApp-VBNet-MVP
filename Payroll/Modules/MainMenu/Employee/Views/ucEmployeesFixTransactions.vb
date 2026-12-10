@@ -157,6 +157,7 @@ Public Class ucEmployeesFixTransactions
         btnEdit.Enabled = sel IsNot Nothing AndAlso canEdit
         btnToggleActive.Enabled = sel IsNot Nothing AndAlso canEdit
         btnToggleActive.Text = If(sel IsNot Nothing AndAlso Not sel.IsActive, "Set Active", "Set Inactive")
+        btnToggleActive.ImageOptions.SvgImage = If(sel IsNot Nothing AndAlso Not sel.IsActive, My.Resources.btn_activate, My.Resources.btn_deactivate)
         btnDelete.Enabled = sel IsNot Nothing AndAlso canEdit AndAlso Not sel.IsUsed
         chkShowInactive.Enabled = hasRecord
     End Sub

@@ -76,13 +76,16 @@ Partial Class frmPayrollInputImport
         txtFile.Name = "txtFile"
         txtFile.Properties.NullValuePrompt = "Choose the filled-in template (.xlsx) or the old uploader (.xlsm)"
         txtFile.Properties.ReadOnly = True
-        txtFile.Size = New System.Drawing.Size(812, 20)
+        txtFile.Size = New System.Drawing.Size(800, 20)
         txtFile.TabIndex = 3
         '
         ' btnBrowse
         '
         btnBrowse.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right
-        btnBrowse.Location = New System.Drawing.Point(876, 50)
+        btnBrowse.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnBrowse.ImageOptions.SvgImage = My.Resources.Resources.btn_folder
+        btnBrowse.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnBrowse.Location = New System.Drawing.Point(864, 50)
         btnBrowse.Name = "btnBrowse"
         btnBrowse.Size = New System.Drawing.Size(100, 24)
         btnBrowse.TabIndex = 4
@@ -91,9 +94,12 @@ Partial Class frmPayrollInputImport
         ' btnValidate
         '
         btnValidate.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right
-        btnValidate.Location = New System.Drawing.Point(984, 50)
+        btnValidate.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnValidate.ImageOptions.SvgImage = My.Resources.Resources.btn_validate
+        btnValidate.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnValidate.Location = New System.Drawing.Point(972, 50)
         btnValidate.Name = "btnValidate"
-        btnValidate.Size = New System.Drawing.Size(100, 24)
+        btnValidate.Size = New System.Drawing.Size(112, 24)
         btnValidate.TabIndex = 5
         btnValidate.Text = "Validate again"
         '
@@ -158,6 +164,9 @@ Partial Class frmPayrollInputImport
         btnImport.Appearance.Font = New System.Drawing.Font("Segoe UI", 9.0F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CByte(0))
         btnImport.Appearance.Options.UseFont = True
         btnImport.Enabled = False
+        btnImport.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnImport.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_import
+        btnImport.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnImport.Location = New System.Drawing.Point(876, 582)
         btnImport.Name = "btnImport"
         btnImport.Size = New System.Drawing.Size(100, 28)
@@ -168,6 +177,9 @@ Partial Class frmPayrollInputImport
         '
         btnClose.Anchor = System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right
         btnClose.DialogResult = System.Windows.Forms.DialogResult.Cancel
+        btnClose.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnClose.ImageOptions.SvgImage = My.Resources.Resources.btn_close
+        btnClose.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnClose.Location = New System.Drawing.Point(984, 582)
         btnClose.Name = "btnClose"
         btnClose.Size = New System.Drawing.Size(100, 28)

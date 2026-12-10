@@ -93,6 +93,9 @@ Partial Class ucRemittanceSummary
         ' 
         ' btnRefresh
         ' 
+        btnRefresh.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnRefresh.ImageOptions.SvgImage = My.Resources.Resources.btn_refresh
+        btnRefresh.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnRefresh.Location = New Point(742, 12)
         btnRefresh.Name = "btnRefresh"
         btnRefresh.Size = New Size(80, 25)
@@ -138,6 +141,9 @@ Partial Class ucRemittanceSummary
         ' 
         ' btnExportExcel
         ' 
+        btnExportExcel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnExportExcel.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_export
+        btnExportExcel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnExportExcel.Location = New Point(336, 74)
         btnExportExcel.Name = "btnExportExcel"
         btnExportExcel.Size = New Size(130, 25)
@@ -147,6 +153,9 @@ Partial Class ucRemittanceSummary
         ' 
         ' btnExportPdf
         ' 
+        btnExportPdf.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnExportPdf.ImageOptions.SvgImage = My.Resources.Resources.btn_pdf
+        btnExportPdf.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnExportPdf.Location = New Point(472, 74)
         btnExportPdf.Name = "btnExportPdf"
         btnExportPdf.Size = New Size(110, 25)

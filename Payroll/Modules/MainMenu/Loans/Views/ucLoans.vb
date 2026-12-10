@@ -505,6 +505,9 @@ Public Class ucLoans
 
         If hasSelection AndAlso canToggle Then
             wbpMainCommands.Buttons.Item(BTN_TOGGLE).Properties.Caption = toggleCaption
+            ' Sumusunod ang icon sa caption: "Set Inactive" = bawal sign, "Set Active" = check
+            wbpMainCommands.Buttons.Item(BTN_TOGGLE).Properties.ImageOptions.Image =
+                If(toggleCaption.Contains("Inactive"), My.Resources.icon_deactivate_24, My.Resources.icon_reactivate_24)
         End If
 
     End Sub

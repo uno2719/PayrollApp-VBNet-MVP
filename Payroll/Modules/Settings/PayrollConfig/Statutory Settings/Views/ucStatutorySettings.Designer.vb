@@ -363,6 +363,9 @@ Partial Class ucStatutorySettings
         ' 
         ' btnNewVersion
         ' 
+        btnNewVersion.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnNewVersion.ImageOptions.SvgImage = My.Resources.Resources.btn_new_version
+        btnNewVersion.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnNewVersion.Location = New Point(836, 100)
         btnNewVersion.Margin = New Padding(3, 2, 3, 2)
         btnNewVersion.Name = "btnNewVersion"
@@ -373,6 +376,9 @@ Partial Class ucStatutorySettings
         ' 
         ' btnChangeVersionDate
         ' 
+        btnChangeVersionDate.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnChangeVersionDate.ImageOptions.SvgImage = My.Resources.Resources.btn_calendar
+        btnChangeVersionDate.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnChangeVersionDate.Location = New Point(836, 148)
         btnChangeVersionDate.Margin = New Padding(3, 2, 3, 2)
         btnChangeVersionDate.Name = "btnChangeVersionDate"

@@ -46,6 +46,9 @@ Partial Class frmPickUser
         ' btnOK
         '
         btnOK.DialogResult = DialogResult.OK
+        btnOK.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnOK.ImageOptions.SvgImage = My.Resources.Resources.btn_ok
+        btnOK.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnOK.Location = New Point(216, 68)
         btnOK.Name = "btnOK"
         btnOK.Size = New Size(75, 26)
@@ -55,6 +58,9 @@ Partial Class frmPickUser
         ' btnCancel
         '
         btnCancel.DialogResult = DialogResult.Cancel
+        btnCancel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCancel.ImageOptions.SvgImage = My.Resources.Resources.btn_cancel
+        btnCancel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCancel.Location = New Point(301, 68)
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New Size(75, 26)

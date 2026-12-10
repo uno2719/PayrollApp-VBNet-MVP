@@ -334,15 +334,21 @@ Partial Class frmEmployeeCorrection
         ' btnApply
         ' 
         btnApply.Enabled = False
-        btnApply.Location = New Point(254, 588)
+        btnApply.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnApply.ImageOptions.SvgImage = My.Resources.Resources.btn_ok
+        btnApply.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnApply.Location = New Point(230, 588)
         btnApply.Name = "btnApply"
-        btnApply.Size = New Size(100, 28)
+        btnApply.Size = New Size(124, 28)
         btnApply.TabIndex = 30
         btnApply.Text = "Apply correction"
         ' 
         ' btnCancel
         ' 
         btnCancel.DialogResult = DialogResult.Cancel
+        btnCancel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCancel.ImageOptions.SvgImage = My.Resources.Resources.btn_cancel
+        btnCancel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCancel.Location = New Point(360, 588)
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New Size(100, 28)

@@ -48,6 +48,9 @@ Partial Class ucEmployeesDocuments
         ' btnAdd
         ' 
         btnAdd.Enabled = False
+        btnAdd.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnAdd.ImageOptions.SvgImage = My.Resources.Resources.btn_add
+        btnAdd.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnAdd.Location = New Point(0, 8)
         btnAdd.Name = "btnAdd"
         btnAdd.Size = New Size(100, 28)
@@ -58,6 +61,9 @@ Partial Class ucEmployeesDocuments
         ' btnOpen
         ' 
         btnOpen.Enabled = False
+        btnOpen.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnOpen.ImageOptions.SvgImage = My.Resources.Resources.btn_preview
+        btnOpen.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnOpen.Location = New Point(106, 8)
         btnOpen.Name = "btnOpen"
         btnOpen.Size = New Size(90, 28)
@@ -68,6 +74,9 @@ Partial Class ucEmployeesDocuments
         ' btnSaveCopy
         ' 
         btnSaveCopy.Enabled = False
+        btnSaveCopy.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnSaveCopy.ImageOptions.SvgImage = My.Resources.Resources.btn_save
+        btnSaveCopy.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnSaveCopy.Location = New Point(202, 8)
         btnSaveCopy.Name = "btnSaveCopy"
         btnSaveCopy.Size = New Size(110, 28)
@@ -78,6 +87,9 @@ Partial Class ucEmployeesDocuments
         ' btnDelete
         ' 
         btnDelete.Enabled = False
+        btnDelete.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnDelete.ImageOptions.SvgImage = My.Resources.Resources.btn_delete
+        btnDelete.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnDelete.Location = New Point(318, 8)
         btnDelete.Name = "btnDelete"
         btnDelete.Size = New Size(90, 28)

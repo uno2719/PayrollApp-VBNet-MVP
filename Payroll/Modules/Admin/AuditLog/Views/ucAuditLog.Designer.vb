@@ -103,6 +103,9 @@ Partial Class ucAuditLog
         '
         ' btnSearch
         '
+        btnSearch.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnSearch.ImageOptions.SvgImage = My.Resources.Resources.btn_search
+        btnSearch.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnSearch.Location = New System.Drawing.Point(746, 12)
         btnSearch.Name = "btnSearch"
         btnSearch.Size = New System.Drawing.Size(90, 24)

@@ -73,6 +73,9 @@ Partial Class ucEmailSettings
         ' btnSave
         ' 
         btnSave.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnSave.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnSave.ImageOptions.SvgImage = My.Resources.Resources.btn_save
+        btnSave.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
         btnSave.Location = New Point(969, 12)
         btnSave.Margin = New Padding(3, 2, 3, 2)
         btnSave.Name = "btnSave"
@@ -223,6 +226,9 @@ Partial Class ucEmailSettings
         ' 
         ' btnSendTest
         ' 
+        btnSendTest.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnSendTest.ImageOptions.SvgImage = My.Resources.Resources.btn_send_test
+        btnSendTest.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnSendTest.Location = New Point(280, 50)
         btnSendTest.Margin = New Padding(3, 2, 3, 2)
         btnSendTest.Name = "btnSendTest"

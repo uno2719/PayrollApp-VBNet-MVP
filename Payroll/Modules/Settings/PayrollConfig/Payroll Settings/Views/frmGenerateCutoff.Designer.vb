@@ -170,6 +170,9 @@ Partial Class frmGenerateCutoff
         '
         ' btnGenerate
         '
+        btnGenerate.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnGenerate.ImageOptions.SvgImage = My.Resources.Resources.btn_calendar_add
+        btnGenerate.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnGenerate.Location = New System.Drawing.Point(380, 390)
         btnGenerate.Name = "btnGenerate"
         btnGenerate.Size = New System.Drawing.Size(95, 30)
@@ -179,6 +182,9 @@ Partial Class frmGenerateCutoff
         ' btnCancel
         '
         btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel
+        btnCancel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCancel.ImageOptions.SvgImage = My.Resources.Resources.btn_cancel
+        btnCancel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCancel.Location = New System.Drawing.Point(485, 390)
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New System.Drawing.Size(95, 30)

@@ -231,6 +231,9 @@ Partial Class frmLoanOffset
         '
         btnOffset.Appearance.Font = New Font("Segoe UI", 8.25F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
         btnOffset.Appearance.Options.UseFont = True
+        btnOffset.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnOffset.ImageOptions.SvgImage = My.Resources.Resources.btn_offset
+        btnOffset.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnOffset.Location = New Point(384, 404)
         btnOffset.Name = "btnOffset"
         btnOffset.Size = New Size(130, 28)
@@ -239,6 +242,9 @@ Partial Class frmLoanOffset
         '
         ' btnKeepBoth
         '
+        btnKeepBoth.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnKeepBoth.ImageOptions.SvgImage = My.Resources.Resources.btn_copy
+        btnKeepBoth.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnKeepBoth.Location = New Point(520, 404)
         btnKeepBoth.Name = "btnKeepBoth"
         btnKeepBoth.Size = New Size(90, 28)
@@ -249,6 +255,9 @@ Partial Class frmLoanOffset
         ' btnCancel
         '
         btnCancel.DialogResult = DialogResult.Cancel
+        btnCancel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCancel.ImageOptions.SvgImage = My.Resources.Resources.btn_cancel
+        btnCancel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCancel.Location = New Point(616, 404)
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New Size(88, 28)

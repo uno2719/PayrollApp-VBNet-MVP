@@ -134,6 +134,7 @@ Public Class ucUsers
         Set(value As Boolean)
             _isActive = value
             btnToggleActive.Text = If(_isActive, "Deactivate", "Reactivate")
+            btnToggleActive.ImageOptions.SvgImage = If(_isActive, My.Resources.btn_deactivate, My.Resources.btn_activate)
         End Set
     End Property
 
@@ -246,6 +247,7 @@ Public Class ucUsers
         btnResetPassword.Enabled = Not isEditable
         btnToggleActive.Enabled = Not isEditable
         btnToggleActive.Text = If(IsActive, "Deactivate", "Reactivate")
+        btnToggleActive.ImageOptions.SvgImage = If(IsActive, My.Resources.btn_deactivate, My.Resources.btn_activate)
 
         If isEditable Then
 

@@ -552,22 +552,28 @@ Partial Class ucLeaveRule
         ' btnRemoveBracket
         ' 
         btnRemoveBracket.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnRemoveBracket.Location = New Point(748, 5)
+        btnRemoveBracket.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnRemoveBracket.ImageOptions.SvgImage = My.Resources.Resources.btn_remove
+        btnRemoveBracket.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnRemoveBracket.Location = New Point(736, 5)
         btnRemoveBracket.Margin = New Padding(3, 2, 3, 2)
         btnRemoveBracket.Name = "btnRemoveBracket"
-        btnRemoveBracket.Size = New Size(96, 26)
+        btnRemoveBracket.Size = New Size(108, 26)
         btnRemoveBracket.TabIndex = 2
-        btnRemoveBracket.Text = "- Remove Row"
+        btnRemoveBracket.Text = "Remove Row"
         ' 
         ' btnAddBracket
         ' 
         btnAddBracket.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnAddBracket.Location = New Point(648, 5)
+        btnAddBracket.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnAddBracket.ImageOptions.SvgImage = My.Resources.Resources.btn_add
+        btnAddBracket.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnAddBracket.Location = New Point(636, 5)
         btnAddBracket.Margin = New Padding(3, 2, 3, 2)
         btnAddBracket.Name = "btnAddBracket"
         btnAddBracket.Size = New Size(96, 26)
         btnAddBracket.TabIndex = 1
-        btnAddBracket.Text = "+ Add Row"
+        btnAddBracket.Text = "Add Row"
         ' 
         ' lblBracketsTitle
         ' 

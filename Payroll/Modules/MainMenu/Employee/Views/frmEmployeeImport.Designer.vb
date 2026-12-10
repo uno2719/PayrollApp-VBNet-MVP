@@ -68,6 +68,9 @@ Partial Class frmEmployeeImport
         '
         ' btnBrowse
         '
+        btnBrowse.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnBrowse.ImageOptions.SvgImage = My.Resources.Resources.btn_folder
+        btnBrowse.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnBrowse.Location = New Point(724, 50)
         btnBrowse.Name = "btnBrowse"
         btnBrowse.Size = New Size(100, 24)
@@ -76,6 +79,9 @@ Partial Class frmEmployeeImport
         '
         ' btnTemplate
         '
+        btnTemplate.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnTemplate.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_template
+        btnTemplate.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnTemplate.Location = New Point(832, 50)
         btnTemplate.Name = "btnTemplate"
         btnTemplate.Size = New Size(150, 24)
@@ -124,9 +130,12 @@ Partial Class frmEmployeeImport
         '
         ' btnValidate
         '
+        btnValidate.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnValidate.ImageOptions.SvgImage = My.Resources.Resources.btn_validate
+        btnValidate.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnValidate.Location = New Point(882, 86)
         btnValidate.Name = "btnValidate"
-        btnValidate.Size = New Size(100, 24)
+        btnValidate.Size = New Size(112, 24)
         btnValidate.TabIndex = 9
         btnValidate.Text = "Validate again"
         '
@@ -161,6 +170,9 @@ Partial Class frmEmployeeImport
         btnImport.Appearance.Font = New Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
         btnImport.Appearance.Options.UseFont = True
         btnImport.Enabled = False
+        btnImport.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnImport.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_import
+        btnImport.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnImport.Location = New Point(876, 582)
         btnImport.Name = "btnImport"
         btnImport.Size = New Size(100, 28)
@@ -171,6 +183,9 @@ Partial Class frmEmployeeImport
         '
         btnClose.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
         btnClose.DialogResult = DialogResult.Cancel
+        btnClose.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnClose.ImageOptions.SvgImage = My.Resources.Resources.btn_close
+        btnClose.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnClose.Location = New Point(984, 582)
         btnClose.Name = "btnClose"
         btnClose.Size = New Size(100, 28)

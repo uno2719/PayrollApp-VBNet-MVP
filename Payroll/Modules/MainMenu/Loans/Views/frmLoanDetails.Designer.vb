@@ -555,6 +555,9 @@ Partial Class frmLoanDetails
         ' btnClose
         ' 
         btnClose.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnClose.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnClose.ImageOptions.SvgImage = My.Resources.Resources.btn_close
+        btnClose.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnClose.Location = New Point(830, 11)
         btnClose.Name = "btnClose"
         btnClose.Size = New Size(110, 28)
@@ -564,6 +567,9 @@ Partial Class frmLoanDetails
         ' btnMarkPaid - opening payments mula sa C1Pay
         ' 
         btnMarkPaid.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+        btnMarkPaid.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnMarkPaid.ImageOptions.SvgImage = My.Resources.Resources.btn_mark_paid
+        btnMarkPaid.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnMarkPaid.Location = New Point(20, 11)
         btnMarkPaid.Name = "btnMarkPaid"
         btnMarkPaid.Size = New Size(200, 28)
@@ -573,6 +579,9 @@ Partial Class frmLoanDetails
         ' btnUndoOpening
         ' 
         btnUndoOpening.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+        btnUndoOpening.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnUndoOpening.ImageOptions.SvgImage = My.Resources.Resources.btn_undo
+        btnUndoOpening.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnUndoOpening.Location = New Point(230, 11)
         btnUndoOpening.Name = "btnUndoOpening"
         btnUndoOpening.Size = New Size(180, 28)
@@ -582,6 +591,9 @@ Partial Class frmLoanDetails
         ' btnUndoOffset - Admin lang (password)
         ' 
         btnUndoOffset.Anchor = AnchorStyles.Top Or AnchorStyles.Left
+        btnUndoOffset.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnUndoOffset.ImageOptions.SvgImage = My.Resources.Resources.btn_undo
+        btnUndoOffset.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnUndoOffset.Location = New Point(420, 11)
         btnUndoOffset.Name = "btnUndoOffset"
         btnUndoOffset.Size = New Size(150, 28)
@@ -592,6 +604,9 @@ Partial Class frmLoanDetails
         ' btnChangeDeduction - D17
         ' 
         btnChangeDeduction.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnChangeDeduction.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnChangeDeduction.ImageOptions.SvgImage = My.Resources.Resources.btn_edit
+        btnChangeDeduction.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnChangeDeduction.Location = New Point(670, 11)
         btnChangeDeduction.Name = "btnChangeDeduction"
         btnChangeDeduction.Size = New Size(150, 28)

@@ -52,6 +52,9 @@ Partial Class ucEmployeesFixTransactions
         ' btnAdd
         '
         btnAdd.Enabled = False
+        btnAdd.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnAdd.ImageOptions.SvgImage = My.Resources.Resources.btn_add
+        btnAdd.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnAdd.Location = New Point(0, 8)
         btnAdd.Name = "btnAdd"
         btnAdd.Size = New Size(90, 28)
@@ -62,6 +65,9 @@ Partial Class ucEmployeesFixTransactions
         ' btnEdit
         '
         btnEdit.Enabled = False
+        btnEdit.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnEdit.ImageOptions.SvgImage = My.Resources.Resources.btn_edit
+        btnEdit.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnEdit.Location = New Point(96, 8)
         btnEdit.Name = "btnEdit"
         btnEdit.Size = New Size(90, 28)
@@ -72,6 +78,9 @@ Partial Class ucEmployeesFixTransactions
         ' btnToggleActive
         '
         btnToggleActive.Enabled = False
+        btnToggleActive.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnToggleActive.ImageOptions.SvgImage = My.Resources.Resources.btn_deactivate
+        btnToggleActive.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnToggleActive.Location = New Point(192, 8)
         btnToggleActive.Name = "btnToggleActive"
         btnToggleActive.Size = New Size(100, 28)
@@ -82,6 +91,9 @@ Partial Class ucEmployeesFixTransactions
         ' btnDelete
         '
         btnDelete.Enabled = False
+        btnDelete.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnDelete.ImageOptions.SvgImage = My.Resources.Resources.btn_delete
+        btnDelete.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnDelete.Location = New Point(298, 8)
         btnDelete.Name = "btnDelete"
         btnDelete.Size = New Size(90, 28)

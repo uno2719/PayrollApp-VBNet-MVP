@@ -74,16 +74,22 @@ Partial Class frmConnectionSetup
         ' btnDbSettings
         '
         btnDbSettings.Anchor = System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left
+        btnDbSettings.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnDbSettings.ImageOptions.SvgImage = My.Resources.Resources.btn_database
+        btnDbSettings.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnDbSettings.Location = New System.Drawing.Point(16, 306)
         btnDbSettings.Name = "btnDbSettings"
-        btnDbSettings.Size = New System.Drawing.Size(170, 28)
+        btnDbSettings.Size = New System.Drawing.Size(196, 28)
         btnDbSettings.TabIndex = 4
         btnDbSettings.Text = "Database Settings (Admin)..."
         '
         ' btnCopy
         '
         btnCopy.Anchor = System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right
-        btnCopy.Location = New System.Drawing.Point(268, 306)
+        btnCopy.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCopy.ImageOptions.SvgImage = My.Resources.Resources.btn_copy
+        btnCopy.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnCopy.Location = New System.Drawing.Point(254, 306)
         btnCopy.Name = "btnCopy"
         btnCopy.Size = New System.Drawing.Size(100, 28)
         btnCopy.TabIndex = 5
@@ -94,7 +100,10 @@ Partial Class frmConnectionSetup
         btnRetry.Anchor = System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right
         btnRetry.Appearance.Font = New System.Drawing.Font("Segoe UI", 9.0F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CByte(0))
         btnRetry.Appearance.Options.UseFont = True
-        btnRetry.Location = New System.Drawing.Point(376, 306)
+        btnRetry.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnRetry.ImageOptions.SvgImage = My.Resources.Resources.btn_refresh
+        btnRetry.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnRetry.Location = New System.Drawing.Point(362, 306)
         btnRetry.Name = "btnRetry"
         btnRetry.Size = New System.Drawing.Size(100, 28)
         btnRetry.TabIndex = 6
@@ -103,9 +112,12 @@ Partial Class frmConnectionSetup
         ' btnExit
         '
         btnExit.Anchor = System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right
-        btnExit.Location = New System.Drawing.Point(484, 306)
+        btnExit.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnExit.ImageOptions.SvgImage = My.Resources.Resources.btn_exit
+        btnExit.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnExit.Location = New System.Drawing.Point(470, 306)
         btnExit.Name = "btnExit"
-        btnExit.Size = New System.Drawing.Size(100, 28)
+        btnExit.Size = New System.Drawing.Size(114, 28)
         btnExit.TabIndex = 7
         btnExit.Text = "Exit"
         '

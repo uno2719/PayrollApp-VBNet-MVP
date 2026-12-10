@@ -83,7 +83,10 @@ Namespace PayrollProcessing.Views
             ' btnCopy
             '
             btnCopy.Anchor = System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right
-            btnCopy.Location = New System.Drawing.Point(536, 524)
+            btnCopy.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+            btnCopy.ImageOptions.SvgImage = My.Resources.Resources.btn_copy
+            btnCopy.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+            btnCopy.Location = New System.Drawing.Point(522, 524)
             btnCopy.Name = "btnCopy"
             btnCopy.Size = New System.Drawing.Size(110, 28)
             btnCopy.TabIndex = 4
@@ -95,9 +98,12 @@ Namespace PayrollProcessing.Views
             btnContinue.Appearance.Font = New System.Drawing.Font("Segoe UI", 9.0F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CByte(0))
             btnContinue.Appearance.Options.UseFont = True
             btnContinue.Enabled = False
-            btnContinue.Location = New System.Drawing.Point(654, 524)
+            btnContinue.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+            btnContinue.ImageOptions.SvgImage = My.Resources.Resources.btn_post
+            btnContinue.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+            btnContinue.Location = New System.Drawing.Point(640, 524)
             btnContinue.Name = "btnContinue"
-            btnContinue.Size = New System.Drawing.Size(122, 28)
+            btnContinue.Size = New System.Drawing.Size(136, 28)
             btnContinue.TabIndex = 5
             btnContinue.Text = "Continue to Post"
             '
@@ -105,6 +111,9 @@ Namespace PayrollProcessing.Views
             '
             btnCancel.Anchor = System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right
             btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel
+            btnCancel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+            btnCancel.ImageOptions.SvgImage = My.Resources.Resources.btn_cancel
+            btnCancel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
             btnCancel.Location = New System.Drawing.Point(784, 524)
             btnCancel.Name = "btnCancel"
             btnCancel.Size = New System.Drawing.Size(100, 28)

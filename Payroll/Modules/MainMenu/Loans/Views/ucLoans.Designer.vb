@@ -172,7 +172,10 @@ Partial Class ucLoans
         btnImg1.Image = My.Resources.Resources.icon_add_property_24_png
         btnImg2.Image = My.Resources.Resources.icon_edit_property_24
         btnImg3.Image = My.Resources.Resources.icon_delete_24
+        btnImg4.Image = My.Resources.Resources.icon_details_24
+        btnImg5.Image = My.Resources.Resources.icon_deactivate_24
         btnImg6.Image = My.Resources.Resources.icon_refresh_24
+        btnImg7.Image = My.Resources.Resources.icon_import_24
         wbpMainCommands.Buttons.AddRange(New DevExpress.XtraEditors.ButtonPanel.IBaseButton() {
             New DevExpress.XtraBars.Docking2010.WindowsUISeparator(),
             New DevExpress.XtraBars.Docking2010.WindowsUIButton(" New", True, btnImg1, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Add New Loan", -1, True, Nothing, True, False, True, "New", -1, False),

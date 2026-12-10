@@ -101,6 +101,9 @@ Partial Class ucPayrollRegister
         '
         ' btnRefresh
         '
+        btnRefresh.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnRefresh.ImageOptions.SvgImage = My.Resources.Resources.btn_refresh
+        btnRefresh.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnRefresh.Location = New Point(726, 12)
         btnRefresh.Name = "btnRefresh"
         btnRefresh.Size = New Size(80, 25)
@@ -174,6 +177,9 @@ Partial Class ucPayrollRegister
         '
         ' btnExportExcel
         '
+        btnExportExcel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnExportExcel.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_export
+        btnExportExcel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnExportExcel.Location = New Point(300, 74)
         btnExportExcel.Name = "btnExportExcel"
         btnExportExcel.Size = New Size(130, 25)
@@ -183,6 +189,9 @@ Partial Class ucPayrollRegister
         '
         ' btnExportPdf
         '
+        btnExportPdf.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnExportPdf.ImageOptions.SvgImage = My.Resources.Resources.btn_pdf
+        btnExportPdf.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnExportPdf.Location = New Point(436, 74)
         btnExportPdf.Name = "btnExportPdf"
         btnExportPdf.Size = New Size(110, 25)

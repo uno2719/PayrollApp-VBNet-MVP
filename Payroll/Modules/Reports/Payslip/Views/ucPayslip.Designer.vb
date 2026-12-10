@@ -127,6 +127,9 @@ Partial Class ucPayslip
         ' 
         ' btnRefresh
         ' 
+        btnRefresh.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnRefresh.ImageOptions.SvgImage = My.Resources.Resources.btn_refresh
+        btnRefresh.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnRefresh.Location = New Point(666, 12)
         btnRefresh.Name = "btnRefresh"
         btnRefresh.Size = New Size(80, 25)
@@ -183,30 +186,39 @@ Partial Class ucPayslip
         ' 
         ' btnCheckAll
         ' 
+        btnCheckAll.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCheckAll.ImageOptions.SvgImage = My.Resources.Resources.btn_check_all
+        btnCheckAll.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCheckAll.Location = New Point(8, 74)
         btnCheckAll.Name = "btnCheckAll"
-        btnCheckAll.Size = New Size(80, 25)
+        btnCheckAll.Size = New Size(90, 25)
         btnCheckAll.TabIndex = 7
         btnCheckAll.Text = "Check All"
         ' 
         ' btnUncheckAll
         ' 
-        btnUncheckAll.Location = New Point(92, 74)
+        btnUncheckAll.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnUncheckAll.ImageOptions.SvgImage = My.Resources.Resources.btn_uncheck_all
+        btnUncheckAll.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnUncheckAll.Location = New Point(102, 74)
         btnUncheckAll.Name = "btnUncheckAll"
-        btnUncheckAll.Size = New Size(80, 25)
+        btnUncheckAll.Size = New Size(100, 25)
         btnUncheckAll.TabIndex = 8
         btnUncheckAll.Text = "Uncheck All"
         ' 
         ' lblSelection
         ' 
-        lblSelection.Location = New Point(180, 80)
+        lblSelection.Location = New Point(210, 80)
         lblSelection.Name = "lblSelection"
         lblSelection.Size = New Size(0, 13)
         lblSelection.TabIndex = 9
         ' 
         ' btnPreview
         ' 
-        btnPreview.Location = New Point(400, 74)
+        btnPreview.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnPreview.ImageOptions.SvgImage = My.Resources.Resources.btn_preview
+        btnPreview.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnPreview.Location = New Point(386, 74)
         btnPreview.Name = "btnPreview"
         btnPreview.Size = New Size(90, 25)
         btnPreview.TabIndex = 10
@@ -215,35 +227,47 @@ Partial Class ucPayslip
         ' 
         ' btnOpenViewer
         ' 
-        btnOpenViewer.Location = New Point(496, 74)
+        btnOpenViewer.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnOpenViewer.ImageOptions.SvgImage = My.Resources.Resources.btn_viewer
+        btnOpenViewer.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnOpenViewer.Location = New Point(480, 74)
         btnOpenViewer.Name = "btnOpenViewer"
-        btnOpenViewer.Size = New Size(95, 25)
+        btnOpenViewer.Size = New Size(108, 25)
         btnOpenViewer.TabIndex = 11
         btnOpenViewer.Text = "Open Viewer"
         btnOpenViewer.ToolTip = "Open in a separate preview window (zoom, search, other export formats)."
         ' 
         ' btnPrint
         ' 
-        btnPrint.Location = New Point(597, 74)
+        btnPrint.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnPrint.ImageOptions.SvgImage = My.Resources.Resources.btn_print
+        btnPrint.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnPrint.Location = New Point(592, 74)
         btnPrint.Name = "btnPrint"
-        btnPrint.Size = New Size(80, 25)
+        btnPrint.Size = New Size(72, 25)
         btnPrint.TabIndex = 12
         btnPrint.Text = "Print"
         ' 
         ' btnExportPdf
         ' 
-        btnExportPdf.Location = New Point(683, 74)
+        btnExportPdf.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnExportPdf.ImageOptions.SvgImage = My.Resources.Resources.btn_pdf
+        btnExportPdf.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnExportPdf.Location = New Point(668, 74)
         btnExportPdf.Name = "btnExportPdf"
-        btnExportPdf.Size = New Size(95, 25)
+        btnExportPdf.Size = New Size(100, 25)
         btnExportPdf.TabIndex = 13
         btnExportPdf.Text = "Export PDF"
         btnExportPdf.ToolTip = "All payslips in one PDF file."
         ' 
         ' btnExportEach
         ' 
-        btnExportEach.Location = New Point(784, 74)
+        btnExportEach.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnExportEach.ImageOptions.SvgImage = My.Resources.Resources.btn_pdf_each
+        btnExportEach.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnExportEach.Location = New Point(772, 74)
         btnExportEach.Name = "btnExportEach"
-        btnExportEach.Size = New Size(120, 25)
+        btnExportEach.Size = New Size(138, 25)
         btnExportEach.TabIndex = 14
         btnExportEach.Text = "PDF per Employee"
         btnExportEach.ToolTip = "One PDF file per employee in a folder (not password-protected)."
@@ -252,18 +276,24 @@ Partial Class ucPayslip
         ' 
         btnEmail.Appearance.Font = New Font("Tahoma", 8.25F, FontStyle.Bold)
         btnEmail.Appearance.Options.UseFont = True
-        btnEmail.Location = New Point(940, 74)
+        btnEmail.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnEmail.ImageOptions.SvgImage = My.Resources.Resources.btn_email
+        btnEmail.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnEmail.Location = New Point(916, 74)
         btnEmail.Name = "btnEmail"
-        btnEmail.Size = New Size(120, 25)
+        btnEmail.Size = New Size(122, 25)
         btnEmail.TabIndex = 15
         btnEmail.Text = "Email Payslips"
         btnEmail.ToolTip = "Email each checked employee (or all if none is checked) their own payslip PDF. Posted cutoffs only."
         ' 
         ' btnEmailOne
         ' 
-        btnEmailOne.Location = New Point(1066, 74)
+        btnEmailOne.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnEmailOne.ImageOptions.SvgImage = My.Resources.Resources.btn_email_one
+        btnEmailOne.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnEmailOne.Location = New Point(1042, 74)
         btnEmailOne.Name = "btnEmailOne"
-        btnEmailOne.Size = New Size(115, 25)
+        btnEmailOne.Size = New Size(142, 25)
         btnEmailOne.TabIndex = 16
         btnEmailOne.Text = "Email this Employee"
         btnEmailOne.ToolTip = "Email only the highlighted (focused) employee."
@@ -272,6 +302,9 @@ Partial Class ucPayslip
         ' 
         btn13thMonth.Appearance.Font = New Font("Tahoma", 8.25F, FontStyle.Bold)
         btn13thMonth.Appearance.Options.UseFont = True
+        btn13thMonth.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btn13thMonth.ImageOptions.SvgImage = My.Resources.Resources.btn_month13
+        btn13thMonth.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btn13thMonth.Location = New Point(1031, 43)
         btn13thMonth.Name = "btn13thMonth"
         btn13thMonth.Size = New Size(150, 25)
@@ -309,9 +342,12 @@ Partial Class ucPayslip
         ' btnStopEmail
         ' 
         btnStopEmail.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnStopEmail.Location = New Point(1096, 5)
+        btnStopEmail.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnStopEmail.ImageOptions.SvgImage = My.Resources.Resources.btn_stop
+        btnStopEmail.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnStopEmail.Location = New Point(1078, 5)
         btnStopEmail.Name = "btnStopEmail"
-        btnStopEmail.Size = New Size(88, 24)
+        btnStopEmail.Size = New Size(106, 24)
         btnStopEmail.TabIndex = 2
         btnStopEmail.Text = "Stop sending"
         ' 

@@ -238,20 +238,26 @@ Partial Class ucIncomeTaxTable
         '
         ' btnNewVersion
         '
+        btnNewVersion.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnNewVersion.ImageOptions.SvgImage = My.Resources.Resources.btn_new_version
+        btnNewVersion.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnNewVersion.Location = New Point(700, 100)
         btnNewVersion.Margin = New Padding(3, 2, 3, 2)
         btnNewVersion.Name = "btnNewVersion"
-        btnNewVersion.Size = New Size(97, 24)
+        btnNewVersion.Size = New Size(116, 24)
         btnNewVersion.TabIndex = 12
         btnNewVersion.Text = "New version..."
         btnNewVersion.ToolTip = "Copy the selected version to a new Effective From date (for new BIR rates)"
         '
         ' btnChangeVersionDate
         '
-        btnChangeVersionDate.Location = New Point(803, 100)
+        btnChangeVersionDate.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnChangeVersionDate.ImageOptions.SvgImage = My.Resources.Resources.btn_calendar
+        btnChangeVersionDate.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnChangeVersionDate.Location = New Point(822, 100)
         btnChangeVersionDate.Margin = New Padding(3, 2, 3, 2)
         btnChangeVersionDate.Name = "btnChangeVersionDate"
-        btnChangeVersionDate.Size = New Size(97, 24)
+        btnChangeVersionDate.Size = New Size(116, 24)
         btnChangeVersionDate.TabIndex = 13
         btnChangeVersionDate.Text = "Change date..."
         btnChangeVersionDate.ToolTip = "Correct the Effective From of the selected version (only if not yet used in processed payroll)"

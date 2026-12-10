@@ -33,17 +33,23 @@ Partial Class frmExcelOptions
         ' 
         ' btnImport
         ' 
-        btnImport.Location = New Point(24, 60)
+        btnImport.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnImport.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_import
+        btnImport.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
+        btnImport.Location = New Point(14, 60)
         btnImport.Name = "btnImport"
-        btnImport.Size = New Size(130, 34)
+        btnImport.Size = New Size(142, 34)
         btnImport.TabIndex = 1
         btnImport.Text = "Import from Excel"
         ' 
         ' btnExport
         ' 
-        btnExport.Location = New Point(166, 60)
+        btnExport.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnExport.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_template
+        btnExport.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
+        btnExport.Location = New Point(164, 60)
         btnExport.Name = "btnExport"
-        btnExport.Size = New Size(130, 34)
+        btnExport.Size = New Size(142, 34)
         btnExport.TabIndex = 2
         btnExport.Text = "Export Template"
         ' 

@@ -103,6 +103,9 @@ Partial Class ucCompany
         ' btnSave
         '
         btnSave.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnSave.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnSave.ImageOptions.SvgImage = My.Resources.Resources.btn_save
+        btnSave.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
         btnSave.Location = New Point(969, 12)
         btnSave.Margin = New Padding(3, 2, 3, 2)
         btnSave.Name = "btnSave"
@@ -138,6 +141,9 @@ Partial Class ucCompany
         '
         ' btnUploadLogo
         '
+        btnUploadLogo.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnUploadLogo.ImageOptions.SvgImage = My.Resources.Resources.btn_upload_image
+        btnUploadLogo.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnUploadLogo.Location = New Point(20, 200)
         btnUploadLogo.Margin = New Padding(3, 2, 3, 2)
         btnUploadLogo.Name = "btnUploadLogo"

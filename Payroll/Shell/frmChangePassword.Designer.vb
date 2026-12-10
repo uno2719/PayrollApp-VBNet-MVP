@@ -91,6 +91,9 @@ Partial Class frmChangePassword
         ' 
         ' btnChangePassword
         ' 
+        btnChangePassword.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnChangePassword.ImageOptions.SvgImage = My.Resources.Resources.btn_key
+        btnChangePassword.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
         btnChangePassword.Location = New Point(24, 210)
         btnChangePassword.Name = "btnChangePassword"
         btnChangePassword.Size = New Size(145, 32)
@@ -100,6 +103,9 @@ Partial Class frmChangePassword
         ' btnCancel
         ' 
         btnCancel.DialogResult = DialogResult.Cancel
+        btnCancel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCancel.ImageOptions.SvgImage = My.Resources.Resources.btn_cancel
+        btnCancel.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
         btnCancel.Location = New Point(179, 210)
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New Size(145, 32)

@@ -104,6 +104,9 @@ Partial Class frmLogin
         ' 
         ' btnLogin
         ' 
+        btnLogin.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnLogin.ImageOptions.SvgImage = My.Resources.Resources.btn_login
+        btnLogin.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
         btnLogin.Location = New Point(40, 263)
         btnLogin.Name = "btnLogin"
         btnLogin.Size = New Size(290, 36)

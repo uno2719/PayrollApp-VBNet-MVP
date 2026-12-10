@@ -71,6 +71,9 @@ Partial Class frmLoanImport
         '
         ' btnBrowse
         '
+        btnBrowse.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnBrowse.ImageOptions.SvgImage = My.Resources.Resources.btn_folder
+        btnBrowse.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnBrowse.Location = New Point(898, 50)
         btnBrowse.Name = "btnBrowse"
         btnBrowse.Size = New Size(100, 24)
@@ -79,6 +82,9 @@ Partial Class frmLoanImport
         '
         ' btnValidate
         '
+        btnValidate.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnValidate.ImageOptions.SvgImage = My.Resources.Resources.btn_validate
+        btnValidate.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnValidate.Location = New Point(1006, 50)
         btnValidate.Name = "btnValidate"
         btnValidate.Size = New Size(110, 24)
@@ -161,6 +167,9 @@ Partial Class frmLoanImport
         btnImport.Appearance.Font = New Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
         btnImport.Appearance.Options.UseFont = True
         btnImport.Enabled = False
+        btnImport.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnImport.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_import
+        btnImport.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnImport.Location = New Point(956, 672)
         btnImport.Name = "btnImport"
         btnImport.Size = New Size(100, 28)
@@ -171,6 +180,9 @@ Partial Class frmLoanImport
         '
         btnClose.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
         btnClose.DialogResult = DialogResult.Cancel
+        btnClose.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnClose.ImageOptions.SvgImage = My.Resources.Resources.btn_close
+        btnClose.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnClose.Location = New Point(1064, 672)
         btnClose.Name = "btnClose"
         btnClose.Size = New Size(100, 28)

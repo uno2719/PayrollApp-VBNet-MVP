@@ -276,6 +276,9 @@ Partial Class frmFixTransaction
         '
         ' btnOk
         '
+        btnOk.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnOk.ImageOptions.SvgImage = My.Resources.Resources.btn_save
+        btnOk.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnOk.Location = New Point(264, 376)
         btnOk.Name = "btnOk"
         btnOk.Size = New Size(90, 28)
@@ -285,6 +288,9 @@ Partial Class frmFixTransaction
         ' btnCancel
         '
         btnCancel.DialogResult = DialogResult.Cancel
+        btnCancel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCancel.ImageOptions.SvgImage = My.Resources.Resources.btn_cancel
+        btnCancel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCancel.Location = New Point(360, 376)
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New Size(90, 28)

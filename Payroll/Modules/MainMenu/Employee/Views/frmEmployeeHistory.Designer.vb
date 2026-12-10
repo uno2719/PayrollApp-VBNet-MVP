@@ -65,6 +65,9 @@ Partial Class frmEmployeeHistory
         ' 
         btnClose.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
         btnClose.DialogResult = DialogResult.Cancel
+        btnClose.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnClose.ImageOptions.SvgImage = My.Resources.Resources.btn_close
+        btnClose.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnClose.Location = New Point(744, 384)
         btnClose.Name = "btnClose"
         btnClose.Size = New Size(100, 28)

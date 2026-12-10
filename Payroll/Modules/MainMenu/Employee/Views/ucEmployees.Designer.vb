@@ -331,6 +331,9 @@ Partial Class ucEmployees
         btnHdr_Actions.AllowFocus = False
         btnHdr_Actions.Cursor = Cursors.Hand
         btnHdr_Actions.Enabled = False
+        btnHdr_Actions.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnHdr_Actions.ImageOptions.SvgImage = My.Resources.Resources.btn_actions
+        btnHdr_Actions.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnHdr_Actions.Location = New Point(2, 12)
         btnHdr_Actions.Margin = New Padding(2)
         btnHdr_Actions.Name = "btnHdr_Actions"
@@ -345,6 +348,9 @@ Partial Class ucEmployees
         btnHdr_Loans.AllowFocus = False
         btnHdr_Loans.Cursor = Cursors.Hand
         btnHdr_Loans.Enabled = False
+        btnHdr_Loans.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnHdr_Loans.ImageOptions.SvgImage = My.Resources.Resources.btn_loans
+        btnHdr_Loans.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnHdr_Loans.Location = New Point(2, 44)
         btnHdr_Loans.Margin = New Padding(2)
         btnHdr_Loans.Name = "btnHdr_Loans"
@@ -359,6 +365,9 @@ Partial Class ucEmployees
         btnHdr_History.AllowFocus = False
         btnHdr_History.Cursor = Cursors.Hand
         btnHdr_History.Enabled = False
+        btnHdr_History.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnHdr_History.ImageOptions.SvgImage = My.Resources.Resources.btn_history
+        btnHdr_History.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnHdr_History.Location = New Point(2, 76)
         btnHdr_History.Margin = New Padding(2)
         btnHdr_History.Name = "btnHdr_History"

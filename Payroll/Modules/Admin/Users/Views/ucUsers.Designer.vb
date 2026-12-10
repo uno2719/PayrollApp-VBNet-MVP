@@ -186,6 +186,9 @@ Partial Class ucUsers
         btnCopyTempPassword.Appearance.ForeColor = Color.SeaGreen
         btnCopyTempPassword.Appearance.Options.UseFont = True
         btnCopyTempPassword.Appearance.Options.UseForeColor = True
+        btnCopyTempPassword.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCopyTempPassword.ImageOptions.SvgImage = My.Resources.Resources.btn_copy
+        btnCopyTempPassword.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
         btnCopyTempPassword.Location = New Point(352, 426)
         btnCopyTempPassword.Name = "btnCopyTempPassword"
         btnCopyTempPassword.Size = New Size(90, 32)
@@ -216,6 +219,9 @@ Partial Class ucUsers
         ' 
         ' btnToggleActive
         ' 
+        btnToggleActive.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnToggleActive.ImageOptions.SvgImage = My.Resources.Resources.btn_deactivate
+        btnToggleActive.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
         btnToggleActive.Location = New Point(172, 426)
         btnToggleActive.Name = "btnToggleActive"
         btnToggleActive.Size = New Size(150, 32)
@@ -224,6 +230,9 @@ Partial Class ucUsers
         ' 
         ' btnResetPassword
         ' 
+        btnResetPassword.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnResetPassword.ImageOptions.SvgImage = My.Resources.Resources.btn_key
+        btnResetPassword.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
         btnResetPassword.Location = New Point(22, 426)
         btnResetPassword.Name = "btnResetPassword"
         btnResetPassword.Size = New Size(140, 32)

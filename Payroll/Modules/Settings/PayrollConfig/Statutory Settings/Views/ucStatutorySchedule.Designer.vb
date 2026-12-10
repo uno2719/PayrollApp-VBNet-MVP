@@ -204,6 +204,9 @@ Partial Class ucStatutorySchedule
         '
         ' btnFirst
         '
+        btnFirst.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnFirst.ImageOptions.SvgImage = My.Resources.Resources.btn_first
+        btnFirst.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnFirst.Location = New System.Drawing.Point(200, 10)
         btnFirst.Name = "btnFirst"
         btnFirst.Size = New System.Drawing.Size(110, 24)
@@ -212,6 +215,9 @@ Partial Class ucStatutorySchedule
         '
         ' btnLast
         '
+        btnLast.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnLast.ImageOptions.SvgImage = My.Resources.Resources.btn_last
+        btnLast.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnLast.Location = New System.Drawing.Point(320, 10)
         btnLast.Name = "btnLast"
         btnLast.Size = New System.Drawing.Size(110, 24)
@@ -220,6 +226,9 @@ Partial Class ucStatutorySchedule
         '
         ' btnSplit
         '
+        btnSplit.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnSplit.ImageOptions.SvgImage = My.Resources.Resources.btn_split
+        btnSplit.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnSplit.Location = New System.Drawing.Point(440, 10)
         btnSplit.Name = "btnSplit"
         btnSplit.Size = New System.Drawing.Size(110, 24)
@@ -228,6 +237,9 @@ Partial Class ucStatutorySchedule
         '
         ' btnNone
         '
+        btnNone.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnNone.ImageOptions.SvgImage = My.Resources.Resources.btn_not_deducted
+        btnNone.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnNone.Location = New System.Drawing.Point(560, 10)
         btnNone.Name = "btnNone"
         btnNone.Size = New System.Drawing.Size(110, 24)

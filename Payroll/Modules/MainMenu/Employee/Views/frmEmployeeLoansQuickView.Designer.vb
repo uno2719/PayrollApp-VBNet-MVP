@@ -86,6 +86,9 @@ Partial Class frmEmployeeLoansQuickView
         ' 
         btnClose.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
         btnClose.DialogResult = DialogResult.Cancel
+        btnClose.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnClose.ImageOptions.SvgImage = My.Resources.Resources.btn_close
+        btnClose.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnClose.Location = New Point(644, 372)
         btnClose.Name = "btnClose"
         btnClose.Size = New Size(100, 28)
@@ -95,6 +98,9 @@ Partial Class frmEmployeeLoansQuickView
         ' btnOpenLoans
         ' 
         btnOpenLoans.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
+        btnOpenLoans.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnOpenLoans.ImageOptions.SvgImage = My.Resources.Resources.btn_loans
+        btnOpenLoans.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnOpenLoans.Location = New Point(468, 372)
         btnOpenLoans.Name = "btnOpenLoans"
         btnOpenLoans.Size = New Size(170, 28)

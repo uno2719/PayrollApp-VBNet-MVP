@@ -307,6 +307,9 @@ Partial Class ucPayCycle
         '
         ' btnAddPeriod
         '
+        btnAddPeriod.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnAddPeriod.ImageOptions.SvgImage = My.Resources.Resources.btn_add
+        btnAddPeriod.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnAddPeriod.Location = New System.Drawing.Point(6, 5)
         btnAddPeriod.Name = "btnAddPeriod"
         btnAddPeriod.Size = New System.Drawing.Size(100, 26)
@@ -315,9 +318,12 @@ Partial Class ucPayCycle
         '
         ' btnRemovePeriod
         '
+        btnRemovePeriod.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnRemovePeriod.ImageOptions.SvgImage = My.Resources.Resources.btn_remove
+        btnRemovePeriod.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnRemovePeriod.Location = New System.Drawing.Point(112, 5)
         btnRemovePeriod.Name = "btnRemovePeriod"
-        btnRemovePeriod.Size = New System.Drawing.Size(110, 26)
+        btnRemovePeriod.Size = New System.Drawing.Size(120, 26)
         btnRemovePeriod.TabIndex = 1
         btnRemovePeriod.Text = "Remove period"
         '

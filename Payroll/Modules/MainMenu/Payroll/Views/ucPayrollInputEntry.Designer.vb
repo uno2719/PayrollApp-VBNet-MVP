@@ -90,15 +90,21 @@ Partial Class ucPayrollInputEntry
         ' btnProcess
         '
         btnProcess.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right
+        btnProcess.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnProcess.ImageOptions.SvgImage = My.Resources.Resources.btn_process
+        btnProcess.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnProcess.Location = New System.Drawing.Point(896, 20)
         btnProcess.Name = "btnProcess"
-        btnProcess.Size = New System.Drawing.Size(90, 25)
+        btnProcess.Size = New System.Drawing.Size(84, 25)
         btnProcess.TabIndex = 3
         btnProcess.Text = "Process"
         '
         ' btnCloseCutoff - lumalabas lang kapag Draft ang cutoff at walang empleyadong lumabas
         '
         btnCloseCutoff.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left
+        btnCloseCutoff.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCloseCutoff.ImageOptions.SvgImage = My.Resources.Resources.btn_close_cutoff
+        btnCloseCutoff.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCloseCutoff.Location = New System.Drawing.Point(596, 20)
         btnCloseCutoff.Name = "btnCloseCutoff"
         btnCloseCutoff.Size = New System.Drawing.Size(118, 25)
@@ -109,18 +115,24 @@ Partial Class ucPayrollInputEntry
         ' btnColumns
         '
         btnColumns.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right
-        btnColumns.Location = New System.Drawing.Point(994, 20)
+        btnColumns.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnColumns.ImageOptions.SvgImage = My.Resources.Resources.btn_columns
+        btnColumns.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnColumns.Location = New System.Drawing.Point(986, 20)
         btnColumns.Name = "btnColumns"
-        btnColumns.Size = New System.Drawing.Size(90, 25)
+        btnColumns.Size = New System.Drawing.Size(98, 25)
         btnColumns.TabIndex = 4
         btnColumns.Text = "Columns..."
         '
         ' btnSave - sine-save ang grid nang hindi nagko-compute (ang Process ay save + compute)
         '
         btnSave.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right
-        btnSave.Location = New System.Drawing.Point(808, 20)
+        btnSave.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnSave.ImageOptions.SvgImage = My.Resources.Resources.btn_save
+        btnSave.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnSave.Location = New System.Drawing.Point(820, 20)
         btnSave.Name = "btnSave"
-        btnSave.Size = New System.Drawing.Size(80, 25)
+        btnSave.Size = New System.Drawing.Size(70, 25)
         btnSave.TabIndex = 6
         btnSave.Text = "Save"
         '
@@ -128,9 +140,12 @@ Partial Class ucPayrollInputEntry
         '
         btnExcel.ActAsDropDown = True
         btnExcel.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right
-        btnExcel.Location = New System.Drawing.Point(720, 20)
+        btnExcel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnExcel.ImageOptions.SvgImage = My.Resources.Resources.btn_excel
+        btnExcel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnExcel.Location = New System.Drawing.Point(726, 20)
         btnExcel.Name = "btnExcel"
-        btnExcel.Size = New System.Drawing.Size(80, 25)
+        btnExcel.Size = New System.Drawing.Size(88, 25)
         btnExcel.TabIndex = 7
         btnExcel.Text = "Excel"
         '

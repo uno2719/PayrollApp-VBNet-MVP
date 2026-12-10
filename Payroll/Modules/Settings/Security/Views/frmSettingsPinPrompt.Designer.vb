@@ -41,6 +41,9 @@ Partial Class frmSettingsPinPrompt
         ' 
         ' btnOK
         ' 
+        btnOK.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnOK.ImageOptions.SvgImage = My.Resources.Resources.btn_ok
+        btnOK.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnOK.Location = New Point(129, 78)
         btnOK.Name = "btnOK"
         btnOK.Size = New Size(80, 30)
@@ -50,6 +53,9 @@ Partial Class frmSettingsPinPrompt
         ' btnCancel
         ' 
         btnCancel.DialogResult = DialogResult.Cancel
+        btnCancel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCancel.ImageOptions.SvgImage = My.Resources.Resources.btn_cancel
+        btnCancel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCancel.Location = New Point(216, 78)
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New Size(80, 30)

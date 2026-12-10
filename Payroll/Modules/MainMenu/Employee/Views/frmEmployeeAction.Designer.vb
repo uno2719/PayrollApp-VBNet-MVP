@@ -368,6 +368,9 @@ Partial Class frmEmployeeAction
         ' btnApply
         ' 
         btnApply.Enabled = False
+        btnApply.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnApply.ImageOptions.SvgImage = My.Resources.Resources.btn_ok
+        btnApply.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnApply.Location = New Point(244, 416)
         btnApply.Name = "btnApply"
         btnApply.Size = New Size(100, 28)
@@ -377,6 +380,9 @@ Partial Class frmEmployeeAction
         ' btnCancel
         ' 
         btnCancel.DialogResult = DialogResult.Cancel
+        btnCancel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCancel.ImageOptions.SvgImage = My.Resources.Resources.btn_cancel
+        btnCancel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCancel.Location = New Point(350, 416)
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New Size(100, 28)

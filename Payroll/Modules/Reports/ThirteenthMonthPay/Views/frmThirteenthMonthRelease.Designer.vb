@@ -156,6 +156,9 @@ Partial Class frmThirteenthMonthRelease
         '
         ' btnOk
         '
+        btnOk.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnOk.ImageOptions.SvgImage = My.Resources.Resources.btn_ok
+        btnOk.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnOk.Location = New Point(254, 194)
         btnOk.Name = "btnOk"
         btnOk.Size = New Size(80, 25)
@@ -165,6 +168,9 @@ Partial Class frmThirteenthMonthRelease
         ' btnCancel
         '
         btnCancel.DialogResult = DialogResult.Cancel
+        btnCancel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCancel.ImageOptions.SvgImage = My.Resources.Resources.btn_cancel
+        btnCancel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCancel.Location = New Point(340, 194)
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New Size(80, 25)

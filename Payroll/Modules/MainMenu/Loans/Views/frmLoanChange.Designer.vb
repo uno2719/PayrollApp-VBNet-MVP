@@ -153,6 +153,9 @@ Partial Class frmLoanChange
         ' btnOk
         '
         btnOk.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
+        btnOk.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnOk.ImageOptions.SvgImage = My.Resources.Resources.btn_save
+        btnOk.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnOk.Location = New Point(274, 356)
         btnOk.Name = "btnOk"
         btnOk.Size = New Size(110, 28)
@@ -163,6 +166,9 @@ Partial Class frmLoanChange
         '
         btnCancel.Anchor = AnchorStyles.Bottom Or AnchorStyles.Right
         btnCancel.DialogResult = DialogResult.Cancel
+        btnCancel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCancel.ImageOptions.SvgImage = My.Resources.Resources.btn_cancel
+        btnCancel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCancel.Location = New Point(390, 356)
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New Size(94, 28)

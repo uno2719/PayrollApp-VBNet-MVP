@@ -97,6 +97,9 @@ Partial Class ucMinimumWage
         ' 
         ' btnAddRate
         ' 
+        btnAddRate.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnAddRate.ImageOptions.SvgImage = My.Resources.Resources.btn_add
+        btnAddRate.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnAddRate.Location = New Point(250, 6)
         btnAddRate.Name = "btnAddRate"
         btnAddRate.Size = New Size(90, 28)
@@ -105,6 +108,9 @@ Partial Class ucMinimumWage
         ' 
         ' btnEditRate
         ' 
+        btnEditRate.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnEditRate.ImageOptions.SvgImage = My.Resources.Resources.btn_edit
+        btnEditRate.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnEditRate.Location = New Point(346, 6)
         btnEditRate.Name = "btnEditRate"
         btnEditRate.Size = New Size(90, 28)
@@ -113,6 +119,9 @@ Partial Class ucMinimumWage
         ' 
         ' btnDeleteRate
         ' 
+        btnDeleteRate.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnDeleteRate.ImageOptions.SvgImage = My.Resources.Resources.btn_delete
+        btnDeleteRate.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnDeleteRate.Location = New Point(442, 6)
         btnDeleteRate.Name = "btnDeleteRate"
         btnDeleteRate.Size = New Size(90, 28)

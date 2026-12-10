@@ -115,6 +115,9 @@ Partial Class ucGeneralSettings
         ' btnSave
         ' 
         btnSave.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnSave.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnSave.ImageOptions.SvgImage = My.Resources.Resources.btn_save
+        btnSave.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
         btnSave.Location = New Point(969, 12)
         btnSave.Margin = New Padding(3, 2, 3, 2)
         btnSave.Name = "btnSave"
@@ -539,15 +542,21 @@ Partial Class ucGeneralSettings
         ' 
         ' btnBrowseFilesFolder
         ' 
+        btnBrowseFilesFolder.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnBrowseFilesFolder.ImageOptions.SvgImage = My.Resources.Resources.btn_folder
+        btnBrowseFilesFolder.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnBrowseFilesFolder.Location = New Point(594, 113)
         btnBrowseFilesFolder.Name = "btnBrowseFilesFolder"
-        btnBrowseFilesFolder.Size = New Size(80, 26)
+        btnBrowseFilesFolder.Size = New Size(96, 26)
         btnBrowseFilesFolder.TabIndex = 5
         btnBrowseFilesFolder.Text = "Browse..."
         ' 
         ' btnTestFilesFolder
         ' 
-        btnTestFilesFolder.Location = New Point(680, 113)
+        btnTestFilesFolder.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnTestFilesFolder.ImageOptions.SvgImage = My.Resources.Resources.btn_test
+        btnTestFilesFolder.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnTestFilesFolder.Location = New Point(696, 113)
         btnTestFilesFolder.Name = "btnTestFilesFolder"
         btnTestFilesFolder.Size = New Size(80, 26)
         btnTestFilesFolder.TabIndex = 6

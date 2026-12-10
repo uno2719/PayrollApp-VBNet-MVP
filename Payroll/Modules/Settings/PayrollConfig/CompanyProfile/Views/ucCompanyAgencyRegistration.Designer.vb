@@ -107,6 +107,9 @@ Partial Class ucCompanyAgencyRegistration
         ' btnSave
         '
         btnSave.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnSave.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnSave.ImageOptions.SvgImage = My.Resources.Resources.btn_save
+        btnSave.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
         btnSave.Location = New Point(969, 12)
         btnSave.Margin = New Padding(3, 2, 3, 2)
         btnSave.Name = "btnSave"

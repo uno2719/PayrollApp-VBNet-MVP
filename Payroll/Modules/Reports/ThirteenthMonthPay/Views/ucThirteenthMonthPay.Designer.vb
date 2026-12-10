@@ -112,36 +112,48 @@ Partial Class ucThirteenthMonthPay
         '
         ' btnNew
         '
+        btnNew.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnNew.ImageOptions.SvgImage = My.Resources.Resources.btn_add
+        btnNew.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnNew.Location = New Point(658, 12)
         btnNew.Name = "btnNew"
-        btnNew.Size = New Size(60, 25)
+        btnNew.Size = New Size(64, 25)
         btnNew.TabIndex = 3
         btnNew.Text = "New"
         btnNew.ToolTip = "Create a 13th month release and compute it."
         '
         ' btnEdit
         '
-        btnEdit.Location = New Point(722, 12)
+        btnEdit.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnEdit.ImageOptions.SvgImage = My.Resources.Resources.btn_edit
+        btnEdit.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnEdit.Location = New Point(726, 12)
         btnEdit.Name = "btnEdit"
-        btnEdit.Size = New Size(60, 25)
+        btnEdit.Size = New Size(64, 25)
         btnEdit.TabIndex = 4
         btnEdit.Text = "Edit"
         btnEdit.ToolTip = "Change the pay date, percent, or title of a Draft release."
         '
         ' btnDelete
         '
-        btnDelete.Location = New Point(786, 12)
+        btnDelete.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnDelete.ImageOptions.SvgImage = My.Resources.Resources.btn_delete
+        btnDelete.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnDelete.Location = New Point(794, 12)
         btnDelete.Name = "btnDelete"
-        btnDelete.Size = New Size(60, 25)
+        btnDelete.Size = New Size(72, 25)
         btnDelete.TabIndex = 5
         btnDelete.Text = "Delete"
         btnDelete.ToolTip = "Delete a Draft release."
         '
         ' btnSettings
         '
-        btnSettings.Location = New Point(850, 12)
+        btnSettings.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnSettings.ImageOptions.SvgImage = My.Resources.Resources.btn_settings
+        btnSettings.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnSettings.Location = New Point(870, 12)
         btnSettings.Name = "btnSettings"
-        btnSettings.Size = New Size(80, 25)
+        btnSettings.Size = New Size(86, 25)
         btnSettings.TabIndex = 6
         btnSettings.Text = "Settings"
         btnSettings.ToolTip = "Minimum service, LWOP / late, and which Bonus codes count toward the ceiling."
@@ -150,23 +162,29 @@ Partial Class ucThirteenthMonthPay
         '
         lblStatus.Appearance.Font = New Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
         lblStatus.Appearance.Options.UseFont = True
-        lblStatus.Location = New Point(944, 17)
+        lblStatus.Location = New Point(966, 17)
         lblStatus.Name = "lblStatus"
         lblStatus.Size = New Size(0, 15)
         lblStatus.TabIndex = 7
         '
         ' btnCompute
         '
+        btnCompute.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCompute.ImageOptions.SvgImage = My.Resources.Resources.btn_compute
+        btnCompute.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCompute.Location = New Point(8, 48)
         btnCompute.Name = "btnCompute"
-        btnCompute.Size = New Size(90, 25)
+        btnCompute.Size = New Size(92, 25)
         btnCompute.TabIndex = 8
         btnCompute.Text = "Compute"
         btnCompute.ToolTip = "Recompute everyone. What you edited in the list is kept."
         '
         ' btnSave
         '
-        btnSave.Location = New Point(102, 48)
+        btnSave.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnSave.ImageOptions.SvgImage = My.Resources.Resources.btn_save
+        btnSave.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnSave.Location = New Point(104, 48)
         btnSave.Name = "btnSave"
         btnSave.Size = New Size(70, 25)
         btnSave.TabIndex = 9
@@ -175,16 +193,22 @@ Partial Class ucThirteenthMonthPay
         '
         ' btnResetRow
         '
-        btnResetRow.Location = New Point(176, 48)
+        btnResetRow.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnResetRow.ImageOptions.SvgImage = My.Resources.Resources.btn_reset
+        btnResetRow.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnResetRow.Location = New Point(178, 48)
         btnResetRow.Name = "btnResetRow"
-        btnResetRow.Size = New Size(85, 25)
+        btnResetRow.Size = New Size(96, 25)
         btnResetRow.TabIndex = 10
         btnResetRow.Text = "Reset Row"
         btnResetRow.ToolTip = "Clear your edits on the selected employee."
         '
         ' btnPost
         '
-        btnPost.Location = New Point(265, 48)
+        btnPost.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnPost.ImageOptions.SvgImage = My.Resources.Resources.btn_post
+        btnPost.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnPost.Location = New Point(278, 48)
         btnPost.Name = "btnPost"
         btnPost.Size = New Size(70, 25)
         btnPost.TabIndex = 11
@@ -193,79 +217,106 @@ Partial Class ucThirteenthMonthPay
         '
         ' btnBdoExcel
         '
-        btnBdoExcel.Location = New Point(355, 48)
+        btnBdoExcel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnBdoExcel.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_export
+        btnBdoExcel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnBdoExcel.Location = New Point(362, 48)
         btnBdoExcel.Name = "btnBdoExcel"
-        btnBdoExcel.Size = New Size(120, 25)
+        btnBdoExcel.Size = New Size(112, 25)
         btnBdoExcel.TabIndex = 12
         btnBdoExcel.Text = "BDO (Excel)"
         btnBdoExcel.ToolTip = "After posting: file for the BDO ATM Payroll Converter."
         '
         ' btnBdoText
         '
-        btnBdoText.Location = New Point(479, 48)
+        btnBdoText.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnBdoText.ImageOptions.SvgImage = My.Resources.Resources.btn_txt
+        btnBdoText.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnBdoText.Location = New Point(478, 48)
         btnBdoText.Name = "btnBdoText"
-        btnBdoText.Size = New Size(90, 25)
+        btnBdoText.Size = New Size(94, 25)
         btnBdoText.TabIndex = 13
         btnBdoText.Text = "BDO (.txt)"
         btnBdoText.ToolTip = "After posting: ready-to-upload BDO file, own batch."
         '
         ' btnOtherLists
         '
-        btnOtherLists.Location = New Point(573, 48)
+        btnOtherLists.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnOtherLists.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_export
+        btnOtherLists.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnOtherLists.Location = New Point(576, 48)
         btnOtherLists.Name = "btnOtherLists"
-        btnOtherLists.Size = New Size(110, 25)
+        btnOtherLists.Size = New Size(134, 25)
         btnOtherLists.TabIndex = 14
         btnOtherLists.Text = "Other Lists (Excel)"
         btnOtherLists.ToolTip = "After posting: Other Bank / Cash / Cheque."
         '
         ' btnPayslips
         '
-        btnPayslips.Location = New Point(687, 48)
+        btnPayslips.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnPayslips.ImageOptions.SvgImage = My.Resources.Resources.btn_payslip
+        btnPayslips.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnPayslips.Location = New Point(714, 48)
         btnPayslips.Name = "btnPayslips"
-        btnPayslips.Size = New Size(110, 25)
+        btnPayslips.Size = New Size(120, 25)
         btnPayslips.TabIndex = 15
         btnPayslips.Text = "Payslips / Email"
         btnPayslips.ToolTip = "After posting: preview, print, or email the 13th month payslips."
         '
         ' btnRegister
         '
-        btnRegister.Location = New Point(817, 48)
+        btnRegister.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnRegister.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_export
+        btnRegister.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnRegister.Location = New Point(846, 48)
         btnRegister.Name = "btnRegister"
-        btnRegister.Size = New Size(110, 25)
+        btnRegister.Size = New Size(122, 25)
         btnRegister.TabIndex = 16
         btnRegister.Text = "Register (Excel)"
         btnRegister.ToolTip = "13th Month Register."
         '
         ' btnPdf
         '
-        btnPdf.Location = New Point(931, 48)
+        btnPdf.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnPdf.ImageOptions.SvgImage = My.Resources.Resources.btn_pdf
+        btnPdf.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnPdf.Location = New Point(972, 48)
         btnPdf.Name = "btnPdf"
-        btnPdf.Size = New Size(100, 25)
+        btnPdf.Size = New Size(116, 25)
         btnPdf.TabIndex = 17
         btnPdf.Text = "Register (PDF)"
         btnPdf.ToolTip = "PDF of the list as shown."
         '
         ' btnOpeningTemplate
         '
+        btnOpeningTemplate.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnOpeningTemplate.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_template
+        btnOpeningTemplate.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnOpeningTemplate.Location = New Point(8, 80)
         btnOpeningTemplate.Name = "btnOpeningTemplate"
-        btnOpeningTemplate.Size = New Size(130, 25)
+        btnOpeningTemplate.Size = New Size(136, 25)
         btnOpeningTemplate.TabIndex = 18
         btnOpeningTemplate.Text = "Opening: Template"
         btnOpeningTemplate.ToolTip = "Excel template for earnings of the year that are not in this app."
         '
         ' btnOpeningImport
         '
-        btnOpeningImport.Location = New Point(142, 80)
+        btnOpeningImport.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnOpeningImport.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_import
+        btnOpeningImport.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnOpeningImport.Location = New Point(148, 80)
         btnOpeningImport.Name = "btnOpeningImport"
-        btnOpeningImport.Size = New Size(119, 25)
+        btnOpeningImport.Size = New Size(122, 25)
         btnOpeningImport.TabIndex = 19
         btnOpeningImport.Text = "Opening: Import"
         btnOpeningImport.ToolTip = "Import the filled-in Opening template, then recompute."
         '
         ' btnCompare
         '
-        btnCompare.Location = New Point(265, 80)
+        btnCompare.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCompare.ImageOptions.SvgImage = My.Resources.Resources.btn_compare
+        btnCompare.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnCompare.Location = New Point(274, 80)
         btnCompare.Name = "btnCompare"
         btnCompare.Size = New Size(150, 25)
         btnCompare.TabIndex = 20
@@ -274,7 +325,7 @@ Partial Class ucThirteenthMonthPay
         '
         ' chkMonths
         '
-        chkMonths.Location = New Point(425, 82)
+        chkMonths.Location = New Point(430, 82)
         chkMonths.Name = "chkMonths"
         chkMonths.Size = New Size(105, 20)
         chkMonths.TabIndex = 21

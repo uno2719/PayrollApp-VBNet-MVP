@@ -143,6 +143,9 @@
             ' 
             ' btnTestConnection
             ' 
+            btnTestConnection.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+            btnTestConnection.ImageOptions.SvgImage = My.Resources.Resources.btn_test_connection
+            btnTestConnection.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
             btnTestConnection.Location = New Point(20, 354)
             btnTestConnection.Name = "btnTestConnection"
             btnTestConnection.Size = New Size(165, 34)
@@ -151,6 +154,9 @@
             ' 
             ' btnSave
             ' 
+            btnSave.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+            btnSave.ImageOptions.SvgImage = My.Resources.Resources.btn_save
+            btnSave.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
             btnSave.Location = New Point(195, 354)
             btnSave.Name = "btnSave"
             btnSave.Size = New Size(165, 34)

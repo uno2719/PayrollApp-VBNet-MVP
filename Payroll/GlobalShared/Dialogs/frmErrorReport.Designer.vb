@@ -77,6 +77,9 @@ Namespace GlobalShared.Dialogs
             ' btnOpenLogs
             '
             btnOpenLogs.Anchor = System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left
+            btnOpenLogs.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+            btnOpenLogs.ImageOptions.SvgImage = My.Resources.Resources.btn_folder
+            btnOpenLogs.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
             btnOpenLogs.Location = New System.Drawing.Point(16, 326)
             btnOpenLogs.Name = "btnOpenLogs"
             btnOpenLogs.Size = New System.Drawing.Size(130, 28)
@@ -86,6 +89,9 @@ Namespace GlobalShared.Dialogs
             ' btnCopy
             '
             btnCopy.Anchor = System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right
+            btnCopy.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+            btnCopy.ImageOptions.SvgImage = My.Resources.Resources.btn_copy
+            btnCopy.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
             btnCopy.Location = New System.Drawing.Point(376, 326)
             btnCopy.Name = "btnCopy"
             btnCopy.Size = New System.Drawing.Size(100, 28)
@@ -97,6 +103,9 @@ Namespace GlobalShared.Dialogs
             btnClose.Anchor = System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Right
             btnClose.Appearance.Font = New System.Drawing.Font("Segoe UI", 9.0F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CByte(0))
             btnClose.Appearance.Options.UseFont = True
+            btnClose.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+            btnClose.ImageOptions.SvgImage = My.Resources.Resources.btn_close
+            btnClose.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
             btnClose.Location = New System.Drawing.Point(484, 326)
             btnClose.Name = "btnClose"
             btnClose.Size = New System.Drawing.Size(100, 28)

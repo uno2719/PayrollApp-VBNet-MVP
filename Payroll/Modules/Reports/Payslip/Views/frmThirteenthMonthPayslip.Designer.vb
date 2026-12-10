@@ -117,29 +117,35 @@ Partial Class frmThirteenthMonthPayslip
         '
         btnLoadExcel.Appearance.Font = New Font("Tahoma", 8.25F, FontStyle.Bold)
         btnLoadExcel.Appearance.Options.UseFont = True
+        btnLoadExcel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnLoadExcel.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_import
+        btnLoadExcel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnLoadExcel.Location = New Point(10, 44)
         btnLoadExcel.Name = "btnLoadExcel"
-        btnLoadExcel.Size = New Size(100, 25)
+        btnLoadExcel.Size = New Size(110, 25)
         btnLoadExcel.TabIndex = 2
         btnLoadExcel.Text = "Load Excel..."
         btnLoadExcel.ToolTip = "Columns: Employee No. | Full Name | 13th Month Pay | Withholding Tax | LWOP | Net Amount"
         '
         ' btnTemplate
         '
-        btnTemplate.Location = New Point(116, 44)
+        btnTemplate.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnTemplate.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_template
+        btnTemplate.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnTemplate.Location = New Point(126, 44)
         btnTemplate.Name = "btnTemplate"
-        btnTemplate.Size = New Size(100, 25)
+        btnTemplate.Size = New Size(128, 25)
         btnTemplate.TabIndex = 17
         btnTemplate.Text = "Excel Template..."
         btnTemplate.ToolTip = "Download a blank Excel template with the Employee No. and Full Name of all active employees."
         '
         ' txtFile
         '
-        txtFile.Location = New Point(222, 47)
+        txtFile.Location = New Point(260, 47)
         txtFile.Name = "txtFile"
         txtFile.Properties.ReadOnly = True
         txtFile.Properties.NullText = "(no Excel file loaded)"
-        txtFile.Size = New Size(294, 20)
+        txtFile.Size = New Size(256, 20)
         txtFile.TabIndex = 3
         txtFile.TabStop = False
         '
@@ -207,7 +213,7 @@ Partial Class frmThirteenthMonthPayslip
         ' chkProrated
         '
         chkProrated.EditValue = True
-        chkProrated.Location = New Point(980, 80)
+        chkProrated.Location = New Point(998, 80)
         chkProrated.Name = "chkProrated"
         chkProrated.Properties.Caption = "Prorated"
         chkProrated.Size = New Size(90, 20)
@@ -216,30 +222,39 @@ Partial Class frmThirteenthMonthPayslip
         '
         ' btnCheckAll
         '
+        btnCheckAll.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCheckAll.ImageOptions.SvgImage = My.Resources.Resources.btn_check_all
+        btnCheckAll.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCheckAll.Location = New Point(10, 78)
         btnCheckAll.Name = "btnCheckAll"
-        btnCheckAll.Size = New Size(78, 25)
+        btnCheckAll.Size = New Size(88, 25)
         btnCheckAll.TabIndex = 9
         btnCheckAll.Text = "Check all"
         btnCheckAll.ToolTip = "Check every row that can be emailed (no problem, has email). Follows the grid search."
         '
         ' btnUncheckAll
         '
-        btnUncheckAll.Location = New Point(94, 78)
+        btnUncheckAll.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnUncheckAll.ImageOptions.SvgImage = My.Resources.Resources.btn_uncheck_all
+        btnUncheckAll.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnUncheckAll.Location = New Point(102, 78)
         btnUncheckAll.Name = "btnUncheckAll"
-        btnUncheckAll.Size = New Size(80, 25)
+        btnUncheckAll.Size = New Size(100, 25)
         btnUncheckAll.TabIndex = 10
         btnUncheckAll.Text = "Uncheck all"
         '
         ' lblSelection
         '
-        lblSelection.Location = New Point(182, 84)
+        lblSelection.Location = New Point(210, 84)
         lblSelection.Name = "lblSelection"
         lblSelection.Size = New Size(0, 13)
         lblSelection.TabIndex = 11
         '
         ' btnPreview
         '
+        btnPreview.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnPreview.ImageOptions.SvgImage = My.Resources.Resources.btn_preview
+        btnPreview.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnPreview.Location = New Point(470, 78)
         btnPreview.Name = "btnPreview"
         btnPreview.Size = New Size(90, 25)
@@ -249,9 +264,12 @@ Partial Class frmThirteenthMonthPayslip
         '
         ' btnExportPdf
         '
+        btnExportPdf.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnExportPdf.ImageOptions.SvgImage = My.Resources.Resources.btn_pdf
+        btnExportPdf.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnExportPdf.Location = New Point(566, 78)
         btnExportPdf.Name = "btnExportPdf"
-        btnExportPdf.Size = New Size(95, 25)
+        btnExportPdf.Size = New Size(102, 25)
         btnExportPdf.TabIndex = 13
         btnExportPdf.Text = "Export PDF"
         btnExportPdf.ToolTip = "All payslips in one PDF file (not password-protected) - for Accounting to review before sending."
@@ -260,6 +278,9 @@ Partial Class frmThirteenthMonthPayslip
         '
         btnEmail.Appearance.Font = New Font("Tahoma", 8.25F, FontStyle.Bold)
         btnEmail.Appearance.Options.UseFont = True
+        btnEmail.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnEmail.ImageOptions.SvgImage = My.Resources.Resources.btn_email
+        btnEmail.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnEmail.Location = New Point(690, 78)
         btnEmail.Name = "btnEmail"
         btnEmail.Size = New Size(150, 25)
@@ -269,9 +290,12 @@ Partial Class frmThirteenthMonthPayslip
         '
         ' btnEmailOne
         '
+        btnEmailOne.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnEmailOne.ImageOptions.SvgImage = My.Resources.Resources.btn_email_one
+        btnEmailOne.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnEmailOne.Location = New Point(846, 78)
         btnEmailOne.Name = "btnEmailOne"
-        btnEmailOne.Size = New Size(120, 25)
+        btnEmailOne.Size = New Size(144, 25)
         btnEmailOne.TabIndex = 15
         btnEmailOne.Text = "Email this Employee"
         btnEmailOne.ToolTip = "Email only the highlighted (focused) employee."
@@ -279,6 +303,9 @@ Partial Class frmThirteenthMonthPayslip
         ' btnClose
         '
         btnClose.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnClose.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnClose.ImageOptions.SvgImage = My.Resources.Resources.btn_close
+        btnClose.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnClose.Location = New Point(1190, 78)
         btnClose.Name = "btnClose"
         btnClose.Size = New Size(80, 25)
@@ -315,6 +342,9 @@ Partial Class frmThirteenthMonthPayslip
         ' btnStopEmail
         '
         btnStopEmail.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnStopEmail.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnStopEmail.ImageOptions.SvgImage = My.Resources.Resources.btn_stop
+        btnStopEmail.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnStopEmail.Location = New Point(1182, 5)
         btnStopEmail.Name = "btnStopEmail"
         btnStopEmail.Size = New Size(88, 24)

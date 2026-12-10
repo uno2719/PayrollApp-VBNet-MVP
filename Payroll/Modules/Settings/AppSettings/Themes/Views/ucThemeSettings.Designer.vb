@@ -140,6 +140,9 @@ Partial Class ucThemeSettings
         '
         'btnReset
         '
+        Me.btnReset.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        Me.btnReset.ImageOptions.SvgImage = My.Resources.Resources.btn_reset
+        Me.btnReset.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
         Me.btnReset.Location = New System.Drawing.Point(154, 12)
         Me.btnReset.Name = "btnReset"
         Me.btnReset.Size = New System.Drawing.Size(140, 32)
@@ -149,6 +152,9 @@ Partial Class ucThemeSettings
         'btnUndo
         '
         Me.btnUndo.Enabled = False
+        Me.btnUndo.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        Me.btnUndo.ImageOptions.SvgImage = My.Resources.Resources.btn_undo
+        Me.btnUndo.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
         Me.btnUndo.Location = New System.Drawing.Point(16, 12)
         Me.btnUndo.Name = "btnUndo"
         Me.btnUndo.Size = New System.Drawing.Size(130, 32)
@@ -233,6 +239,9 @@ Partial Class ucThemeSettings
         '
         'btnChoosePalette
         '
+        Me.btnChoosePalette.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        Me.btnChoosePalette.ImageOptions.SvgImage = My.Resources.Resources.btn_palette
+        Me.btnChoosePalette.ImageOptions.SvgImageSize = New System.Drawing.Size(20, 20)
         Me.btnChoosePalette.Location = New System.Drawing.Point(12, 30)
         Me.btnChoosePalette.Name = "btnChoosePalette"
         Me.btnChoosePalette.Size = New System.Drawing.Size(252, 32)

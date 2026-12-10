@@ -207,24 +207,36 @@ Partial Class ucModuleAccessEditor
         pnlBulkActions.Size = New Size(660, 32)
         pnlBulkActions.TabIndex = 1
         ' 
+        btnSelectAllView.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnSelectAllView.ImageOptions.SvgImage = My.Resources.Resources.btn_check_all
+        btnSelectAllView.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnSelectAllView.Location = New Point(0, 2)
         btnSelectAllView.Name = "btnSelectAllView"
         btnSelectAllView.Size = New Size(130, 26)
         btnSelectAllView.TabIndex = 0
         btnSelectAllView.Text = "Select All (View)"
         ' 
+        btnSelectAllEdit.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnSelectAllEdit.ImageOptions.SvgImage = My.Resources.Resources.btn_check_all
+        btnSelectAllEdit.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnSelectAllEdit.Location = New Point(136, 2)
         btnSelectAllEdit.Name = "btnSelectAllEdit"
         btnSelectAllEdit.Size = New Size(130, 26)
         btnSelectAllEdit.TabIndex = 1
         btnSelectAllEdit.Text = "Select All (Edit)"
         ' 
+        btnClearAll.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnClearAll.ImageOptions.SvgImage = My.Resources.Resources.btn_uncheck_all
+        btnClearAll.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnClearAll.Location = New Point(272, 2)
         btnClearAll.Name = "btnClearAll"
         btnClearAll.Size = New Size(110, 26)
         btnClearAll.TabIndex = 2
         btnClearAll.Text = "Clear All"
         ' 
+        btnCopyFrom.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCopyFrom.ImageOptions.SvgImage = My.Resources.Resources.btn_copy
+        btnCopyFrom.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCopyFrom.Location = New Point(400, 2)
         btnCopyFrom.Name = "btnCopyFrom"
         btnCopyFrom.Size = New Size(180, 26)

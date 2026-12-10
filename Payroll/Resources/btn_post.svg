@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" viewBox="0 0 32 32" xml:space="preserve">
+<style type="text/css">.Black{fill:#727272;}.Yellow{fill:#FFB115;}</style>
+<path class="Yellow" d="M5,14 L27,14 L27,30 L5,30 Z M14,25 L18,25 L18,19 L14,19 Z"/>
+<path class="Black" d="M8,14 L8,10 L8,10 L8.27,7.93 L9.07,6 L10.34,4.34 L12,3.07 L13.93,2.27 L16,2 L18.07,2.27 L20,3.07 L21.66,4.34 L22.93,6 L23.73,7.93 L24,10 L24,14 L20,14 L20,10 L20,10 L19.86,8.96 L19.46,8 L18.83,7.17 L18,6.54 L17.04,6.14 L16,6 L14.96,6.14 L14,6.54 L13.17,7.17 L12.54,8 L12.14,8.96 L12,10 L12,14 Z"/>
+</svg>

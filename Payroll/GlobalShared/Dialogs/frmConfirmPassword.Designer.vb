@@ -55,6 +55,9 @@ Partial Class frmConfirmPassword
         ' 
         ' btnConfirm
         ' 
+        btnConfirm.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnConfirm.ImageOptions.SvgImage = My.Resources.Resources.btn_delete
+        btnConfirm.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnConfirm.Location = New Point(206, 138)
         btnConfirm.Name = "btnConfirm"
         btnConfirm.Size = New Size(80, 30)
@@ -64,6 +67,9 @@ Partial Class frmConfirmPassword
         ' btnCancel
         ' 
         btnCancel.DialogResult = DialogResult.Cancel
+        btnCancel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCancel.ImageOptions.SvgImage = My.Resources.Resources.btn_cancel
+        btnCancel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCancel.Location = New Point(296, 138)
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New Size(80, 30)

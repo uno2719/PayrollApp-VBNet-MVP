@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" viewBox="0 0 32 32" xml:space="preserve">
+<style type="text/css">.Black{fill:#727272;}.Red{fill:#D11C1C;}</style>
+<path class="Black" d="M18,2 L3,2 L3,30 L18,30 L18,27 L6,27 L6,5 L18,5 Z"/>
+<path class="Red" d="M12,13 L21,13 L21,7 L30,16 L21,25 L21,19 L12,19 Z"/>
+</svg>

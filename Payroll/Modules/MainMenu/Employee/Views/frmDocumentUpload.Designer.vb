@@ -82,6 +82,9 @@ Partial Class frmDocumentUpload
         ' 
         ' btnChoose
         ' 
+        btnChoose.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnChoose.ImageOptions.SvgImage = My.Resources.Resources.btn_folder
+        btnChoose.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnChoose.Location = New Point(190, 200)
         btnChoose.Name = "btnChoose"
         btnChoose.Size = New Size(120, 28)
@@ -91,6 +94,9 @@ Partial Class frmDocumentUpload
         ' btnCancel
         ' 
         btnCancel.DialogResult = DialogResult.Cancel
+        btnCancel.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnCancel.ImageOptions.SvgImage = My.Resources.Resources.btn_cancel
+        btnCancel.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnCancel.Location = New Point(316, 200)
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New Size(94, 28)

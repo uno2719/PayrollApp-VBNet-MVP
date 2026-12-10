@@ -94,6 +94,9 @@ Partial Class ucPayrollOutput
         ' btnReports
         ' 
         btnReports.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnReports.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnReports.ImageOptions.SvgImage = My.Resources.Resources.btn_report
+        btnReports.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnReports.Location = New Point(974, 12)
         btnReports.Name = "btnReports"
         btnReports.Size = New Size(110, 25)
@@ -103,6 +106,9 @@ Partial Class ucPayrollOutput
         ' btnPayslip
         ' 
         btnPayslip.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnPayslip.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnPayslip.ImageOptions.SvgImage = My.Resources.Resources.btn_payslip
+        btnPayslip.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnPayslip.Location = New Point(856, 12)
         btnPayslip.Name = "btnPayslip"
         btnPayslip.Size = New Size(110, 25)
@@ -112,6 +118,9 @@ Partial Class ucPayrollOutput
         ' btnPost
         ' 
         btnPost.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnPost.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnPost.ImageOptions.SvgImage = My.Resources.Resources.btn_post
+        btnPost.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnPost.Location = New Point(738, 12)
         btnPost.Name = "btnPost"
         btnPost.Size = New Size(110, 25)
@@ -121,6 +130,9 @@ Partial Class ucPayrollOutput
         ' btnExportOther
         ' 
         btnExportOther.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnExportOther.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnExportOther.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_export
+        btnExportOther.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
         btnExportOther.Location = New Point(944, 44)
         btnExportOther.Name = "btnExportOther"
         btnExportOther.Size = New Size(140, 25)
@@ -130,16 +142,22 @@ Partial Class ucPayrollOutput
         ' btnExportDirect
         ' 
         btnExportDirect.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnExportDirect.Location = New Point(792, 44)
+        btnExportDirect.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnExportDirect.ImageOptions.SvgImage = My.Resources.Resources.btn_bank
+        btnExportDirect.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnExportDirect.Location = New Point(778, 44)
         btnExportDirect.Name = "btnExportDirect"
-        btnExportDirect.Size = New Size(144, 25)
+        btnExportDirect.Size = New Size(158, 25)
         btnExportDirect.TabIndex = 4
         btnExportDirect.Text = "Export (Direct to BDO)"
         ' 
         ' btnExportConverter
         ' 
         btnExportConverter.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnExportConverter.Location = New Point(644, 44)
+        btnExportConverter.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnExportConverter.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_export
+        btnExportConverter.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnExportConverter.Location = New Point(630, 44)
         btnExportConverter.Name = "btnExportConverter"
         btnExportConverter.Size = New Size(140, 25)
         btnExportConverter.TabIndex = 3
