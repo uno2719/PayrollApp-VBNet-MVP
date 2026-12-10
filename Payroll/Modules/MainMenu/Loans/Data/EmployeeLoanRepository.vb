@@ -495,6 +495,83 @@ Namespace Loans.Data
         End Function
 
         ' ========================================================
+        ' CHANGE DEDUCTION (D17)
+        ' ========================================================
+        Private Const LockedScheduleSql As String =
+            "SELECT DISTINCT s.ScheduleId
+             FROM   tblPayrollResultLine rl
+                    INNER JOIN tblEmployeeLoanSchedule s ON s.ScheduleId = rl.RefId
+                    INNER JOIN tblCutoff c ON c.CutoffID = rl.CutoffID
+             WHERE  rl.Category = @loanCategory AND s.EmployeeLoanId = @loanId
+               AND  s.IsPaid = 0 AND c.Status = @processed"
+
+        Public Async Function GetLockedScheduleIdsAsync(loanId As Integer) As Task(Of List(Of Integer)) _
+            Implements IEmployeeLoanRepository.GetLockedScheduleIdsAsync
+
+            Using conn = GetConnection()
+                Return (Await conn.QueryAsync(Of Integer)(LockedScheduleSql, New With {
+                    loanId, .loanCategory = ResultCategory.Loan, .processed = CInt(CutoffStatus.Processed)})).ToList()
+            End Using
+
+        End Function
+
+        Public Async Function ApplyChangeAsync(loanId As Integer, plan As Models.LoanChangePlan, userName As String) As Task _
+            Implements IEmployeeLoanRepository.ApplyChangeAsync
+
+            Using conn = GetConnection()
+                Using tran = conn.BeginTransaction()
+                    Try
+                        ' Muling check sa loob ng transaction: baka may nag-Process habang bukas ang dialog.
+                        Dim locked = (Await conn.QueryAsync(Of Integer)(LockedScheduleSql, New With {
+                            loanId, .loanCategory = ResultCategory.Loan, .processed = CInt(CutoffStatus.Processed)}, tran)).ToList()
+                        If locked.Any(Function(id) plan.RemoveIds.Contains(id)) Then
+                            Throw New InvalidOperationException("A cutoff with this loan was processed while the window was open. Nothing was saved - please try again.")
+                        End If
+
+                        Dim removed = Await conn.ExecuteAsync(
+                            $"DELETE FROM {SchedTable} WHERE EmployeeLoanId = @loanId AND ScheduleId IN @ids AND IsPaid = 0 AND AmountPaid = 0",
+                            New With {loanId, .ids = plan.RemoveIds}, tran)
+                        If removed <> plan.RemoveIds.Count Then
+                            Throw New InvalidOperationException("The installments changed while the window was open. Nothing was saved - please try again.")
+                        End If
+
+                        Await InsertScheduleRowsAsync(conn, tran, loanId, plan.NewRows, userName)
+
+                        ' Hindi nagbabago ang Principal/Interest/TotalLoanAmount: ang hati-hati lang ng natitira ang iba.
+                        ' Ang Remark ay nvarchar(500); ang buong kasaysayan ay nasa Audit Log.
+                        Dim changed = Await conn.ExecuteAsync(
+                            $"UPDATE {LoanTable}
+                              SET    Frequency             = @Frequency,
+                                     AmortizationMethod    = @AmortizationMethod,
+                                     AmortBasis            = @AmortBasis,
+                                     Terms                 = @Terms,
+                                     TotalAmortization     = @TotalAmortization,
+                                     PrincipalAmortization = @PrincipalAmortization,
+                                     InterestAmortization  = @InterestAmortization,
+                                     Remark                = LEFT(CASE WHEN ISNULL(Remark, N'') = N'' THEN @remark
+                                                                       ELSE Remark + N' | ' + @remark END, 500),
+                                     UpdatedAt             = GETDATE(),
+                                     UpdatedBy             = @userName
+                              WHERE  EmployeeLoanId = @loanId AND Status IN (@active, @inactive)",
+                            New With {loanId, userName, plan.Frequency, plan.AmortizationMethod, plan.AmortBasis, plan.Terms,
+                                      plan.TotalAmortization, plan.PrincipalAmortization, plan.InterestAmortization,
+                                      .remark = plan.Remark, .active = LoanStatus.Active, .inactive = LoanStatus.Inactive}, tran)
+                        If changed <> 1 Then
+                            Throw New InvalidOperationException("This loan is no longer Active or Inactive. Nothing was saved.")
+                        End If
+
+                        tran.Commit()
+
+                    Catch
+                        tran.Rollback()
+                        Throw
+                    End Try
+                End Using
+            End Using
+
+        End Function
+
+        ' ========================================================
         ' MARK PAID
         ' ========================================================
         ' Tatawagin ito ng Payroll module mamaya kapag na-post na ang

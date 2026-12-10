@@ -46,6 +46,12 @@ Namespace Loans.Services
         ' Ibalik ang offset na ginawa ng bagong loan (Admin + password ang check sa View).
         Function UndoOffsetAsync(newLoanId As Integer, userName As String) As Task(Of LoanSaveResult)
 
+        ''' <summary>D17: mga hulog na nasa Processed (hindi pa Posted) na cutoff - hindi pwedeng galawin.</summary>
+        Function GetLockedScheduleIdsAsync(loanId As Integer) As Task(Of List(Of Integer))
+
+        ''' <summary>D17: palitan ang kaltas/frequency ng mga hindi pa bayad na hulog.</summary>
+        Function ChangeDeductionAsync(loanId As Integer, request As Models.LoanChangeRequest, userName As String) As Task(Of LoanSaveResult)
+
         Function RecordPaymentAsync(scheduleId As Integer, loanId As Integer,
                                     amountPaid As Decimal, paidDate As Date,
                                     payrollRefNo As String, userName As String) As Task(Of LoanSaveResult)

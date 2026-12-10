@@ -78,6 +78,12 @@ Public Class frmLoanDetails
         Dim openingCount = schedule.Where(Function(s) s.IsOpening).Count()
 
         btnMarkPaid.Visible = _canEdit
+
+        ' --- Change deduction (D17) ---
+        btnChangeDeduction.Visible = _canEdit
+        btnChangeDeduction.Enabled = _canEdit AndAlso LoanStatus.IsToggleable(loan.Status) AndAlso schedule.Any(Function(s) Not s.IsPaid)
+        btnChangeDeduction.ToolTip = "Change the amount or frequency of the remaining deductions, or change one payday only."
+
         btnUndoOpening.Visible = _canEdit
 
         btnMarkPaid.Enabled = _canEdit AndAlso
@@ -179,6 +185,37 @@ Public Class frmLoanDetails
 
         Catch ex As Exception
             XtraMessageBox.Show(Me, ex.Message, "Undo Opening Payments", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+
+    End Sub
+
+    ' ========================================================
+    ' CHANGE DEDUCTION (D17)
+    ' ========================================================
+    Private Async Sub btnChangeDeduction_Click(sender As Object, e As EventArgs) Handles btnChangeDeduction.Click
+
+        Try
+            Dim locked = Await _presenter.GetLockedScheduleIdsAsync(_detail.Loan.Id)
+
+            Dim request As Payroll.Loans.Models.LoanChangeRequest
+            Using dlg As New frmLoanChange(_detail, locked)
+                If dlg.ShowDialog(Me) <> DialogResult.OK Then Return
+                request = dlg.Request
+            End Using
+
+            Dim result = Await _presenter.ChangeDeductionAsync(_detail.Loan.Id, request)
+
+            If Not result.Success Then
+                XtraMessageBox.Show(Me, result.ErrorMessage, "Change Deduction", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+
+            Await ReloadDetailAsync()
+
+            XtraMessageBox.Show(Me, result.Message, "Change Deduction", MessageBoxButtons.OK, MessageBoxIcon.Information)
+
+        Catch ex As Exception
+            XtraMessageBox.Show(Me, ex.Message, "Change Deduction", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
 
     End Sub

@@ -449,7 +449,8 @@ Namespace Loans.Services
         '   para isang method lang ang papalitan mo mamaya - walang
         '   ibang bahagi ng module ang masisira.
         ' --------------------------------------------------------
-        Private Function BuildDeductionDates(startDate As Date,
+        ' D17: Friend Shared - ginagamit din ng LoanChangeRules (iisang patakaran ng mga petsa).
+        Friend Shared Function BuildDeductionDates(startDate As Date,
                                              frequency As String,
                                              count As Integer) As List(Of Date)
 
@@ -895,6 +896,43 @@ Namespace Loans.Services
                 .Message = $"{undone} opening payment(s) undone."
             }
 
+        End Function
+
+        ' ========================================================
+        ' CHANGE DEDUCTION (D17)
+        ' ========================================================
+        ' Palitan ang kaltas ng mga hindi pa bayad na hulog (hal. hiling ng empleyado). Ang rules ay nasa LoanChangeRules;
+        ' dito ay binabasa ULIT ang loan mula sa database bago i-save (baka may nagbago habang bukas ang dialog).
+        Public Function GetLockedScheduleIdsAsync(loanId As Integer) As Task(Of List(Of Integer)) _
+            Implements IEmployeeLoanService.GetLockedScheduleIdsAsync
+            Return _repo.GetLockedScheduleIdsAsync(loanId)
+        End Function
+
+        Public Async Function ChangeDeductionAsync(loanId As Integer, request As Models.LoanChangeRequest, userName As String) As Task(Of LoanSaveResult) _
+            Implements IEmployeeLoanService.ChangeDeductionAsync
+
+            Dim loan = Await _repo.GetByIdAsync(loanId)
+            If loan Is Nothing Then Return Fail("Loan not found.")
+            If String.IsNullOrWhiteSpace(request.Reason) Then Return Fail("Please enter the reason.")
+
+            Dim schedule = Await _repo.GetScheduleAsync(loanId)
+            Dim locked = Await _repo.GetLockedScheduleIdsAsync(loanId)
+
+            Dim plan = LoanChangeRules.Build(loan, schedule, locked, request, Date.Today)
+            If Not plan.Success Then Return Fail(plan.ErrorMessage)
+
+            Await _repo.ApplyChangeAsync(loanId, plan, userName)
+
+            Await AuditTrail.WriteAsync(AuditModule.Loans, AuditAction.Update, "Loan", $"Loan {loanId} ({loan.LoanCode})",
+                                        $"Employee RecordId {loan.EmployeeRecordId}: {plan.Summary}",
+                                        New With {.Reason = request.Reason, .OldInstallments = plan.OldCount, .NewInstallments = plan.NewRows.Count,
+                                                  .OldLastDate = plan.OldLastDate, .NewLastDate = plan.NewLastDate, .Balance = plan.Total,
+                                                  .OldAmortization = loan.TotalAmortization, .OldFrequency = loan.Frequency},
+                                        userName)
+
+            Return New LoanSaveResult With {
+                .Success = True, .NewStatus = loan.Status, .AffectedCount = plan.NewRows.Count,
+                .Message = plan.Summary}
         End Function
 
         ' ========================================================

@@ -474,6 +474,15 @@ Namespace Loans.Presenters
 
         End Sub
 
+        ''' <summary>D17: Change deduction (Details window).</summary>
+        Public Async Function GetLockedScheduleIdsAsync(loanId As Integer) As Task(Of List(Of Integer))
+            Return Await _service.GetLockedScheduleIdsAsync(loanId)
+        End Function
+
+        Public Async Function ChangeDeductionAsync(loanId As Integer, request As Models.LoanChangeRequest) As Task(Of Services.LoanSaveResult)
+            Return Await _service.ChangeDeductionAsync(loanId, request, _userName)
+        End Function
+
         ''' <summary>Undo offset. Ang newLoanId ay ang BAGONG loan (ang nag-offset). Admin + password: nasa View.</summary>
         Public Async Function UndoOffsetAsync(newLoanId As Integer) As Task(Of Services.LoanSaveResult)
             Return Await _service.UndoOffsetAsync(newLoanId, _userName)

@@ -55,6 +55,12 @@ Namespace Loans.Data
         ' Ibalik sa unpaid ang LAHAT ng C1PAY na hulog ng loan. Ibinabalik ang bilang na na-update.
         Function UndoOpeningPaidAsync(loanId As Integer, userName As String) As Task(Of Integer)
 
+        ''' <summary>D17: ScheduleId ng mga hulog na nasa Processed (hindi pa Posted) na cutoff.</summary>
+        Function GetLockedScheduleIdsAsync(loanId As Integer) As Task(Of List(Of Integer))
+
+        ''' <summary>D17: isang transaction - burahin ang papalitang hulog, ilagay ang bago, i-update ang loan.</summary>
+        Function ApplyChangeAsync(loanId As Integer, plan As Models.LoanChangePlan, userName As String) As Task
+
         Function MarkInstallmentPaidAsync(scheduleId As Integer,
                                           amountPaid As Decimal,
                                           paidDate As Date,
