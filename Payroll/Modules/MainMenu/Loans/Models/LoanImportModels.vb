@@ -108,8 +108,18 @@ Namespace Loans.Models
     Public Class LoanImportCutoff
         Public Property CycleType As String
         Public Property CutoffLabel As String
+        Public Property CutoffStart As Date
+        Public Property CutoffEnd As Date
         Public Property PayDate As Date
+        ''' <summary>Regular na payday (LoanDueRules); Nothing = ang PayDate.</summary>
+        Public Property RegularPayDate As Date?
         Public Property Status As CutoffStatus
+
+        Public ReadOnly Property LoanDueDate As Date
+            Get
+                Return If(RegularPayDate, PayDate).Date
+            End Get
+        End Property
     End Class
 
     ''' <summary>Kasalukuyang laman ng database na kailangan ng validation.</summary>

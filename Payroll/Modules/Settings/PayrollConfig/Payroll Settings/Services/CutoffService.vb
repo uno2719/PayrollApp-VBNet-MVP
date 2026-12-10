@@ -33,6 +33,18 @@ Namespace PayrollSettings.Services
                 Return New PayrollSettingsSaveResult With {.Success = False, .ErrorMessage = $"This date range overlaps an existing {item.CycleType} Cutoff."}
             End If
 
+            ' D16.1: pwedeng ilipat ang Pay Date (hal. Friday kapag weekend/holiday), pero sa PAREHONG pay month lang.
+            ' Ang buwan ng Pay Date ang basehan ng SSS/PhilHealth/Pag-IBIG, tax at 13th month ng cutoff.
+            If item.PayDate.HasValue Then
+                Dim cycle = Await _payCycleRepository.GetByTypeAsync(item.CycleType)
+                Dim regular = LoanDueRules.RegularPayDate(item, cycle)
+                If item.PayDate.Value.Year <> regular.Year OrElse item.PayDate.Value.Month <> regular.Month Then
+                    Return New PayrollSettingsSaveResult With {.Success = False, .ErrorMessage =
+                        $"Pay Date must stay in {regular:MMMM yyyy} (regular payday: {regular:MM/dd/yyyy})." & Environment.NewLine &
+                        "Contributions, tax and 13th month use the month of the Pay Date."}
+                End If
+            End If
+
             ' Manual na pagpalit ng status: Draft <-> Closed lang. Ang Processed/Posted ay itinatakda ng payroll processing.
             If item.CutoffID <> 0 Then
                 Dim existing = (Await _repository.GetAllAsync()).FirstOrDefault(Function(x) x.CutoffID = item.CutoffID)

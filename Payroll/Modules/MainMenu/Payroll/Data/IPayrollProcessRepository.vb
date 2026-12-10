@@ -14,9 +14,9 @@ Namespace PayrollProcessing.Data
         ''' Mga kasamang empleyado (PayrollEligibilityRules) kasama ang rates, Input Entry, mga due na loan hulog at ang
         ''' SSS/PhilHealth/Pag-IBIG base ng mga naunang cutoff ng pay month (galing sa naka-save na results).
         ''' </summary>
-        ''' <param name="loanLowerBound">Ang mga hulog na ang petsa ay HANGGANG dito (kasama) ay itinuturing na overdue (hindi awtomatikong kakaltasin).</param>
+        ''' <param name="loanWindow">LoanDueRules.Window: kakaltasin ang hulog na lampas sa LowerBound hanggang UpperBound; ang hanggang LowerBound ay overdue (hindi awtomatikong kakaltasin).</param>
         Function LoadEmployeesAsync(cutoff As CutoffModel, basis As PayRateBasis,
-                                    priorCutoffIds As IList(Of Integer), loanLowerBound As Date,
+                                    priorCutoffIds As IList(Of Integer), loanWindow As LoanDueWindow,
                                     otherCycleCutoffIds As IList(Of Integer)) As Task(Of PayrollEmployeeLoad)
 
         ''' <summary>

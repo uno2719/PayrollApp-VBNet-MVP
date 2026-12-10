@@ -140,14 +140,8 @@ Namespace PayrollProcessing.Services
             Dim priorIds = earlier.Where(Function(c) c.Status = CutoffStatus.Processed OrElse c.Status = CutoffStatus.Posted).
                                    Select(Function(c) c.CutoffID).ToList()
 
-            ' Window ng loan: mula sa PayDate ng naunang cutoff ng parehong pay cycle (hindi kasama) hanggang sa PayDate nito.
-            Dim payDate = If(cutoff.PayDate.HasValue, cutoff.PayDate.Value, cutoff.CutoffEnd).Date
-            Dim previousPayDates = allCutoffs.Where(Function(c) String.Equals(PayCycleChoices.Normalize(c.CycleType), cycleKey, StringComparison.OrdinalIgnoreCase) AndAlso
-                                                                c.PayDate.HasValue AndAlso c.PayDate.Value.Date < payDate).
-                                              Select(Function(c) c.PayDate.Value.Date).ToList()
-            Dim loanLowerBound = If(previousPayDates.Count > 0,
-                                    previousPayDates.Max(),
-                                    payDate.AddDays(-((cutoff.CutoffEnd.Date - cutoff.CutoffStart.Date).Days + 1)))
+            ' Window ng loan: ayon sa REGULAR na payday (15/katapusan), kahit inilipat ang Pay Date sa Friday (D16.1).
+            Dim loanWindow = LoanDueRules.Window(cutoff, allCutoffs, payCycle)
 
             ' D13: cutoff ng IBANG pay cycle sa parehong pay month (paglipat ng cycle, hal. Daily -> SemiMonthly).
             ' Isang beses lang ang statutory kada buwan: ang nakaltas na roon ay ibabawas sa buwanang halaga rito.
@@ -158,7 +152,7 @@ Namespace PayrollProcessing.Services
                                            Select(Function(c) c.CutoffID).ToList()
 
             ' ---------- 6. Mga empleyado ----------
-            Dim load = Await _processRepo.LoadEmployeesAsync(cutoff, payCycle.RateBasis, priorIds, loanLowerBound, otherCycleIds)
+            Dim load = Await _processRepo.LoadEmployeesAsync(cutoff, payCycle.RateBasis, priorIds, loanWindow, otherCycleIds)
             If load.Employees.Count = 0 Then
                 Fail("There are no employees to process in this cutoff (check Employee > Earnings / Employment and the 'Include in payroll' flag).")
             End If

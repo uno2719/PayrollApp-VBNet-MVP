@@ -126,6 +126,11 @@ Public Class LoanImportTests
         ref.Cutoffs(0).Status = CutoffStatus.Processed
         Assert.Equal(LoanImportStatus.Warning, One(Row(2, "000001", 1000D, 500D), ref).Status)
 
+        ' Inilipat ang Pay Date sa Friday (Dec 11): Dec 15 pa rin ang regular na payday, kaya sakop pa rin.
+        ref.Cutoffs(0).PayDate = New Date(2026, 12, 11)
+        ref.Cutoffs(0).RegularPayDate = New Date(2026, 12, 15)
+        Assert.Equal(LoanImportStatus.Warning, One(Row(2, "000001", 1000D, 500D), ref).Status)
+
         ref.Cutoffs(0).CycleType = "Daily"   ' ibang pay cycle
         Assert.Equal(LoanImportStatus.Ready, One(Row(2, "000001", 1000D, 500D), ref).Status)
     End Sub

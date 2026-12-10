@@ -34,7 +34,7 @@ Namespace PayrollProcessing.Data
              FROM tblPayrollInputTxn
              WHERE CutoffID = @cutoffId AND RecordId IN @ids"
 
-        ' Lahat ng hindi pa bayad na hulog hanggang sa PayDate; ang mga lampas na sa window ay minarkahang IsOverdue.
+        ' Lahat ng hindi pa bayad na hulog hanggang sa REGULAR na payday (LoanDueRules); ang mga lampas na sa window ay minarkahang IsOverdue.
         Private Const LoanSql As String =
             "SELECT l.EmployeeRecordId AS RecordId, s.ScheduleId, l.EmployeeLoanId, l.LoanCode,
                     ISNULL(lt.Description, l.LoanCode) AS LoanDescription,
@@ -46,7 +46,7 @@ Namespace PayrollProcessing.Data
                   LEFT JOIN tblLoan lt ON lt.Code = l.LoanCode
              WHERE l.Status = @active
                AND s.IsPaid = 0
-               AND s.ScheduledDate <= @payDate
+               AND s.ScheduledDate <= @upperBound
                AND l.EmployeeRecordId IN @ids
                -- D13: hindi na kasama ang hulog na nakaltas na sa ibang Processed (hindi pa Posted) na cutoff (hal. ibang pay cycle)
                AND NOT EXISTS (SELECT 1
@@ -203,7 +203,7 @@ Namespace PayrollProcessing.Data
         ' =============================================
 
         Public Async Function LoadEmployeesAsync(cutoff As CutoffModel, basis As PayRateBasis,
-                                                 priorCutoffIds As IList(Of Integer), loanLowerBound As Date,
+                                                 priorCutoffIds As IList(Of Integer), loanWindow As LoanDueWindow,
                                                  otherCycleCutoffIds As IList(Of Integer)) As Task(Of PayrollEmployeeLoad) _
             Implements IPayrollProcessRepository.LoadEmployeesAsync
 
@@ -247,9 +247,8 @@ Namespace PayrollProcessing.Data
 
                 Dim txns = (Await conn.QueryAsync(Of PayrollTxnInput)(TxnSql, New With {.cutoffId = cutoff.CutoffID, ids})).ToLookup(Function(t) t.RecordId)
 
-                Dim payDate = If(cutoff.PayDate.HasValue, cutoff.PayDate.Value, cutoff.CutoffEnd).Date
                 Dim loans = (Await conn.QueryAsync(Of PayrollLoanDue)(LoanSql, New With {
-                    .lowerBound = loanLowerBound.Date, .active = LoanStatus.Active, payDate, ids,
+                    .lowerBound = loanWindow.LowerBound.Date, .upperBound = loanWindow.UpperBound.Date, .active = LoanStatus.Active, ids,
                     .cutoffId = cutoff.CutoffID, .processed = CByte(CutoffStatus.Processed)})).ToLookup(Function(l) l.RecordId)
 
                 Dim others As New Dictionary(Of Integer, PayrollOtherCycleTotals)()

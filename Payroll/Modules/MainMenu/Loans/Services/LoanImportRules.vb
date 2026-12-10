@@ -261,14 +261,14 @@ Namespace Loans.Services
             Dim mine = reference.Cutoffs.Where(Function(c) Same(PayCycleChoices.Normalize(c.CycleType), cycle)).ToList()
 
             Dim done = mine.Where(Function(c) (c.Status = CutoffStatus.Posted OrElse c.Status = CutoffStatus.Closed) AndAlso
-                                              c.PayDate.Date >= row.FirstDate.Value).
-                            OrderByDescending(Function(c) c.PayDate).FirstOrDefault()
+                                              c.LoanDueDate >= row.FirstDate.Value).
+                            OrderByDescending(Function(c) c.LoanDueDate).FirstOrDefault()
             If done IsNot Nothing Then
                 errors.Add($"First deduction {Fmt(row.FirstDate.Value)} is too early: cutoff {done.CutoffLabel} (pay date {Fmt(done.PayDate)}) is already {done.Status}. Use a later date.")
                 Return
             End If
 
-            Dim processed = mine.FirstOrDefault(Function(c) c.Status = CutoffStatus.Processed AndAlso c.PayDate.Date >= row.FirstDate.Value)
+            Dim processed = mine.FirstOrDefault(Function(c) c.Status = CutoffStatus.Processed AndAlso c.LoanDueDate >= row.FirstDate.Value)
             If processed IsNot Nothing Then
                 warnings.Add($"Cutoff {processed.CutoffLabel} is already Processed. Process it again after the import.")
             ElseIf row.FirstDate.Value < options.Today.Date Then

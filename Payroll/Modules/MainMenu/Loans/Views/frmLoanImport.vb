@@ -57,6 +57,7 @@ Public Class frmLoanImport
             .FocusRectStyle = DrawFocusRectStyle.RowFocus
             .RowHeight = 22
         End With
+        BuildPreviewColumns()
 
         UpdateButtons()
     End Sub
@@ -221,7 +222,6 @@ Public Class frmLoanImport
 
         gridPreview.DataSource = Nothing
         gridPreview.DataSource = _read.Rows
-        FormatColumns()
 
         Dim all = LoanImportRules.Totals(_read.Rows)
         Dim errCount = CountOf(LoanImportStatus.Error)
@@ -235,7 +235,11 @@ Public Class frmLoanImport
 
         Dim line2 = $"{CountOf(LoanImportStatus.Ready)} ready, {CountOf(LoanImportStatus.Warning)} with warnings, " &
                     $"{CountOf(LoanImportStatus.Skip)} skipped, {errCount} with errors.  Sheet: {_read.SheetName}."
-        If errCount > 0 Then line2 &= "  Nothing can be imported until the errors are fixed."
+        If errCount > 0 Then
+            Dim unmapped = _mappings.Where(Function(m) String.IsNullOrWhiteSpace(m.LoanCode)).Count()
+            line2 &= If(unmapped > 0, $"  Choose a Loan Code for the {unmapped} red row(s) in the list above.",
+                                      "  Nothing can be imported until the errors are fixed (see Messages).")
+        End If
         If _read.IgnoredRows.Count > 0 Then line2 &= $"  Ignored row(s) without Employee No: {String.Join(", ", _read.IgnoredRows)}."
 
         lblSummary.Text = line1 & Environment.NewLine & line2
@@ -249,40 +253,38 @@ Public Class frmLoanImport
         Return _read.Rows.Where(Function(r) r.Status = status).Count()
     End Function
 
-    Private Sub FormatColumns()
+    ' Tahasang ginagawa ang mga column (hindi auto-generate): sa auto-generate nawala ang Status column sa isang PC.
+    ' Nasa unahan ang Status at Messages para kita agad kung bakit may error.
+    Private Sub BuildPreviewColumns()
         gridviewPreview.BeginUpdate()
         Try
-            For Each c As DevExpress.XtraGrid.Columns.GridColumn In gridviewPreview.Columns
-                c.Visible = False
-            Next
-            Dim idx = 0
-            ShowColumn("RowNo", "Row", 45, idx) : idx += 1
-            ShowColumn("StatusText", "Status", 65, idx) : idx += 1
-            ShowColumn("EmployeeNo", "Employee No", 85, idx) : idx += 1
-            ShowColumn("EmployeeName", "Name", 180, idx) : idx += 1
-            ShowColumn("Description", "Description", 190, idx) : idx += 1
-            ShowColumn("LoanCode", "Loan Code", 85, idx) : idx += 1
-            ShowColumn("Balance", "Balance", 95, idx, "n2") : idx += 1
-            ShowColumn("Deduction", "Per payday", 85, idx, "n2") : idx += 1
-            ShowColumn("Term", "Term (Excel)", 80, idx) : idx += 1
-            ShowColumn("Installments", "Installments", 75, idx) : idx += 1
-            ShowColumn("LastAmount", "Last deduction", 90, idx, "n2") : idx += 1
-            ShowColumn("Frequency", "Frequency", 110, idx) : idx += 1
-            ShowColumn("FirstDate", "First date", 80, idx, Nothing, AppConstants.DisplayDateFormat) : idx += 1
-            ShowColumn("LastDate", "Last date", 80, idx, Nothing, AppConstants.DisplayDateFormat) : idx += 1
-            ShowColumn("Messages", "Messages", 500, idx)
+            gridviewPreview.OptionsBehavior.AutoPopulateColumns = False
+            gridviewPreview.Columns.Clear()
+            AddColumn("RowNo", "Row", 45)
+            AddColumn("StatusText", "Status", 70)
+            AddColumn("EmployeeNo", "Employee No", 85)
+            AddColumn("EmployeeName", "Name", 170)
+            AddColumn("Description", "Description", 190)
+            AddColumn("LoanCode", "Loan Code", 90)
+            AddColumn("Messages", "Messages", 330)
+            AddColumn("Balance", "Balance", 95, "n2")
+            AddColumn("Deduction", "Per payday", 85, "n2")
+            AddColumn("Term", "Term (Excel)", 80)
+            AddColumn("Installments", "Installments", 75)
+            AddColumn("LastAmount", "Last deduction", 90, "n2")
+            AddColumn("Frequency", "Frequency", 110)
+            AddColumn("FirstDate", "First date", 80, Nothing, AppConstants.DisplayDateFormat)
+            AddColumn("LastDate", "Last date", 80, Nothing, AppConstants.DisplayDateFormat)
         Finally
             gridviewPreview.EndUpdate()
         End Try
     End Sub
 
-    Private Sub ShowColumn(field As String, caption As String, width As Integer, index As Integer,
-                           Optional numberFormat As String = Nothing, Optional dateFormat As String = Nothing)
-        Dim c = gridviewPreview.Columns(field)
-        If c Is Nothing Then Return
+    Private Sub AddColumn(field As String, caption As String, width As Integer,
+                          Optional numberFormat As String = Nothing, Optional dateFormat As String = Nothing)
+        Dim c = gridviewPreview.Columns.AddField(field)
         c.Caption = caption
-        c.Visible = True
-        c.VisibleIndex = index
+        c.VisibleIndex = gridviewPreview.Columns.Count - 1
         c.Width = width
         If numberFormat IsNot Nothing Then
             c.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric

@@ -31,7 +31,7 @@ Namespace Loans.Data
              WHERE Status IN @statuses"
 
         Private Const CutoffSql As String =
-            "SELECT CycleType, ISNULL(NULLIF(CutoffLabel, ''), CycleType) AS CutoffLabel, PayDate, Status
+            "SELECT CycleType, ISNULL(NULLIF(CutoffLabel, ''), CycleType) AS CutoffLabel, CutoffStart, CutoffEnd, PayDate, Status
              FROM tblCutoff
              WHERE PayDate IS NOT NULL AND Status IN @statuses"
 
