@@ -224,7 +224,12 @@ Namespace PayrollProcessing.Services
             Dim byId = load.Employees.ToDictionary(Function(x) x.RecordId)
             For Each r In results
                 Dim src As PayrollEmployeeInput = Nothing
-                If byId.TryGetValue(r.Header.RecordId, src) AndAlso src.OtherCycle IsNot Nothing AndAlso src.OtherCycle.HasAny Then
+                ' D14: araw na walang bayad o doble dahil magkaiba ang petsa ng cutoffs ng dalawang pay cycle.
+                If byId.TryGetValue(r.Header.RecordId, src) Then
+                    Dim gapNotice = PayCycleSwitchRules.Check(src.RateHistory, allCutoffs, cutoff)
+                    If gapNotice.Length > 0 Then r.Notices.Insert(0, gapNotice)
+                End If
+                If src IsNot Nothing AndAlso src.OtherCycle IsNot Nothing AndAlso src.OtherCycle.HasAny Then
                     r.Notices.Add("Also paid in another pay cycle this pay month (pay cycle change): SSS, PhilHealth and Pag-IBIG " &
                                   "are limited to once a month; loan installments already deducted there are skipped.")
                 End If
@@ -343,7 +348,31 @@ Namespace PayrollProcessing.Services
             If cutoffs.Count = 0 Then Throw New PayrollInputValidationException("The selected cutoff has no results yet.")
 
             Dim payouts = Await _processRepo.GetPayoutRowsAsync(cutoffs.Select(Function(c) c.CutoffID).ToList())
-            Return PayrollExportBuilder.BuildPlan(kind, cutoffs, payouts)
+            ' D14: 13th month na "Pay together with payroll" sa parehong Pay Date
+            Dim payDates = cutoffs.Select(Function(c) PayrollExportBuilder.EffectivePayDate(c)).Distinct().ToList()
+            Dim extra = Await _processRepo.GetThirteenthMonthPayoutsAsync(payDates)
+            Dim note As String = Nothing
+            Dim leftOut As New List(Of PayrollPayoutRow)()
+            If extra.Count > 0 Then
+                Dim samePayDate = withResults.Where(Function(c) payDates.Contains(PayrollExportBuilder.EffectivePayDate(c))).ToList()
+                Dim others = samePayDate.Where(Function(c) Not cutoffIds.Contains(c.CutoffID)).Select(Function(c) c.CutoffID).ToList()
+                Dim total = extra.Sum(Function(x) x.NetPay)
+                Dim notMine = PayrollExportBuilder.MergeThirteenthMonth(payouts, extra, cutoffs(0).CutoffID, others.Count = 0)
+                If notMine.Count > 0 Then
+                    Dim elsewhere = New HashSet(Of Integer)((Await _processRepo.GetPayoutRowsAsync(others)).Select(Function(p) p.RecordId))
+                    leftOut.AddRange(notMine.Where(Function(x) Not elsewhere.Contains(x.RecordId)))
+                End If
+                note = $"Includes 13th month pay: {total - notMine.Sum(Function(x) x.NetPay):N2}"
+            End If
+
+            Dim plan = PayrollExportBuilder.BuildPlan(kind, cutoffs, payouts)
+            plan.Note = note
+            For Each x In leftOut
+                plan.Skipped.Add(New PayrollExportIssue With {
+                    .EmployeeNo = x.EmployeeNo, .EmployeeName = x.EmployeeName,
+                    .Reason = "13th month only, no payroll in this cutoff (use Group by pay date to include)"})
+            Next
+            Return plan
         End Function
 
         ''' <summary>Company Code (Customer ID ng BDO sa Company Bank settings) at mga batch na nagamit na ngayong araw.</summary>

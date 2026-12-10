@@ -54,6 +54,7 @@ Partial Class frmMain
         aceReportsHR = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceReportsPayslip = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceReportsPayroll = New DevExpress.XtraBars.Navigation.AccordionControlElement()
+        aceReports13thMonth = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceReportsStatutory = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceReportsLoans = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         AccordionControlSeparator2 = New DevExpress.XtraBars.Navigation.AccordionControlSeparator()
@@ -360,7 +361,7 @@ Partial Class frmMain
         ' 
         ' aceHeaderReports
         ' 
-        aceHeaderReports.Elements.AddRange(New DevExpress.XtraBars.Navigation.AccordionControlElement() {aceReportsHR, aceReportsPayslip, aceReportsPayroll, aceReportsStatutory, aceReportsLoans, AccordionControlSeparator2, aceReportsAlphalist, aceReportsCustom})
+        aceHeaderReports.Elements.AddRange(New DevExpress.XtraBars.Navigation.AccordionControlElement() {aceReportsHR, aceReportsPayslip, aceReportsPayroll, aceReports13thMonth, aceReportsStatutory, aceReportsLoans, AccordionControlSeparator2, aceReportsAlphalist, aceReportsCustom})
         aceHeaderReports.Expanded = True
         aceHeaderReports.ImageOptions.SvgImage = CType(resources.GetObject("aceHeaderReports.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceHeaderReports.ImageOptions.SvgImageSize = New Size(27, 27)
@@ -393,6 +394,15 @@ Partial Class frmMain
         aceReportsPayroll.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
         aceReportsPayroll.Tag = "reports_Payroll"
         aceReportsPayroll.Text = "Payroll Register"
+        ' 
+        ' aceReports13thMonth
+        ' 
+        aceReports13thMonth.ImageOptions.SvgImage = CType(resources.GetObject("aceReportsPayslip.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
+        aceReports13thMonth.ImageOptions.SvgImageSize = New Size(16, 16)
+        aceReports13thMonth.Name = "aceReports13thMonth"
+        aceReports13thMonth.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
+        aceReports13thMonth.Tag = "reports_13thMonth"
+        aceReports13thMonth.Text = "13th Month Pay"
         ' 
         ' aceReportsStatutory
         ' 
@@ -787,6 +797,7 @@ Partial Class frmMain
     Friend WithEvents aceHeaderReports As DevExpress.XtraBars.Navigation.AccordionControlElement
     Friend WithEvents aceReportsHR As DevExpress.XtraBars.Navigation.AccordionControlElement
     Friend WithEvents aceReportsPayslip As DevExpress.XtraBars.Navigation.AccordionControlElement
+    Friend WithEvents aceReports13thMonth As DevExpress.XtraBars.Navigation.AccordionControlElement
     Friend WithEvents aceReportsPayroll As DevExpress.XtraBars.Navigation.AccordionControlElement
     Friend WithEvents aceReportsStatutory As DevExpress.XtraBars.Navigation.AccordionControlElement
     Friend WithEvents aceReportsLoans As DevExpress.XtraBars.Navigation.AccordionControlElement

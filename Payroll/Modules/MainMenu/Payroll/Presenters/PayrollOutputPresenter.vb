@@ -78,6 +78,7 @@ Namespace PayrollProcessing.Presenters
 
                 _view.ShowMessage($"Saved: {path}" & Environment.NewLine &
                                   $"Employees: {plan.Rows.Count}    Total: {plan.TotalAmount:N2}" &
+                                  If(String.IsNullOrEmpty(plan.Note), "", Environment.NewLine & plan.Note) &
                                   If(plan.Skipped.Count > 0, Environment.NewLine & $"Skipped: {plan.Skipped.Count}", ""))
             Catch ex As PayrollInputValidationException
                 _view.ShowError(ex.Message)

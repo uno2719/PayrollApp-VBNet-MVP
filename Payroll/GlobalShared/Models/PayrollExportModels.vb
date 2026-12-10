@@ -72,6 +72,8 @@ Namespace GlobalShared.Models
         Public Property Rows As List(Of PayrollPayoutRow) = New List(Of PayrollPayoutRow)()
         Public Property Skipped As List(Of PayrollExportIssue) = New List(Of PayrollExportIssue)()
         Public Property SuggestedFileName As String
+        ''' <summary>D14: paalala sa user (hal. kasama ang 13th month). Blangko kung wala.</summary>
+        Public Property Note As String
         Public Property FileFilter As String
         Public Property DefaultExt As String
 

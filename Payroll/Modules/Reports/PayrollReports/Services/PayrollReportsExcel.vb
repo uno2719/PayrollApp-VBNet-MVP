@@ -780,8 +780,8 @@ Namespace PayrollReports.Services
                 ws.Cell(r, 1).Style.Font.SetFontColor(XLColor.Red)
                 r += 1
             End If
-            ws.Cell(r, 1).Value = "Notes: Total Compensation = Gross pay less taxable late/absent deductions. The P90,000 ceiling for 13th month " &
-                                  "and other benefits is not applied yet (coming with 13th Month). De minimis = Compensation codes marked De minimis."
+            ws.Cell(r, 1).Value = "Notes: Total Compensation = Gross pay less taxable late/absent deductions. 13th month = Posted releases with a Pay Date in " &
+                                  "this period (non-taxable up to the Bonus Ceiling). De minimis = Compensation codes marked De minimis."
             ws.Cell(r, 1).Style.Font.SetFontColor(XLColor.Gray).Font.SetItalic()
 
             ws.Column(1).Width = 90

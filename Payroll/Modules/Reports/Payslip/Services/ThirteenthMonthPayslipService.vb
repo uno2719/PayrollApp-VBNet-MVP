@@ -33,6 +33,12 @@ Namespace Payslips.Services
 
         Public Async Function LoadAsync(filePath As String, payYear As Integer) As Task(Of ThirteenthMonthExcel.ReadResult)
             Dim res = Await Task.Run(Function() ThirteenthMonthExcel.Read(filePath))
+            Await MatchAsync(res.Rows, payYear)
+            Return res
+        End Function
+
+        ''' <summary>Itinutugma ang mga row sa tblEmployee (galing sa Excel, o sa Posted na release ng Reports > 13th Month Pay).</summary>
+        Public Async Function MatchAsync(rows As IList(Of ThirteenthMonthRow), payYear As Integer) As Task
             Dim employees = Await _repo.GetEmployeesAsync()
 
             ' Exact (case-insensitive) muna; kapag wala, walang leading zeros (hal. "00123" vs "123").
@@ -47,7 +53,7 @@ Namespace Payslips.Services
             Next
 
             Dim seen As New Dictionary(Of Integer, Integer)()   ' RecordId -> unang Excel row
-            For Each row In res.Rows
+            For Each row In rows
                 Dim info As ThirteenthMonthEmployeeInfo = Nothing
                 If Not exact.TryGetValue(row.EmployeeNo, info) Then loose.TryGetValue(StripZeros(row.EmployeeNo), info)
 
@@ -80,14 +86,12 @@ Namespace Payslips.Services
                 If row.ComputedNet <= 0D Then AddProblem(row, "Net is zero or negative")
             Next
 
-            Await ApplyEmailStatusAsync(res.Rows, payYear)
+            Await ApplyEmailStatusAsync(rows, payYear)
 
             ' Default na naka-check: OK, may email, at hindi pa naipadala nang matagumpay ngayong taon.
-            For Each row In res.Rows
+            For Each row In rows
                 row.Selected = row.IsOk AndAlso row.HasEmail AndAlso Not row.LastEmailSuccess.GetValueOrDefault()
             Next
-
-            Return res
         End Function
 
         Public Async Function ApplyEmailStatusAsync(rows As IList(Of ThirteenthMonthRow), payYear As Integer) As Task

@@ -267,6 +267,8 @@ Namespace GlobalShared.Models
         Public Property Headers As List(Of PayrollResultModel) = New List(Of PayrollResultModel)()
         Public Property Employees As List(Of ReportEmployeeInfo) = New List(Of ReportEmployeeInfo)()
         Public Property Company As ReportCompanyInfo = New ReportCompanyInfo()
+        ''' <summary>D14: Posted na 13th month na ang Pay Date ay nasa buwan (Tax lang ang apektado).</summary>
+        Public Property ThirteenthMonth As List(Of ThirteenthMonthTaxRow) = New List(Of ThirteenthMonthTaxRow)()
     End Class
 
     ''' <summary>
@@ -424,6 +426,8 @@ Namespace GlobalShared.Models
         Public Property Lines As List(Of PayrollResultLineModel) = New List(Of PayrollResultLineModel)()
         Public Property Employees As List(Of ReportEmployeeInfo) = New List(Of ReportEmployeeInfo)()
         Public Property Company As ReportCompanyInfo = New ReportCompanyInfo()
+        ''' <summary>D14: Posted na 13th month na ang Pay Date ay nasa mga buwang sakop.</summary>
+        Public Property ThirteenthMonth As List(Of ThirteenthMonthTaxRow) = New List(Of ThirteenthMonthTaxRow)()
         ''' <summary>Mga Compensation code na naka-check ang "De minimis".</summary>
         Public Property DeminimisCodes As HashSet(Of String) = New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
     End Class

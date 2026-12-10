@@ -49,11 +49,42 @@ Public Class frmThirteenthMonthPayslip
         }
     End Function
 
-    Protected Overrides Sub OnLoad(e As EventArgs)
+    ' D14: mga row mula sa Posted na release (Reports > 13th Month Pay). Nothing = Excel ang gagamitin.
+    Private _releaseRows As List(Of ThirteenthMonthRow)
+    Private _releaseTitle As String
+
+    ''' <summary>D14: tawagin BAGO ang ShowDialog. Galing sa app ang mga halaga; pwede pa rin ang Load Excel.</summary>
+    Public Sub UseRelease(payYear As Integer, payDate As Date, title As String, rows As List(Of ThirteenthMonthRow))
+        spnYear.EditValue = CDec(payYear)
+        dtPayDate.EditValue = payDate
+        chkProrated.Checked = False
+        _releaseTitle = title
+        _releaseRows = rows
+    End Sub
+
+    Protected Overrides Async Sub OnLoad(e As EventArgs)
         MyBase.OnLoad(e)
         BuildGridColumns()
         UpdateState()
+        If _releaseRows IsNot Nothing Then Await RunAsync(Function() LoadReleaseAsync())
     End Sub
+
+    Private Async Function LoadReleaseAsync() As Task
+        SetBusy(True)
+        Try
+            Await _service.MatchAsync(_releaseRows, CInt(spnYear.Value))
+            _filePath = _releaseTitle
+            _rows = _releaseRows
+            txtFile.Text = _releaseTitle
+            gridControl.DataSource = _rows
+            gridView.BestFitColumns()
+            Dim problems = _rows.Where(Function(r) Not r.IsOk).Count()
+            lblSummary.Text = $"{_releaseTitle} (posted): {_rows.Count} employees" & If(problems > 0, $"  |  {problems} with problems (red)", "")
+            lblSummary.Appearance.ForeColor = If(problems > 0, Color.Firebrick, Color.SeaGreen)
+        Finally
+            SetBusy(False)
+        End Try
+    End Function
 
 #Region "Grid"
 

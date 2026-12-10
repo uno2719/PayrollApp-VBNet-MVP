@@ -60,6 +60,9 @@ Namespace PayrollProcessing.Data
         ''' <summary>Mga pangalan ng BDO Direct file sa export log na nagsisimula sa prefix (para malaman ang mga batch na nagamit na).</summary>
         Function GetBdoDirectFileNamesAsync(prefix As String) As Task(Of List(Of String))
 
+        ''' <summary>D14: Posted na 13th month na "Pay together with payroll" sa mga pay date na ito.</summary>
+        Function GetThirteenthMonthPayoutsAsync(payDates As IList(Of Date)) As Task(Of List(Of ThirteenthMonthPayoutRow))
+
     End Interface
 
 End Namespace

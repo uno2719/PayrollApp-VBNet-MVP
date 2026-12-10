@@ -53,6 +53,9 @@ Imports Payroll.StatutorySettings.Presenters
 Imports Payroll.StatutorySettings.Services
 Imports Payroll.Themes.Presenters
 Imports Payroll.Themes.Services
+Imports Payroll.ThirteenthMonthPay.Data
+Imports Payroll.ThirteenthMonthPay.Presenters
+Imports Payroll.ThirteenthMonthPay.Services
 Imports Payroll.Users.Presenters
 Imports Payroll.Users.Services
 Imports Payroll.Users.Views
@@ -721,6 +724,37 @@ Public Class AppComposition
         Dim service As New PayrollReportsService(New PayrollReportsRepository())
         Dim view As New ucWithholdingTax()
         Dim presenter As New WithholdingTaxPresenter(view, service)
+        view.SetPresenter(presenter)
+
+        Return view
+
+    End Function
+
+    ' D14: Reports > 13th Month Pay (compute / post / bank file / register).
+    Public Shared Function BuildThirteenthMonthPayView() As ucThirteenthMonthPay
+
+        ' Para sa BDO batch naming lang ang Payroll service (iisa ang bilang ng batch kada araw).
+        Dim payrollService As New PayrollProcessService(
+            New PayrollProcessRepository(),
+            New CutoffRepository(),
+            New PayCycleRepository(),
+            New GeneralSettingsRepository(),
+            New CompensationRepository(),
+            New PayrollRateEntryRepository(),
+            New PayrollFlaggedEntryRepository(),
+            New StatutorySettingsRepository(),
+            New IncomeTaxTableRepository(),
+            New StatutoryScheduleRepository())
+
+        Dim service As New ThirteenthMonthPayService(
+            New ThirteenthMonthPayRepository(),
+            New GeneralSettingsRepository(),
+            New PayCycleRepository(),
+            New IncomeTaxTableRepository(),
+            payrollService)
+
+        Dim view As New ucThirteenthMonthPay()
+        Dim presenter As New ThirteenthMonthPayPresenter(view, service)
         view.SetPresenter(presenter)
 
         Return view

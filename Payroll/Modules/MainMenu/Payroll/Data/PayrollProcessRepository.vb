@@ -578,8 +578,29 @@ Namespace PayrollProcessing.Data
 
             Using conn = GetConnection()
                 Dim rows = Await conn.QueryAsync(Of String)(
-                    "SELECT DISTINCT FileName FROM tblPayrollExportLog WHERE Format = @format AND FileName LIKE @pattern",
+                    "SELECT FileName FROM tblPayrollExportLog WHERE Format = @format AND FileName LIKE @pattern
+                     UNION
+                     SELECT FileName FROM tbl13thMonthExportLog WHERE Format = @format AND FileName LIKE @pattern",
                     New With {.format = ExportFormat.BdoDirect, .pattern = prefix & "%"})
+                Return rows.ToList()
+            End Using
+        End Function
+
+        ' D14: kasama sa bank file ng payroll (parehong Pay Date)
+        Public Async Function GetThirteenthMonthPayoutsAsync(payDates As IList(Of Date)) As Task(Of List(Of ThirteenthMonthPayoutRow)) _
+            Implements IPayrollProcessRepository.GetThirteenthMonthPayoutsAsync
+
+            Using conn = GetConnection()
+                Dim rows = Await conn.QueryAsync(Of ThirteenthMonthPayoutRow)(
+                    "SELECT r.PayDate, x.RecordId, x.EmployeeNo, x.EmployeeName, x.NetPay,
+                            ee.PayBy, ee.BankId, b.BankCode, ISNULL(b.BankName, ee.BankName) AS BankName, ee.BankAccount
+                     FROM tbl13thMonthResult x
+                          INNER JOIN tbl13thMonthRelease r ON r.ReleaseId = x.ReleaseId
+                          LEFT JOIN tblEmployeeEarnings ee ON ee.RecordId = x.RecordId
+                          LEFT JOIN tblBank b ON b.BankId = ee.BankId
+                     WHERE r.Status = 1 AND r.PayWithPayroll = 1 AND x.IsIncluded = 1 AND x.NetPay > 0
+                       AND r.PayDate IN @payDates
+                     ORDER BY x.EmployeeName, x.EmployeeNo", New With {.payDates = payDates})
                 Return rows.ToList()
             End Using
         End Function

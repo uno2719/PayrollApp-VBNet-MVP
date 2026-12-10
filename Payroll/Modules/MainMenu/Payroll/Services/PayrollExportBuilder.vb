@@ -156,6 +156,28 @@ Namespace PayrollProcessing.Services
             Return plan
         End Function
 
+        ''' <summary>
+        ''' D14: idinadagdag ang 13th month (PayWithPayroll) sa Net Pay ng empleyado sa payroll ng parehong pay date - iisang credit lang.
+        ''' Ang walang payroll dito ay nagiging bagong row LANG kapag buong pay date ang ine-export; kung hindi, ibinabalik sila.
+        ''' </summary>
+        Public Function MergeThirteenthMonth(payouts As List(Of PayrollPayoutRow), extra As IEnumerable(Of ThirteenthMonthPayoutRow),
+                                             newRowCutoffId As Integer, wholePayDate As Boolean) As List(Of ThirteenthMonthPayoutRow)
+            Dim left As New List(Of ThirteenthMonthPayoutRow)()
+            For Each x In extra
+                Dim id = x.RecordId
+                Dim row = payouts.FirstOrDefault(Function(p) p.RecordId = id)
+                If row IsNot Nothing Then
+                    row.NetPay += x.NetPay
+                ElseIf wholePayDate Then
+                    x.CutoffID = newRowCutoffId
+                    payouts.Add(x)
+                Else
+                    left.Add(x)
+                End If
+            Next
+            Return left
+        End Function
+
         Private Function SafeFileName(value As String) As String
             Dim sb As New StringBuilder()
             Dim bad = Path.GetInvalidFileNameChars()

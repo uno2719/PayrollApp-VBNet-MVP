@@ -106,6 +106,22 @@ Namespace PayrollReports.Services
                 If tx.GrossPay <> 0D OrElse tx.WithholdingTax <> 0D Then report.Tax.Add(tx)
             Next
 
+            ' D14: Posted na 13th month -> Tax lang
+            For Each t In source.ThirteenthMonth
+                Dim id = t.RecordId
+                Dim tx = report.Tax.FirstOrDefault(Function(x) x.RecordId = id)
+                If tx Is Nothing Then
+                    Dim e As ReportEmployeeInfo = Nothing
+                    empById.TryGetValue(id, e)
+                    tx = NewRow(id, New PayrollResultModel With {.EmployeeNo = t.EmployeeNo, .EmployeeName = t.EmployeeName}, e, 0, e?.TIN)
+                    tx.IsMinimumWage = t.IsMinimumWage
+                    report.Tax.Add(tx)
+                End If
+                tx.GrossPay += t.Amount
+                tx.TaxableIncome += t.Taxable
+                tx.WithholdingTax += t.Tax
+            Next
+
             Sort(report.Sss) : Sort(report.PhilHealth) : Sort(report.PagIbig) : Sort(report.Tax)
             Return report
         End Function

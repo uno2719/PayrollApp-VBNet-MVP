@@ -19,7 +19,7 @@ Namespace Payslips.Services
         ' Mga katanggap-tanggap na header (normalized: lowercase, letters/digits lang).
         Private ReadOnly EmpNoNames As String() = {"employeeno", "employeenumber", "employeeid", "empno", "empid", "idno"}
         Private ReadOnly NameNames As String() = {"fullname", "employeename", "name"}
-        Private ReadOnly ThirteenthNames As String() = {"13thmonthpay", "13thmonth", "thirteenthmonthpay", "thirteenthmonth", "13thmonthamount"}
+        Private ReadOnly ThirteenthNames As String() = {"13thmonthpay", "13thmonth", "thirteenthmonthpay", "thirteenthmonth", "13thmonthamount", "gross13thmonthpay", "gross13thmonth", "gross13th"}
         Private ReadOnly TaxNames As String() = {"withholdingtax", "wtax", "wht", "tax", "withholding"}
         Private ReadOnly LwopNames As String() = {"lwop", "leavewithoutpay"}
         Private ReadOnly NetNames As String() = {"netamount", "netpay", "net", "netamt"}

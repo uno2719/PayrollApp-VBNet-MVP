@@ -19,7 +19,7 @@ Namespace PayrollReports.Services
     '''   Taxable             = tblPayrollResult.TaxableIncome (ang ginamit sa tax)
     '''   Tax withheld        = tblPayrollResult.WithholdingTax
     ''' Ang Difference (Compensation - Non-taxable - Taxable) ay dapat 0; may laman = i-check.
-    ''' Paalala: ang 90k ceiling ng 13th month at iba pang benefits ay hindi pa kinukuwenta (D14).
+    ''' D14: kasama ang Posted na 13th month (hanggang sa ceiling = non-taxable; ang lampas = taxable).
     ''' </summary>
     Public NotInheritable Class WithholdingTaxBuilder
 
@@ -90,6 +90,25 @@ Namespace PayrollReports.Services
                 Next
 
                 If row.Compensation <> 0D OrElse row.TaxWithheld <> 0D Then report.Rows.Add(row)
+            Next
+
+            ' D14: Posted na 13th month (may sariling Pay Date, hindi bahagi ng cutoff)
+            For Each t In source.ThirteenthMonth
+                Dim id = t.RecordId
+                Dim row = report.Rows.FirstOrDefault(Function(x) x.RecordId = id)
+                If row Is Nothing Then
+                    Dim e As ReportEmployeeInfo = Nothing
+                    empById.TryGetValue(id, e)
+                    row = New WithholdingTaxRow With {.RecordId = id, .EmployeeNo = t.EmployeeNo, .IsMinimumWage = t.IsMinimumWage,
+                                                      .LastName = If(e Is Nothing, t.EmployeeName, e.LastName),
+                                                      .FirstName = e?.FirstName, .MiddleName = e?.MiddleName, .Suffix = e?.Suffix,
+                                                      .Tin = If(e?.TIN, "").Trim(), .DepartmentName = e?.DepartmentName}
+                    report.Rows.Add(row)
+                End If
+                row.Compensation += t.Amount
+                row.ThirteenthMonthBenefits += t.NonTaxable
+                row.TaxableCompensation += t.Taxable
+                row.TaxWithheld += t.Tax
             Next
 
             Dim sorted = report.Rows.OrderBy(Function(r) If(r.LastName, ""), StringComparer.OrdinalIgnoreCase).

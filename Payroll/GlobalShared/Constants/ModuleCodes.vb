@@ -74,6 +74,8 @@ Namespace GlobalShared.Constants
         Public Const Reports_Statutory As String = "reports_Statutory"
         Public Const Reports_Loans As String = "reports_Loans"
         Public Const Reports_Alphalist As String = "reports_Alphalist"
+        ' D14: Reports > 13th Month Pay
+        Public Const Reports_13thMonth As String = "reports_13thMonth"
 
         ' ========================================================
         ' ALWAYS-ALLOWED

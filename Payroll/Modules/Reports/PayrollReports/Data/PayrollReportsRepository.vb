@@ -39,6 +39,42 @@ Namespace PayrollReports.Data
                   LEFT JOIN tblEmployeeStatutory st ON st.RecordId = e.RecordId
              WHERE e.RecordId IN (SELECT DISTINCT r.RecordId FROM tblPayrollResult r WHERE r.CutoffID IN @cutoffIds)"
 
+        ' D14: Posted na 13th month ayon sa buwan ng Pay Date (YYYYMM)
+        Private Const ThirteenthMonthSql As String =
+            "SELECT x.RecordId, MAX(x.EmployeeNo) AS EmployeeNo, MAX(x.EmployeeName) AS EmployeeName,
+                    CAST(MAX(CAST(x.IsMinimumWage AS INT)) AS BIT) AS IsMinimumWage,
+                    SUM(x.Gross - x.Lwop - x.Late) AS Amount, SUM(x.NonTaxable) AS NonTaxable,
+                    SUM(x.Taxable) AS Taxable, SUM(x.Tax) AS Tax
+             FROM tbl13thMonthResult x
+                  INNER JOIN tbl13thMonthRelease r ON r.ReleaseId = x.ReleaseId
+             WHERE r.Status = 1 AND x.IsIncluded = 1
+               AND (YEAR(r.PayDate) * 100 + MONTH(r.PayDate)) IN @keys
+             GROUP BY x.RecordId"
+
+        Private Const EmployeeInfoByIdSql As String =
+            "SELECT e.RecordId, e.LastName, e.FirstName, e.MiddleName, e.Suffix,
+                    d.DepartmentName, b.BranchName, p.PositionName,
+                    st.SSSNo, st.PhilHealthNo, st.PagIBIGNo, st.TIN
+             FROM tblEmployee e
+                  LEFT JOIN tblEmployeeEmployment em ON em.RecordId = e.RecordId
+                  LEFT JOIN tblDepartment d ON d.DepartmentId = em.DepartmentId
+                  LEFT JOIN tblBranch b ON b.BranchId = em.BranchId
+                  LEFT JOIN tblPosition p ON p.PositionId = em.PositionId
+                  LEFT JOIN tblEmployeeStatutory st ON st.RecordId = e.RecordId
+             WHERE e.RecordId IN @ids"
+
+        Private Shared Async Function LoadThirteenthMonthAsync(conn As System.Data.IDbConnection, monthKeys As List(Of Integer),
+                                                              employees As List(Of ReportEmployeeInfo)) As Task(Of List(Of ThirteenthMonthTaxRow))
+            If monthKeys.Count = 0 Then Return New List(Of ThirteenthMonthTaxRow)()
+            Dim rows = (Await conn.QueryAsync(Of ThirteenthMonthTaxRow)(ThirteenthMonthSql, New With {.keys = monthKeys})).ToList()
+            Dim known = New HashSet(Of Integer)(employees.Select(Function(e) e.RecordId))
+            Dim missing = rows.Select(Function(r) r.RecordId).Where(Function(id) Not known.Contains(id)).ToList()
+            If missing.Count > 0 Then
+                employees.AddRange(Await conn.QueryAsync(Of ReportEmployeeInfo)(EmployeeInfoByIdSql, New With {.ids = missing}))
+            End If
+            Return rows
+        End Function
+
         Private Const CompanySql As String =
             "SELECT TOP 1 CompanyName, Address1, Address2, Address3, PostCode
              FROM tblCompany
@@ -127,6 +163,7 @@ Namespace PayrollReports.Data
                 src.Headers = (Await conn.QueryAsync(Of PayrollResultModel)(
                     "SELECT * FROM tblPayrollResult WHERE CutoffID IN @ids", New With {ids})).ToList()
                 src.Employees = (Await conn.QueryAsync(Of ReportEmployeeInfo)(EmployeeInfoSql, New With {.cutoffIds = ids})).ToList()
+                src.ThirteenthMonth = Await LoadThirteenthMonthAsync(conn, New List(Of Integer) From {month.MonthKey}, src.Employees)
             End Using
 
             Return src
@@ -150,6 +187,7 @@ Namespace PayrollReports.Data
                 src.Lines = (Await conn.QueryAsync(Of PayrollResultLineModel)(
                     "SELECT * FROM tblPayrollResultLine WHERE CutoffID IN @ids ORDER BY ResultId, SeqNo", New With {ids})).ToList()
                 src.Employees = (Await conn.QueryAsync(Of ReportEmployeeInfo)(EmployeeInfoSql, New With {.cutoffIds = ids})).ToList()
+                src.ThirteenthMonth = Await LoadThirteenthMonthAsync(conn, src.Months.Select(Function(m) m.MonthKey).Distinct().ToList(), src.Employees)
                 src.DeminimisCodes = New HashSet(Of String)(
                     Await conn.QueryAsync(Of String)("SELECT Code FROM tblCompensation WHERE DeminimisFlag = 1"),
                     StringComparer.OrdinalIgnoreCase)
