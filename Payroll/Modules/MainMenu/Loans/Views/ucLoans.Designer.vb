@@ -21,6 +21,7 @@ Partial Class ucLoans
         Dim btnImg4 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         Dim btnImg5 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         Dim btnImg6 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim btnImg7 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
 
         PanelControl1 = New DevExpress.XtraEditors.PanelControl()
         lblTabPageTitle = New DevExpress.XtraEditors.LabelControl()
@@ -163,7 +164,7 @@ Partial Class ucLoans
         ' 
         ' wbpMainCommands
         ' 
-        ' Index: 0=sep 1=New 2=Edit 3=Delete 4=sep 5=Details 6=Toggle 7=sep 8=Refresh 9=sep
+        ' Index: 0=sep 1=New 2=Edit 3=Delete 4=sep 5=Details 6=Toggle 7=sep 8=Import 9=Refresh 10=sep
         ' Ang Details at Toggle ay walang image - idagdag mo na lang kung
         ' may bagay na icon ka sa Resources.
         ' 
@@ -181,15 +182,16 @@ Partial Class ucLoans
             New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Details", True, btnImg4, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "View Loan Details and Deduction History", -1, True, Nothing, True, False, True, "Details", -1, False),
             New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Set Inactive", True, btnImg5, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Activate / Deactivate Selected Loan", -1, True, Nothing, True, False, True, "Toggle", -1, False),
             New DevExpress.XtraBars.Docking2010.WindowsUISeparator(),
+            New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Import", True, btnImg7, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Import Loan Balances from Excel", -1, True, Nothing, True, False, True, "Import", -1, False),
             New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Refresh", True, btnImg6, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Reload from Database", -1, True, Nothing, True, False, True, "Refresh", -1, False),
             New DevExpress.XtraBars.Docking2010.WindowsUISeparator()})
         wbpMainCommands.ContentAlignment = ContentAlignment.MiddleRight
         wbpMainCommands.Dock = DockStyle.Right
         wbpMainCommands.Font = New Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-        wbpMainCommands.Location = New Point(500, 4)
+        wbpMainCommands.Location = New Point(408, 4)
         wbpMainCommands.Margin = New Padding(1)
         wbpMainCommands.Name = "wbpMainCommands"
-        wbpMainCommands.Size = New Size(688, 62)
+        wbpMainCommands.Size = New Size(780, 62)
         wbpMainCommands.TabIndex = 0
         wbpMainCommands.Text = "Commands"
         ' 

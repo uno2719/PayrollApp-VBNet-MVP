@@ -30,13 +30,14 @@ Public Class ucLoans
     Private _isEditing As Boolean = False
 
     ' Button indexes sa wbpMainCommands
-    ' (0=sep 1=New 2=Edit 3=Delete 4=sep 5=Details 6=Toggle 7=sep 8=Refresh 9=sep)
+    ' (0=sep 1=New 2=Edit 3=Delete 4=sep 5=Details 6=Toggle 7=sep 8=Import 9=Refresh 10=sep)
     Private Const BTN_NEW As Integer = 1
     Private Const BTN_EDIT As Integer = 2
     Private Const BTN_DELETE As Integer = 3
     Private Const BTN_DETAILS As Integer = 5
     Private Const BTN_TOGGLE As Integer = 6
-    Private Const BTN_REFRESH As Integer = 8
+    Private Const BTN_IMPORT As Integer = 8
+    Private Const BTN_REFRESH As Integer = 9
 
     Public Sub SetPresenter(presenter As EmployeeLoanPresenter)
         _presenter = presenter
@@ -473,6 +474,7 @@ Public Class ucLoans
 
         wbpMainCommands.Buttons.Item(BTN_DELETE).Properties.Enabled = Not isEditable
         wbpMainCommands.Buttons.Item(BTN_REFRESH).Properties.Enabled = Not isEditable
+        wbpMainCommands.Buttons.Item(BTN_IMPORT).Properties.Enabled = Not isEditable AndAlso HasEditAccess
 
     End Sub
 
@@ -897,6 +899,18 @@ Public Class ucLoans
                     If confirmToggle = DialogResult.Yes Then
                         Await _presenter.ToggleStatusAsync()
                     End If
+
+                Case "Import"
+                    If _isEditing Then Return
+
+                    Dim imported As Integer
+                    Using dlg As New frmLoanImport()
+                        dlg.ShowDialog(FindForm())
+                        imported = dlg.ImportedCount
+                    End Using
+
+                    ' Pareho ng pagkasara ng Details: i-refresh ang loans ng napiling empleyado.
+                    If imported > 0 Then Await _presenter.ReloadAfterDetailsChangeAsync()
 
                 Case "Refresh"
                     If _isEditing Then Return

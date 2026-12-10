@@ -177,7 +177,8 @@ Namespace Loans.Data
         ' ========================================================
         ' Iisang INSERT para sa ordinaryong Save at sa Save na may Offset (SaveWithOffsetAsync), para hindi
         ' magkaiba ang dalawa kapag may bagong column.
-        Private Shared ReadOnly InsertLoanSql As String = $"
+        ' D16: Friend - ginagamit din ng LoanImportRepository (iisang INSERT para sa lahat ng paraan ng pag-save).
+        Friend Shared ReadOnly InsertLoanSql As String = $"
                 INSERT INTO {LoanTable}
                     (EmployeeRecordId, LoanCode, InputDate, LoanStartDate,
                      Frequency, AmortizationMethod, InterestMethod, InterestRate, Terms,
@@ -196,7 +197,7 @@ Namespace Loans.Data
 
         ' PAALALA: may leading dot ang mga pinangalanang member (.UserName = ...) - kung wala, hindi sila
         ' nagiging parameter at "Must declare scalar variable" ang lalabas sa runtime.
-        Private Shared Function InsertLoanParams(item As EmployeeLoanModel, userName As String) As Object
+        Friend Shared Function InsertLoanParams(item As EmployeeLoanModel, userName As String) As Object
             Return New With {
                 item.EmployeeRecordId, item.LoanCode, item.InputDate, item.LoanStartDate,
                 item.Frequency, item.AmortizationMethod, item.InterestMethod,
@@ -872,8 +873,8 @@ Namespace Loans.Data
 
         End Function
 
-        ' Ginagamit ng SaveWithOffsetAsync (pareho ang INSERT ng ReplaceScheduleAsync).
-        Private Shared Async Function InsertScheduleRowsAsync(conn As SqlConnection, tran As SqlTransaction, loanId As Integer,
+        ' Ginagamit ng SaveWithOffsetAsync at ng LoanImportRepository (pareho ang INSERT ng ReplaceScheduleAsync).
+        Friend Shared Async Function InsertScheduleRowsAsync(conn As SqlConnection, tran As SqlTransaction, loanId As Integer,
                                                               schedule As List(Of EmployeeLoanScheduleModel),
                                                               userName As String) As Task
 

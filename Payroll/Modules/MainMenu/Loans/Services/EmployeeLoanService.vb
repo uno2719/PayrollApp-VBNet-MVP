@@ -156,8 +156,15 @@ Namespace Loans.Services
                 Return result
             End If
 
-            item.PrincipalAmortization = RoundMoney(item.PrincipalAmount / item.Terms)
-            item.InterestAmortization = RoundMoney(item.InterestAmount / item.Terms)
+            If IsBasedOnAmort(item) Then
+                ' D16: ang hulog mismo ang alam natin, kaya ITO ang hinahati (hindi Principal / Terms).
+                Dim regular = Math.Min(RoundMoney(item.TotalAmortization), item.TotalLoanAmount)
+                item.InterestAmortization = RoundMoney(item.InterestAmount * regular / item.TotalLoanAmount)
+                item.PrincipalAmortization = regular - item.InterestAmortization
+            Else
+                item.PrincipalAmortization = RoundMoney(item.PrincipalAmount / item.Terms)
+                item.InterestAmortization = RoundMoney(item.InterestAmount / item.Terms)
+            End If
 
             result.IsComplete = True
             Return result
@@ -356,9 +363,44 @@ Namespace Loans.Services
 
                 Next
 
+            ElseIf IsBasedOnAmort(item) AndAlso item.TotalAmortization > 0D Then
+
+                ' --- STRAIGHT LINE + BASED ON AMORT (D16 fix) ---
+                ' Bawat hulog = ang mismong Total Amortization; ang tira lang ang nasa huli.
+                '   Hal. 10,000 balanse, 1,500 hulog -> 1,500 x 6 + 1,000.
+                '   (Dati: Principal / Terms = 1,428.57 x 6 + 1,428.58 - mali, hindi iyon ang tinype na hulog.)
+                ' Ang interes ay hinahati ayon sa laki ng hulog (cumulative), kaya hindi ito lalampas sa huling
+                ' maliit na hulog at laging tugma ang kabuuan ng principal at interes.
+                Dim total As Decimal = item.PrincipalAmount + item.InterestAmount
+                Dim regular As Decimal = RoundMoney(item.TotalAmortization)
+                Dim paid As Decimal = 0D
+                Dim paidInterest As Decimal = 0D
+
+                For n = 1 To terms
+
+                    Dim remaining As Decimal = total - paid
+                    If remaining <= 0D Then Exit For
+
+                    Dim amountDue As Decimal = If(n = terms, remaining, Math.Min(regular, remaining))
+                    paid += amountDue
+
+                    Dim interestToDate As Decimal = If(paid >= total, item.InterestAmount,
+                                                       RoundMoney(item.InterestAmount * paid / total))
+                    Dim interestDue As Decimal = interestToDate - paidInterest
+                    paidInterest = interestToDate
+
+                    list.Add(New EmployeeLoanScheduleModel With {
+                        .InstallmentNo = n,
+                        .PrincipalDue = amountDue - interestDue,
+                        .InterestDue = interestDue,
+                        .AmountDue = amountDue
+                    })
+
+                Next
+
             Else
 
-                ' --- STRAIGHT LINE: pantay-pantay, tira sa huli ---
+                ' --- STRAIGHT LINE + BASED ON TERM: pantay-pantay, tira sa huli ---
                 Dim runningPrincipal As Decimal = 0D
                 Dim runningInterest As Decimal = 0D
 
@@ -1112,6 +1154,10 @@ Namespace Loans.Services
                 Return rate / PeriodsPerYear(item)
             End If
             Return rate
+        End Function
+
+        Private Shared Function IsBasedOnAmort(item As EmployeeLoanModel) As Boolean
+            Return String.Equals(item.AmortizationMethod, LoanAmortizationMethod.BasedOnAmort, StringComparison.OrdinalIgnoreCase)
         End Function
 
         Friend Shared Function IsEveryCyclePerMonth(item As EmployeeLoanModel) As Boolean
