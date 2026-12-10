@@ -16,6 +16,15 @@ Namespace PayrollReports.Services
         Function ExportRemittanceAsync(report As RemittanceReport, path As String) As Task
         Function RemittanceFileName(report As RemittanceReport) As String
 
+        ' ---- Withholding Tax on Compensation (D15) ----
+        Function BuildWithholdingTaxAsync(allMonths As IList(Of RemittanceMonthModel), selected As RemittanceMonthModel,
+                                          options As WithholdingTaxOptions) As Task(Of WithholdingTaxReport)
+        Function ExportWithholdingTaxAsync(report As WithholdingTaxReport, path As String) As Task
+        Function WithholdingTaxFileName(report As WithholdingTaxReport, extension As String) As String
+
+        ''' <summary>D15: pangalan ng PDF ng Register/Remittance (parehong pangalan ng Excel, .pdf).</summary>
+        Function PdfFileName(excelFileName As String) As String
+
     End Interface
 
 End Namespace

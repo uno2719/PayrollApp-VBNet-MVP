@@ -131,6 +131,36 @@ Namespace PayrollReports.Presenters
             If _view.AskConfirm(msg, "Payroll Register") Then _view.OpenFile(path)
         End Function
 
+        ''' <summary>
+        ''' D15: PDF ng nakikitang register (parehong grouping at options ng screen). Walang loading overlay:
+        ''' Save dialog muna, tapos sulat sa UI thread.
+        ''' </summary>
+        Public Sub ExportPdf()
+            AppLog.Info("Export PDF clicked", "D15 Register")
+            Dim shown = _current
+            If shown Is Nothing OrElse shown.Rows.Count = 0 Then
+                _view.ShowMessage("No employees in the selected cutoff(s).")
+                Return
+            End If
+
+            Dim path = _view.AskSavePdf(_service.PdfFileName(_service.RegisterFileName(shown)))
+            If String.IsNullOrWhiteSpace(path) Then Return
+
+            Dim title = "PAYROLL REGISTER" & shown.AllowanceNote.ToUpperInvariant() & If(shown.IsDraft, "  -  DRAFT (not yet posted)", "")
+            Dim subtitle = "Period: " & shown.PeriodText & "     Pay date: " & shown.PayDateText
+            Try
+                _view.ExportGridPdf(path, shown.Company.CompanyName, title, subtitle)
+            Catch ex As Exception
+                AppLog.Warn("PDF export failed: " & ex.ToString(), "D15 Register")
+                Dim hint = If(TypeOf ex Is IO.IOException, "Is the file open in a PDF viewer? Close it and try again." & Environment.NewLine, "")
+                _view.ShowError("Could not save the PDF." & Environment.NewLine & hint & ex.Message)
+                Return
+            End Try
+
+            If _view.AskConfirm($"Saved the Payroll Register PDF to:{Environment.NewLine}{path}{Environment.NewLine}{Environment.NewLine}Open the file now?",
+                                "Payroll Register") Then _view.OpenFile(path)
+        End Sub
+
     End Class
 
 End Namespace

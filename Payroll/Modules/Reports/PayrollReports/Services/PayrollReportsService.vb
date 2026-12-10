@@ -84,6 +84,44 @@ Namespace PayrollReports.Services
             Return $"Remittance_{report.Month.MonthStart.ToString("yyyy-MM", CultureInfo.InvariantCulture)}{If(report.IsDraft, "_DRAFT", "")}.xlsx"
         End Function
 
+        ' =============================================
+        ' WITHHOLDING TAX ON COMPENSATION (D15)
+        ' =============================================
+
+        Public Async Function BuildWithholdingTaxAsync(allMonths As IList(Of RemittanceMonthModel), selected As RemittanceMonthModel,
+                                                       options As WithholdingTaxOptions) As Task(Of WithholdingTaxReport) _
+            Implements IPayrollReportsService.BuildWithholdingTaxAsync
+
+            If options Is Nothing Then options = New WithholdingTaxOptions()
+            Dim months = WithholdingTaxBuilder.MonthsFor(allMonths, selected, options.YearToDate)
+            Dim src = Await _repo.LoadWithholdingTaxSourceAsync(months)
+            Return Await Task.Run(Function() WithholdingTaxBuilder.Build(src, options))
+        End Function
+
+        Public Function ExportWithholdingTaxAsync(report As WithholdingTaxReport, path As String) As Task _
+            Implements IPayrollReportsService.ExportWithholdingTaxAsync
+            Return Task.Run(Sub() PayrollReportsExcel.WriteWithholdingTax(report, path))
+        End Function
+
+        ''' <summary>Hal. "WithholdingTax_2026-12_DRAFT.xlsx" o "WithholdingTax_2026-01_to_2026-12_YTD.pdf".</summary>
+        Public Function WithholdingTaxFileName(report As WithholdingTaxReport, extension As String) As String _
+            Implements IPayrollReportsService.WithholdingTaxFileName
+
+            Dim ext = If(String.IsNullOrWhiteSpace(extension), ".xlsx", If(extension.StartsWith("."), extension, "." & extension))
+            If report Is Nothing OrElse report.Months.Count = 0 Then Return "WithholdingTax" & ext
+            Dim inv = CultureInfo.InvariantCulture
+            Dim last = report.Months.Max(Function(m) m.MonthStart)
+            Dim period = If(report.Options.YearToDate,
+                            $"{last.Year}-01_to_{last.ToString("yyyy-MM", inv)}_YTD",
+                            last.ToString("yyyy-MM", inv))
+            Return SharedFileStorage.SanitizeFileName($"WithholdingTax_{period}{If(report.IsDraft, "_DRAFT", "")}{ext}")
+        End Function
+
+        Public Function PdfFileName(excelFileName As String) As String Implements IPayrollReportsService.PdfFileName
+            If String.IsNullOrWhiteSpace(excelFileName) Then Return "Report.pdf"
+            Return IO.Path.ChangeExtension(excelFileName, ".pdf")
+        End Function
+
     End Class
 
 End Namespace

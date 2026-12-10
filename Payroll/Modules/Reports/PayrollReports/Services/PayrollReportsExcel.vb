@@ -10,6 +10,7 @@ Namespace PayrollReports.Services
     ''' Nagsusulat ng Excel (ClosedXML) ng Payroll Register at Remittance Summary. Walang database, walang UI.
     '''   Register  : sheets "Register" (may subtotal kada grupo), "Summary" (totals kada column at grupo), "Detail" (bawat linya - pang-pivot)
     '''   Remittance: sheets "Summary", "SSS", "PhilHealth", "Pag-IBIG", "Withholding Tax"
+    '''   W/Tax (D15): sheets "1601-C Summary", "Employees"
     ''' Kapag may cutoff na hindi pa Posted, may pulang "DRAFT" sa title (at sa file name - ang presenter ang bahala doon).
     ''' </summary>
     Public NotInheritable Class PayrollReportsExcel
@@ -92,7 +93,8 @@ Namespace PayrollReports.Services
                 Tuple.Create(Of String, Func(Of RegisterRow, Object), Double)("Name", Function(x) x.EmployeeName, 30),
                 Tuple.Create(Of String, Func(Of RegisterRow, Object), Double)("Department", Function(x) x.DepartmentName, 18),
                 Tuple.Create(Of String, Func(Of RegisterRow, Object), Double)("Position", Function(x) x.PositionName, 18),
-                Tuple.Create(Of String, Func(Of RegisterRow, Object), Double)("Pay Cycle", Function(x) x.PayCycle, 12)}
+                Tuple.Create(Of String, Func(Of RegisterRow, Object), Double)("Pay Cycle", Function(x) x.PayCycle, 12),
+                Tuple.Create(Of String, Func(Of RegisterRow, Object), Double)("MWE", Function(x) If(x.IsMinimumWage, "Yes", ""), 6)}
             If multiCutoff Then info.Add(Tuple.Create(Of String, Func(Of RegisterRow, Object), Double)("Cutoff", Function(x) x.CutoffLabel, 14))
 
             Dim firstAmountCol = info.Count + 1
@@ -656,6 +658,208 @@ Namespace PayrollReports.Services
             Next
             ws.PageSetup.PageOrientation = XLPageOrientation.Landscape
             ws.PageSetup.FitToPages(1, 0)
+        End Sub
+
+        ' =====================================================================
+        ' WITHHOLDING TAX ON COMPENSATION (D15)
+        ' =====================================================================
+
+        ''' <summary>Columns ng Withholding Tax (grid, Excel at PDF): field, header, pera?</summary>
+        Public Shared Function WithholdingTaxColumns() As List(Of Tuple(Of String, String, Boolean))
+            Return New List(Of Tuple(Of String, String, Boolean)) From {
+                Tuple.Create(NameOf(WithholdingTaxRow.No), "No.", False),
+                Tuple.Create(NameOf(WithholdingTaxRow.EmployeeNo), "Employee ID", False),
+                Tuple.Create(NameOf(WithholdingTaxRow.FullName), "Name", False),
+                Tuple.Create(NameOf(WithholdingTaxRow.Tin), "TIN", False),
+                Tuple.Create(NameOf(WithholdingTaxRow.IsMinimumWage), "MWE", False),
+                Tuple.Create(NameOf(WithholdingTaxRow.Compensation), "Total Compensation", True),
+                Tuple.Create(NameOf(WithholdingTaxRow.MweBasic), "MWE: Minimum Wage", True),
+                Tuple.Create(NameOf(WithholdingTaxRow.MweHolidayOvertime), "MWE: Holiday / OT", True),
+                Tuple.Create(NameOf(WithholdingTaxRow.ThirteenthMonthBenefits), "13th Month & Other Benefits", True),
+                Tuple.Create(NameOf(WithholdingTaxRow.DeMinimis), "De Minimis", True),
+                Tuple.Create(NameOf(WithholdingTaxRow.Contributions), "SSS / PhilHealth / Pag-IBIG (EE)", True),
+                Tuple.Create(NameOf(WithholdingTaxRow.OtherNonTaxable), "Other Non-Taxable", True),
+                Tuple.Create(NameOf(WithholdingTaxRow.TotalNonTaxable), "Total Non-Taxable", True),
+                Tuple.Create(NameOf(WithholdingTaxRow.TaxableCompensation), "Taxable Compensation", True),
+                Tuple.Create(NameOf(WithholdingTaxRow.TaxWithheld), "Tax Withheld", True)}
+        End Function
+
+        Private Shared Function WtaxValue(row As WithholdingTaxRow, field As String) As Object
+            Select Case field
+                Case NameOf(WithholdingTaxRow.No) : Return row.No
+                Case NameOf(WithholdingTaxRow.EmployeeNo) : Return row.EmployeeNo
+                Case NameOf(WithholdingTaxRow.FullName) : Return row.FullName
+                Case NameOf(WithholdingTaxRow.Tin) : Return If(row.MissingTin, "(missing)", row.Tin)
+                Case NameOf(WithholdingTaxRow.IsMinimumWage) : Return If(row.IsMinimumWage, "Yes", "")
+                Case NameOf(WithholdingTaxRow.Compensation) : Return row.Compensation
+                Case NameOf(WithholdingTaxRow.MweBasic) : Return row.MweBasic
+                Case NameOf(WithholdingTaxRow.MweHolidayOvertime) : Return row.MweHolidayOvertime
+                Case NameOf(WithholdingTaxRow.ThirteenthMonthBenefits) : Return row.ThirteenthMonthBenefits
+                Case NameOf(WithholdingTaxRow.DeMinimis) : Return row.DeMinimis
+                Case NameOf(WithholdingTaxRow.Contributions) : Return row.Contributions
+                Case NameOf(WithholdingTaxRow.OtherNonTaxable) : Return row.OtherNonTaxable
+                Case NameOf(WithholdingTaxRow.TotalNonTaxable) : Return row.TotalNonTaxable
+                Case NameOf(WithholdingTaxRow.TaxableCompensation) : Return row.TaxableCompensation
+                Case NameOf(WithholdingTaxRow.TaxWithheld) : Return row.TaxWithheld
+                Case Else : Return Nothing
+            End Select
+        End Function
+
+        ''' <summary>Mga linya ng BIR 1601-C (Part II computation) mula sa totals ng report.</summary>
+        Public Shared Function WithholdingTaxSummaryLines(report As WithholdingTaxReport) As List(Of Tuple(Of String, Decimal))
+            Return New List(Of Tuple(Of String, Decimal)) From {
+                Tuple.Create("Total Amount of Compensation", report.Total(Function(x) x.Compensation)),
+                Tuple.Create("Less: Statutory Minimum Wage (MWEs)", report.Total(Function(x) x.MweBasic)),
+                Tuple.Create("Less: Holiday Pay, Overtime Pay, Night Shift Differential Pay, Hazard Pay (MWEs)", report.Total(Function(x) x.MweHolidayOvertime)),
+                Tuple.Create("Less: 13th Month Pay and Other Benefits", report.Total(Function(x) x.ThirteenthMonthBenefits)),
+                Tuple.Create("Less: De Minimis Benefits", report.Total(Function(x) x.DeMinimis)),
+                Tuple.Create("Less: SSS, GSIS, PHIC, HDMF Mandatory Contributions & Union Dues (employee's share only)", report.Total(Function(x) x.Contributions)),
+                Tuple.Create("Less: Other Non-Taxable Compensation", report.Total(Function(x) x.OtherNonTaxable)),
+                Tuple.Create("Total Non-Taxable Compensation", report.Total(Function(x) x.TotalNonTaxable)),
+                Tuple.Create("Total Taxable Compensation", report.Total(Function(x) x.TaxableCompensation)),
+                Tuple.Create("Total Taxes Withheld", report.Total(Function(x) x.TaxWithheld))}
+        End Function
+
+        Public Shared Sub WriteWithholdingTax(report As WithholdingTaxReport, path As String)
+            StepLog($"WithholdingTax: start {report.PeriodText} ({report.Rows.Count} rows)")
+            Using wb As New XLWorkbook()
+                WriteWithholdingTaxSummary(wb, report)
+                WriteWithholdingTaxEmployees(wb, report)
+                wb.Worksheet(1).SetTabActive()
+                StepLog("WithholdingTax: SaveAs " & path)
+                wb.SaveAs(path)
+            End Using
+            StepLog("WithholdingTax: saved")
+        End Sub
+
+        Private Shared Function WtaxCutoffsText(report As WithholdingTaxReport) As String
+            Return "Cutoffs: " & If(report.IncludedCutoffs.Count = 0, "(none)",
+                String.Join(", ", report.IncludedCutoffs.Select(Function(c) $"{If(c.CutoffLabel, c.CycleType)} [{c.Status}]")))
+        End Function
+
+        Private Shared Sub WriteWithholdingTaxSummary(wb As XLWorkbook, report As WithholdingTaxReport)
+            Dim ws = wb.Worksheets.Add("1601-C Summary")
+            Dim tin = report.Company.AgencyNo(RemittanceReport.AgencyType(RemittanceAgency.Tax))
+            WriteTitle(ws, report.Company, "WITHHOLDING TAX ON COMPENSATION - " & report.PeriodText.ToUpperInvariant(), report.IsDraft,
+                       "Employer TIN: " & If(String.IsNullOrWhiteSpace(tin), "(not set in Company Profile)", tin),
+                       GeneratedText(report.GeneratedAt, report.Options.GeneratedBy))
+
+            Dim r = HeaderRow
+            ws.Cell(r, 1).Value = "Computation (BIR Form 1601-C)"
+            ws.Cell(r, 2).Value = "Amount"
+            ws.Range(r, 1, r, 2).Style.Font.SetBold().Fill.SetBackgroundColor(XLColor.FromHtml("#DDEBF7"))
+            r += 1
+            For Each ln In WithholdingTaxSummaryLines(report)
+                ws.Cell(r, 1).Value = ln.Item1
+                ws.Cell(r, 2).Value = ln.Item2
+                ws.Cell(r, 2).Style.NumberFormat.Format = MoneyFormat
+                If Not ln.Item1.StartsWith("Less:", StringComparison.Ordinal) Then ws.Range(r, 1, r, 2).Style.Font.SetBold()
+                r += 1
+            Next
+
+            r += 1
+            ws.Cell(r, 1).Value = "Employees"
+            ws.Cell(r, 2).Value = report.Rows.Count
+            r += 1
+            ws.Cell(r, 1).Value = "Minimum wage earners"
+            ws.Cell(r, 2).Value = report.Rows.Where(Function(x) x.IsMinimumWage).Count()
+            r += 1
+            ws.Cell(r, 1).Value = "Missing TIN"
+            ws.Cell(r, 2).Value = report.Rows.Where(Function(x) x.MissingTin).Count()
+            r += 1
+            Dim diff = report.Rows.Where(Function(x) Math.Abs(x.Difference) >= 0.01D).Count()
+            ws.Cell(r, 1).Value = "Rows that do not balance (Compensation - Non-taxable <> Taxable)"
+            ws.Cell(r, 2).Value = diff
+            If diff > 0 Then ws.Range(r, 1, r, 2).Style.Font.SetFontColor(XLColor.Red).Font.SetBold()
+
+            r += 2
+            ws.Cell(r, 1).Value = WtaxCutoffsText(report)
+            r += 1
+            If report.ExcludedCutoffs.Count > 0 Then
+                ws.Cell(r, 1).Value = "Not included (not yet Posted): " & String.Join(", ", report.ExcludedCutoffs.Select(Function(c) If(c.CutoffLabel, c.CycleType)))
+                ws.Cell(r, 1).Style.Font.SetFontColor(XLColor.Red)
+                r += 1
+            End If
+            ws.Cell(r, 1).Value = "Notes: Total Compensation = Gross pay less taxable late/absent deductions. The P90,000 ceiling for 13th month " &
+                                  "and other benefits is not applied yet (coming with 13th Month). De minimis = Compensation codes marked De minimis."
+            ws.Cell(r, 1).Style.Font.SetFontColor(XLColor.Gray).Font.SetItalic()
+
+            ws.Column(1).Width = 90
+            ws.Column(2).Width = 18
+            ws.PageSetup.PageOrientation = XLPageOrientation.Portrait
+            ws.PageSetup.FitToPages(1, 0)
+        End Sub
+
+        Private Shared Sub WriteWithholdingTaxEmployees(wb As XLWorkbook, report As WithholdingTaxReport)
+            Dim ws = wb.Worksheets.Add("Employees")
+            WriteTitle(ws, report.Company, "WITHHOLDING TAX ON COMPENSATION - " & report.PeriodText.ToUpperInvariant(), report.IsDraft,
+                       WtaxCutoffsText(report), GeneratedText(report.GeneratedAt, report.Options.GeneratedBy))
+
+            Dim cols = WithholdingTaxColumns()
+            Dim showDiff = report.Rows.Any(Function(x) Math.Abs(x.Difference) >= 0.01D)
+            Dim lastCol = cols.Count + If(showDiff, 1, 0)
+            For i = 0 To cols.Count - 1
+                ws.Cell(HeaderRow, i + 1).Value = cols(i).Item2
+                ws.Column(i + 1).Width = If(cols(i).Item3, 15, If(cols(i).Item1 = NameOf(WithholdingTaxRow.FullName), 32, 12))
+            Next
+            If showDiff Then
+                ws.Cell(HeaderRow, lastCol).Value = "Difference (check)"
+                ws.Column(lastCol).Width = 15
+            End If
+            With ws.Range(HeaderRow, 1, HeaderRow, lastCol).Style
+                .Font.SetBold()
+                .Alignment.SetWrapText(True)
+                .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center)
+                .Fill.SetBackgroundColor(XLColor.FromHtml("#DDEBF7"))
+                .Border.SetOutsideBorder(XLBorderStyleValues.Thin)
+                .Border.SetInsideBorder(XLBorderStyleValues.Thin)
+            End With
+            ws.Row(HeaderRow).Height = 45
+
+            Dim r = HeaderRow + 1
+            For Each row In report.Rows
+                For i = 0 To cols.Count - 1
+                    Dim cell = ws.Cell(r, i + 1)
+                    Dim v = WtaxValue(row, cols(i).Item1)
+                    If cols(i).Item3 Then
+                        cell.Value = CDec(v)
+                        cell.Style.NumberFormat.Format = MoneyFormat
+                    Else
+                        SetValue(cell, v)
+                    End If
+                    If cols(i).Item1 = NameOf(WithholdingTaxRow.Tin) AndAlso row.MissingTin Then
+                        cell.Style.Fill.SetBackgroundColor(XLColor.FromHtml("#FFEB9C"))
+                        cell.Style.Font.SetFontColor(XLColor.Red)
+                    End If
+                Next
+                If showDiff Then
+                    ws.Cell(r, lastCol).Value = row.Difference
+                    ws.Cell(r, lastCol).Style.NumberFormat.Format = MoneyFormat
+                    If Math.Abs(row.Difference) >= 0.01D Then ws.Cell(r, lastCol).Style.Font.SetFontColor(XLColor.Red)
+                End If
+                r += 1
+            Next
+
+            ws.Cell(r, 1).Value = $"TOTAL  ({report.Rows.Count} employee(s))"
+            For i = 0 To cols.Count - 1
+                If Not cols(i).Item3 Then Continue For
+                Dim field = cols(i).Item1
+                ws.Cell(r, i + 1).Value = report.Rows.Sum(Function(x) CDec(WtaxValue(x, field)))
+                ws.Cell(r, i + 1).Style.NumberFormat.Format = MoneyFormat
+            Next
+            With ws.Range(r, 1, r, lastCol).Style
+                .Font.SetBold()
+                .Border.SetTopBorder(XLBorderStyleValues.Double)
+                .Fill.SetBackgroundColor(XLColor.FromHtml("#FFF2CC"))
+            End With
+
+            ws.SheetView.FreezeRows(HeaderRow)
+            If report.Rows.Count > 0 Then ws.Range(HeaderRow, 1, HeaderRow + report.Rows.Count, lastCol).SetAutoFilter()
+            With ws.PageSetup
+                .PageOrientation = XLPageOrientation.Landscape
+                .FitToPages(1, 0)
+                .SetRowsToRepeatAtTop(HeaderRow, HeaderRow)
+            End With
         End Sub
 
     End Class

@@ -423,7 +423,7 @@ Partial Class frmMain
         aceReportsAlphalist.Name = "aceReportsAlphalist"
         aceReportsAlphalist.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
         aceReportsAlphalist.Tag = "reports_Alphalist"
-        aceReportsAlphalist.Text = "Alphalist"
+        aceReportsAlphalist.Text = "Withholding Tax"
         ' 
         ' aceReportsCustom
         ' 

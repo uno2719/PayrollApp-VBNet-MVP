@@ -50,6 +50,8 @@ Namespace GlobalShared.Models
         Branch = 2
         PayCycle = 3
         Cutoff = 4
+        ''' <summary>D15: Taxable / Minimum Wage Earner (MWE).</summary>
+        TaxStatus = 5
     End Enum
 
     Public Enum RegisterSection
@@ -110,6 +112,8 @@ Namespace GlobalShared.Models
         Public Property BranchName As String
         Public Property PositionName As String
         Public Property PayCycle As String
+        ''' <summary>D15: Minimum Wage Earner sa cutoff na ito (snapshot ng tblPayrollResult.IsMinimumWage).</summary>
+        Public Property IsMinimumWage As Boolean
         ''' <summary>Text ng grupo (hal. pangalan ng Department). Blangko kapag RegisterGroupBy.None.</summary>
         Public Property GroupText As String
         Public Property Values As Dictionary(Of String, Decimal) = New Dictionary(Of String, Decimal)(StringComparer.Ordinal)
@@ -158,6 +162,7 @@ Namespace GlobalShared.Models
                     Case RegisterGroupBy.Branch : Return "Branch"
                     Case RegisterGroupBy.PayCycle : Return "Pay Cycle"
                     Case RegisterGroupBy.Cutoff : Return "Cutoff"
+                    Case RegisterGroupBy.TaxStatus : Return "Tax Status"
                     Case Else : Return ""
                 End Select
             End Get
@@ -396,6 +401,119 @@ Namespace GlobalShared.Models
                 Case RemittanceAgency.PagIbig : Return "Pag-IBIG MID No."
                 Case Else : Return "TIN"
             End Select
+        End Function
+    End Class
+
+    ' ======================================================================
+    ' WITHHOLDING TAX ON COMPENSATION (D15) - pang-BIR 1601-C (kada buwan) o Year to date
+    ' ======================================================================
+
+    Public Class WithholdingTaxOptions
+        ''' <summary>False = Posted cutoffs lang. True = kasama ang Processed (DRAFT) - pang-parallel run.</summary>
+        Public Property IncludeUnposted As Boolean = True
+        ''' <summary>True = Enero hanggang sa napiling buwan (parehong taon).</summary>
+        Public Property YearToDate As Boolean = False
+        Public Property GeneratedBy As String
+    End Class
+
+    ''' <summary>Hilaw na data (galing sa repository).</summary>
+    Public Class WithholdingTaxSource
+        ''' <summary>Ang mga pay month na sakop (isa, o Enero hanggang sa napili kapag Year to date).</summary>
+        Public Property Months As List(Of RemittanceMonthModel) = New List(Of RemittanceMonthModel)()
+        Public Property Headers As List(Of PayrollResultModel) = New List(Of PayrollResultModel)()
+        Public Property Lines As List(Of PayrollResultLineModel) = New List(Of PayrollResultLineModel)()
+        Public Property Employees As List(Of ReportEmployeeInfo) = New List(Of ReportEmployeeInfo)()
+        Public Property Company As ReportCompanyInfo = New ReportCompanyInfo()
+        ''' <summary>Mga Compensation code na naka-check ang "De minimis".</summary>
+        Public Property DeminimisCodes As HashSet(Of String) = New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+    End Class
+
+    ''' <summary>Isang empleyado: kabuuan ng lahat ng cutoff na sakop.</summary>
+    Public Class WithholdingTaxRow
+        Public Property No As Integer
+        Public Property RecordId As Integer
+        Public Property EmployeeNo As String
+        Public Property LastName As String
+        Public Property FirstName As String
+        Public Property MiddleName As String
+        Public Property Suffix As String
+        Public Property Tin As String
+        Public Property DepartmentName As String
+        Public Property IsMinimumWage As Boolean
+        Public Property CutoffCount As Integer
+
+        ''' <summary>Kabuuang compensation = Gross pay - taxable na kaltas (late/absent/LWOP).</summary>
+        Public Property Compensation As Decimal
+        ''' <summary>MWE: Statutory Minimum Wage (BASIC + RETRO, bawas ang late/absent).</summary>
+        Public Property MweBasic As Decimal
+        ''' <summary>MWE: Holiday / Overtime pay.</summary>
+        Public Property MweHolidayOvertime As Decimal
+        ''' <summary>13th month at iba pang benefits (Bonus na hindi taxable).</summary>
+        Public Property ThirteenthMonthBenefits As Decimal
+        Public Property DeMinimis As Decimal
+        ''' <summary>SSS (EE + MPF) + PhilHealth + Pag-IBIG ng empleyado (hindi MWE).</summary>
+        Public Property Contributions As Decimal
+        Public Property OtherNonTaxable As Decimal
+        Public Property TaxableCompensation As Decimal
+        Public Property TaxWithheld As Decimal
+
+        Public ReadOnly Property TotalNonTaxable As Decimal
+            Get
+                Return MweBasic + MweHolidayOvertime + ThirteenthMonthBenefits + DeMinimis + Contributions + OtherNonTaxable
+            End Get
+        End Property
+
+        ''' <summary>Compensation - Non-taxable - Taxable. Dapat 0 (may laman = i-check ang result o setup).</summary>
+        Public ReadOnly Property Difference As Decimal
+            Get
+                Return Compensation - TotalNonTaxable - TaxableCompensation
+            End Get
+        End Property
+
+        Public ReadOnly Property MissingTin As Boolean
+            Get
+                Return String.IsNullOrWhiteSpace(Tin)
+            End Get
+        End Property
+
+        Public ReadOnly Property FullName As String
+            Get
+                Dim firstPart = String.Join(" ", {FirstName, MiddleName, Suffix}.
+                                                 Where(Function(x) Not String.IsNullOrWhiteSpace(x)).Select(Function(x) x.Trim()))
+                If String.IsNullOrWhiteSpace(firstPart) Then Return If(LastName, "").Trim()
+                Return $"{If(LastName, "").Trim()}, {firstPart}"
+            End Get
+        End Property
+    End Class
+
+    Public Class WithholdingTaxReport
+        Public Property Months As List(Of RemittanceMonthModel) = New List(Of RemittanceMonthModel)()
+        Public Property IncludedCutoffs As List(Of CutoffModel) = New List(Of CutoffModel)()
+        Public Property ExcludedCutoffs As List(Of CutoffModel) = New List(Of CutoffModel)()
+        Public Property Rows As List(Of WithholdingTaxRow) = New List(Of WithholdingTaxRow)()
+        Public Property Company As ReportCompanyInfo = New ReportCompanyInfo()
+        Public Property Options As WithholdingTaxOptions = New WithholdingTaxOptions()
+        Public Property GeneratedAt As DateTime = DateTime.Now
+
+        Public ReadOnly Property IsDraft As Boolean
+            Get
+                Return IncludedCutoffs.Any(Function(c) c.Status <> CutoffStatus.Posted)
+            End Get
+        End Property
+
+        ''' <summary>Hal. "December 2026" o "January - December 2026 (Year to date)".</summary>
+        Public ReadOnly Property PeriodText As String
+            Get
+                If Months.Count = 0 Then Return ""
+                Dim inv = CultureInfo.InvariantCulture
+                Dim last = Months.Max(Function(m) m.MonthStart)
+                If Not Options.YearToDate Then Return last.ToString("MMMM yyyy", inv)
+                Return $"{New Date(last.Year, 1, 1).ToString("MMMM", inv)} - {last.ToString("MMMM yyyy", inv)} (Year to date)"
+            End Get
+        End Property
+
+        Public Function Total(selector As Func(Of WithholdingTaxRow, Decimal)) As Decimal
+            Return Rows.Sum(selector)
         End Function
     End Class
 

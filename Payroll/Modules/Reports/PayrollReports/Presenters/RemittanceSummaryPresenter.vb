@@ -117,6 +117,43 @@ Namespace PayrollReports.Presenters
             If _view.AskConfirm(msg, "Remittance Summary") Then _view.OpenFile(path)
         End Function
 
+        ''' <summary>D15: PDF ng listahang nakikita (ang napiling agency). Save dialog muna; walang loading overlay.</summary>
+        Public Sub ExportPdf()
+            AppLog.Info("Export PDF clicked", "D15 Remittance")
+            Dim shown = _current
+            If shown Is Nothing Then
+                _view.ShowMessage("Select a pay month first.")
+                Return
+            End If
+            Dim agency = _view.GetSelectedAgency()
+            If shown.RowsFor(agency).Count = 0 Then
+                _view.ShowMessage("There are no employees in this list.")
+                Return
+            End If
+
+            Dim name = RemittanceReport.AgencyName(agency)
+            Dim fileName = IO.Path.GetFileNameWithoutExtension(_service.RemittanceFileName(shown)) & "_" & name.Replace(" ", "").Replace("-", "") & ".pdf"
+            Dim path = _view.AskSavePdf(fileName)
+            If String.IsNullOrWhiteSpace(path) Then Return
+
+            Dim title = If(agency = RemittanceAgency.Tax, "WITHHOLDING TAX ON COMPENSATION", name.ToUpperInvariant() & " CONTRIBUTIONS") &
+                        " - " & PayrollReportsExcel.MonthTitle(shown) & If(shown.IsDraft, "  -  DRAFT (not yet posted)", "")
+            Dim employerNo = shown.Company.AgencyNo(RemittanceReport.AgencyType(agency))
+            Dim subtitle = If(agency = RemittanceAgency.Tax, "Employer TIN: ", "Employer No.: ") &
+                           If(String.IsNullOrWhiteSpace(employerNo), "(not set in Company Profile)", employerNo)
+            Try
+                _view.ExportGridPdf(path, shown.Company.CompanyName, title, subtitle)
+            Catch ex As Exception
+                AppLog.Warn("PDF export failed: " & ex.ToString(), "D15 Remittance")
+                Dim hint = If(TypeOf ex Is IO.IOException, "Is the file open in a PDF viewer? Close it and try again." & Environment.NewLine, "")
+                _view.ShowError("Could not save the PDF." & Environment.NewLine & hint & ex.Message)
+                Return
+            End Try
+
+            If _view.AskConfirm($"Saved the {name} list PDF to:{Environment.NewLine}{path}{Environment.NewLine}{Environment.NewLine}Open the file now?",
+                                "Remittance Summary") Then _view.OpenFile(path)
+        End Sub
+
     End Class
 
 End Namespace

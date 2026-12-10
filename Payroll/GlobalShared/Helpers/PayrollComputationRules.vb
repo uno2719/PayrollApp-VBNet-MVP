@@ -513,7 +513,8 @@ Namespace GlobalShared.Helpers
                 Dim otherTaxable As Decimal = 0D
                 For Each ln In res.Lines
                     If ln.LineType = ResultLineType.Earning AndAlso ln.TaxFlag AndAlso
-                       Not IsMweExemptCategory(ln.Category) AndAlso Not mweExemptLines.Contains(ln) Then
+                       Not IsMweExemptCategory(ln.Category) AndAlso Not mweExemptLines.Contains(ln) AndAlso
+                       Not RetroPayRules.IsRetroCode(ln.Code) Then   ' D13: retro ng minimum wage = minimum wage din
                         otherTaxable += ln.Amount
                     End If
                 Next
@@ -622,7 +623,9 @@ Namespace GlobalShared.Helpers
             Dim shares = PeriodShares(ctx.Schedule, ctx.Cutoff.CycleType, StatutoryAgency.SSS, periods, missing)
             If missing Then res.Warnings.Add("Statutory Deduction Schedule is incomplete for SSS.")
 
-            Dim lookup = If(UsesFixedBasic(ctx.Settings.SSSBasedOn), fixedBasic, emp.Prior.SSSBase + h.SSSBase)
+            Dim other = If(emp.OtherCycle, New PayrollOtherCycleTotals())
+            ' Buong buwan: pati ang kinita sa cutoff ng ibang pay cycle ngayong pay month (paglipat ng cycle - D13).
+            Dim lookup = If(UsesFixedBasic(ctx.Settings.SSSBasedOn), fixedBasic, emp.Prior.SSSBase + other.SSSBase + h.SSSBase)
             h.SSSLookupBase = lookup
 
             Dim share = If(periodNo >= 1 AndAlso periodNo <= shares.Count, shares(periodNo - 1), 0D)
@@ -638,11 +641,11 @@ Namespace GlobalShared.Helpers
                 Return
             End If
 
-            h.SSSEE = StatutoryScheduleRules.AmountForPeriod(m.EE, shares, periodNo, Decimals)
-            h.SSSMPFEE = StatutoryScheduleRules.AmountForPeriod(m.EEMPF, shares, periodNo, Decimals)
-            h.SSSER = StatutoryScheduleRules.AmountForPeriod(m.ER, shares, periodNo, Decimals)
-            h.SSSMPFER = StatutoryScheduleRules.AmountForPeriod(m.ERMPF, shares, periodNo, Decimals)
-            h.ECC = StatutoryScheduleRules.AmountForPeriod(m.ECC, shares, periodNo, Decimals)
+            h.SSSEE = CapToMonth(StatutoryScheduleRules.AmountForPeriod(m.EE, shares, periodNo, Decimals), m.EE, other.SSSEE)
+            h.SSSMPFEE = CapToMonth(StatutoryScheduleRules.AmountForPeriod(m.EEMPF, shares, periodNo, Decimals), m.EEMPF, other.SSSMPFEE)
+            h.SSSER = CapToMonth(StatutoryScheduleRules.AmountForPeriod(m.ER, shares, periodNo, Decimals), m.ER, other.SSSER)
+            h.SSSMPFER = CapToMonth(StatutoryScheduleRules.AmountForPeriod(m.ERMPF, shares, periodNo, Decimals), m.ERMPF, other.SSSMPFER)
+            h.ECC = CapToMonth(StatutoryScheduleRules.AmountForPeriod(m.ECC, shares, periodNo, Decimals), m.ECC, other.ECC)
 
             EmitContribution(res, ResultCategory.SSS, "SSS", "SSS Employee Share", h.SSSEE, ResultLineType.Deduction)
             EmitContribution(res, ResultCategory.SSS, "SSS-MPF", "SSS MPF (Employee)", h.SSSMPFEE, ResultLineType.Deduction)
@@ -663,7 +666,8 @@ Namespace GlobalShared.Helpers
             Dim shares = PeriodShares(ctx.Schedule, ctx.Cutoff.CycleType, StatutoryAgency.PhilHealth, periods, missing)
             If missing Then res.Warnings.Add("Statutory Deduction Schedule is incomplete for PhilHealth.")
 
-            Dim lookup = If(UsesFixedBasic(ctx.Settings.PhilHealthBasedOn), fixedBasic, emp.Prior.PhilHealthBase + h.PhilHealthBase)
+            Dim other = If(emp.OtherCycle, New PayrollOtherCycleTotals())
+            Dim lookup = If(UsesFixedBasic(ctx.Settings.PhilHealthBasedOn), fixedBasic, emp.Prior.PhilHealthBase + other.PhilHealthBase + h.PhilHealthBase)
             h.PhilHealthLookupBase = lookup
 
             Dim share = If(periodNo >= 1 AndAlso periodNo <= shares.Count, shares(periodNo - 1), 0D)
@@ -675,8 +679,8 @@ Namespace GlobalShared.Helpers
                 Return
             End If
 
-            h.PhilHealthEE = StatutoryScheduleRules.AmountForPeriod(m.EE, shares, periodNo, Decimals)
-            h.PhilHealthER = StatutoryScheduleRules.AmountForPeriod(m.ER, shares, periodNo, Decimals)
+            h.PhilHealthEE = CapToMonth(StatutoryScheduleRules.AmountForPeriod(m.EE, shares, periodNo, Decimals), m.EE, other.PhilHealthEE)
+            h.PhilHealthER = CapToMonth(StatutoryScheduleRules.AmountForPeriod(m.ER, shares, periodNo, Decimals), m.ER, other.PhilHealthER)
 
             EmitContribution(res, ResultCategory.PhilHealth, "PHIC", "PhilHealth Employee Share", h.PhilHealthEE, ResultLineType.Deduction)
             EmitContribution(res, ResultCategory.PhilHealth, "PHIC-ER", "PhilHealth Employer Share", h.PhilHealthER, ResultLineType.Employer)
@@ -709,8 +713,9 @@ Namespace GlobalShared.Helpers
             Dim mode = VoluntaryModeOf(ctx.Schedule, ctx.Cutoff.CycleType)
             Dim monthlyEE = PagIbigEmployeeMonthly(m.EE, emp.PagIBIGVoluntary, mode)
 
-            h.PagIbigEE = StatutoryScheduleRules.AmountForPeriod(monthlyEE, shares, periodNo, Decimals)
-            h.PagIbigER = StatutoryScheduleRules.AmountForPeriod(m.ER, shares, periodNo, Decimals)
+            Dim other = If(emp.OtherCycle, New PayrollOtherCycleTotals())
+            h.PagIbigEE = CapToMonth(StatutoryScheduleRules.AmountForPeriod(monthlyEE, shares, periodNo, Decimals), monthlyEE, other.PagIbigEE)
+            h.PagIbigER = CapToMonth(StatutoryScheduleRules.AmountForPeriod(m.ER, shares, periodNo, Decimals), m.ER, other.PagIbigER)
 
             Dim eeLine = EmitContribution(res, ResultCategory.PagIbig, "PAGIBIG", "Pag-IBIG Employee Share", h.PagIbigEE, ResultLineType.Deduction)
             If eeLine IsNot Nothing AndAlso emp.PagIBIGVoluntary.HasValue AndAlso emp.PagIBIGVoluntary.Value > 0D Then
@@ -720,6 +725,16 @@ Namespace GlobalShared.Helpers
 
             res.Brackets.Add(SnapStatutory(StatutoryAgency.PagIbig, PagIbigTable, m, fixedBasic, monthlyEE, m.ER, share))
         End Sub
+
+        ''' <summary>
+        ''' D13: isang beses lang kada buwan kahit lumipat ng pay cycle. Ang kakaltasin ngayon ay hindi lalampas sa
+        ''' (buwanang halaga - nakaltas na sa cutoff ng ibang pay cycle ngayong pay month).
+        ''' </summary>
+        Public Function CapToMonth(scheduled As Decimal, monthly As Decimal, deductedInOtherCycle As Decimal) As Decimal
+            If deductedInOtherCycle <= 0D Then Return scheduled
+            Dim room = Math.Max(0D, monthly - deductedInOtherCycle)
+            Return Math.Min(scheduled, room)
+        End Function
 
         Private Function EmitContribution(res As PayrollEmployeeResult, category As String, code As String,
                                           description As String, amount As Decimal, lineType As String) As PayrollResultLineModel

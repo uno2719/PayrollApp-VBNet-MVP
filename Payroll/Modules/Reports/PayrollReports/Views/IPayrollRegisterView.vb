@@ -21,6 +21,12 @@ Namespace PayrollReports.Views
 
         Sub SetBusy(isBusy As Boolean)
         Function AskSaveFile(defaultFileName As String) As String
+
+        ''' <summary>D15: Save dialog ng PDF.</summary>
+        Function AskSavePdf(defaultFileName As String) As String
+
+        ''' <summary>D15: PDF ng kasalukuyang grid (landscape, kasya sa lapad ng pahina).</summary>
+        Sub ExportGridPdf(path As String, companyName As String, title As String, subtitle As String)
         Function AskConfirm(message As String, title As String) As Boolean
         Sub OpenFile(path As String)
 

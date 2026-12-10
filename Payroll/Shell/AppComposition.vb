@@ -715,6 +715,18 @@ Public Class AppComposition
 
     End Function
 
+    ' D15: Reports > Withholding Tax (on Compensation) - pang-1601-C (kada buwan) o Year to date.
+    Public Shared Function BuildWithholdingTaxView() As ucWithholdingTax
+
+        Dim service As New PayrollReportsService(New PayrollReportsRepository())
+        Dim view As New ucWithholdingTax()
+        Dim presenter As New WithholdingTaxPresenter(view, service)
+        view.SetPresenter(presenter)
+
+        Return view
+
+    End Function
+
     ' D12: Reports > Remittance Summary (SSS / PhilHealth / Pag-IBIG / Withholding Tax kada pay month).
     Public Shared Function BuildRemittanceSummaryView() As ucRemittanceSummary
 

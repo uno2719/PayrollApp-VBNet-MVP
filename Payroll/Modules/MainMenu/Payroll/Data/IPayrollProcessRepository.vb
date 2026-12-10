@@ -16,7 +16,8 @@ Namespace PayrollProcessing.Data
         ''' </summary>
         ''' <param name="loanLowerBound">Ang mga hulog na ang petsa ay HANGGANG dito (kasama) ay itinuturing na overdue (hindi awtomatikong kakaltasin).</param>
         Function LoadEmployeesAsync(cutoff As CutoffModel, basis As PayRateBasis,
-                                    priorCutoffIds As IList(Of Integer), loanLowerBound As Date) As Task(Of PayrollEmployeeLoad)
+                                    priorCutoffIds As IList(Of Integer), loanLowerBound As Date,
+                                    otherCycleCutoffIds As IList(Of Integer)) As Task(Of PayrollEmployeeLoad)
 
         ''' <summary>
         ''' Isang transaction: buburahin ang lumang results ng cutoff, ilalagay ang bago, at itatakda ang cutoff sa Processed.
@@ -26,9 +27,6 @@ Namespace PayrollProcessing.Data
 
         ''' <summary>Mga cutoff na may naka-save na results (para sa Output tab).</summary>
         Function GetCutoffsWithResultsAsync() As Task(Of List(Of CutoffModel))
-
-        ''' <summary>D13: mga RecordId na may results sa mga cutoff na ito (para sa paalala ng paglipat ng pay cycle).</summary>
-        Function GetRecordIdsWithResultsAsync(cutoffIds As IList(Of Integer)) As Task(Of HashSet(Of Integer))
 
         Function GetResultsAsync(cutoffId As Integer) As Task(Of PayrollResultSheet)
 

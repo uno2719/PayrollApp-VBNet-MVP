@@ -133,6 +133,32 @@ Namespace PayrollReports.Data
         End Function
 
         ' =============================================
+        ' WITHHOLDING TAX (D15)
+        ' =============================================
+
+        Public Async Function LoadWithholdingTaxSourceAsync(months As IList(Of RemittanceMonthModel)) As Task(Of WithholdingTaxSource) _
+            Implements IPayrollReportsRepository.LoadWithholdingTaxSourceAsync
+
+            Dim src As New WithholdingTaxSource With {.Months = If(months, New List(Of RemittanceMonthModel)()).ToList()}
+            Dim ids = src.Months.SelectMany(Function(m) m.Cutoffs).Select(Function(c) c.CutoffID).Distinct().ToList()
+
+            Using conn = GetConnection()
+                src.Company = Await LoadCompanyAsync(conn)
+                If ids.Count = 0 Then Return src
+                src.Headers = (Await conn.QueryAsync(Of PayrollResultModel)(
+                    "SELECT * FROM tblPayrollResult WHERE CutoffID IN @ids", New With {ids})).ToList()
+                src.Lines = (Await conn.QueryAsync(Of PayrollResultLineModel)(
+                    "SELECT * FROM tblPayrollResultLine WHERE CutoffID IN @ids ORDER BY ResultId, SeqNo", New With {ids})).ToList()
+                src.Employees = (Await conn.QueryAsync(Of ReportEmployeeInfo)(EmployeeInfoSql, New With {.cutoffIds = ids})).ToList()
+                src.DeminimisCodes = New HashSet(Of String)(
+                    Await conn.QueryAsync(Of String)("SELECT Code FROM tblCompensation WHERE DeminimisFlag = 1"),
+                    StringComparer.OrdinalIgnoreCase)
+            End Using
+
+            Return src
+        End Function
+
+        ' =============================================
         ' COMPANY
         ' =============================================
 

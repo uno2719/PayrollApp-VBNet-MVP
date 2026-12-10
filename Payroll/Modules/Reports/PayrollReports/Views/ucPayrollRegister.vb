@@ -35,6 +35,7 @@ Public Class ucPayrollRegister
     Private Const FieldDept As String = "Department"
     Private Const FieldPosition As String = "Position"
     Private Const FieldCycle As String = "PayCycle"
+    Private Const FieldMwe As String = "Mwe"
     Private Const FieldCutoff As String = "Cutoff"
     Private Const FieldGroup As String = "GroupText"
     Private Const FieldCheck As String = "Check"
@@ -44,7 +45,8 @@ Public Class ucPayrollRegister
         InitializeComponent()
 
         cboGroupBy.Properties.Items.Clear()
-        cboGroupBy.Properties.Items.AddRange(New Object() {"None", "Department", "Branch", "Pay Cycle", "Cutoff"})
+        ' Ang ayos ay tugma sa RegisterGroupBy (0-5).
+        cboGroupBy.Properties.Items.AddRange(New Object() {"None", "Department", "Branch", "Pay Cycle", "Cutoff", "Taxable / MWE"})
         cboGroupBy.SelectedIndex = 1          ' Default: Department
         _initializing = False
         AddHandler Me.Disposed, Sub() _boldFont?.Dispose()
@@ -213,6 +215,32 @@ Public Class ucPayrollRegister
         End Using
     End Function
 
+    ''' <summary>D15: Save dialog ng PDF (owner = main form).</summary>
+    Public Function AskSavePdf(defaultFileName As String) As String Implements IPayrollRegisterView.AskSavePdf
+        Using dlg As New SaveFileDialog With {
+            .Title = "Save as PDF",
+            .Filter = "PDF file (*.pdf)|*.pdf",
+            .FileName = defaultFileName,
+            .DefaultExt = "pdf",
+            .AddExtension = True,
+            .OverwritePrompt = True
+        }
+            Return If(dlg.ShowDialog(FindForm()) = DialogResult.OK, dlg.FileName, Nothing)
+        End Using
+    End Function
+
+    ''' <summary>D15: PDF ng grid (UI thread, walang loading overlay).</summary>
+    Public Sub ExportGridPdf(path As String, companyName As String, title As String, subtitle As String) _
+        Implements IPayrollRegisterView.ExportGridPdf
+        Dim previous = Cursor.Current
+        Cursor.Current = Cursors.WaitCursor
+        Try
+            GlobalShared.Helpers.GridPdfExport.Export(gridControl, path, companyName, title, subtitle)
+        Finally
+            Cursor.Current = previous
+        End Try
+    End Sub
+
     Public Function AskConfirm(message As String, title As String) As Boolean Implements IPayrollRegisterView.AskConfirm
         Return DevExpress.XtraEditors.XtraMessageBox.Show(FindForm(), message, title, MessageBoxButtons.YesNo,
                                                           MessageBoxIcon.Question, MessageBoxDefaultButton.Button1) = DialogResult.Yes
@@ -256,6 +284,7 @@ Public Class ucPayrollRegister
             dt.Columns.Add(FieldDept, GetType(String))
             dt.Columns.Add(FieldPosition, GetType(String))
             dt.Columns.Add(FieldCycle, GetType(String))
+            dt.Columns.Add(FieldMwe, GetType(String))
             dt.Columns.Add(FieldCutoff, GetType(String))
             dt.Columns.Add(FieldGroup, GetType(String))
             For i = 0 To t.Columns.Count - 1
@@ -274,6 +303,7 @@ Public Class ucPayrollRegister
                 dr(FieldDept) = r.DepartmentName
                 dr(FieldPosition) = r.PositionName
                 dr(FieldCycle) = r.PayCycle
+                dr(FieldMwe) = If(r.IsMinimumWage, "MWE", "")
                 dr(FieldCutoff) = r.CutoffLabel
                 dr(FieldGroup) = r.GroupText
                 For i = 0 To t.Columns.Count - 1
@@ -294,13 +324,15 @@ Public Class ucPayrollRegister
             SetupText(FieldDept, "Department", 3, 110)
             SetupText(FieldPosition, "Position", 4, 110)
             SetupText(FieldCycle, "Pay Cycle", 5, 80)
-            SetupText(FieldCutoff, "Cutoff", 6, 90)
+            SetupText(FieldMwe, "MWE", 6, 45)
+            gridView.Columns(FieldMwe).ToolTip = "Minimum Wage Earner (tax-exempt) in this cutoff"
+            SetupText(FieldCutoff, "Cutoff", 7, 90)
             gridView.Columns(FieldCutoff).Visible = multiCutoff
             gridView.Columns(FieldNo).Fixed = DevExpress.XtraGrid.Columns.FixedStyle.Left
             gridView.Columns(FieldEmpNo).Fixed = DevExpress.XtraGrid.Columns.FixedStyle.Left
             gridView.Columns(FieldName).Fixed = DevExpress.XtraGrid.Columns.FixedStyle.Left
 
-            Dim idx = 7
+            Dim idx = 8
             For i = 0 To t.Columns.Count - 1
                 Dim f = "A" & i.ToString()
                 Dim rc = t.Columns(i)
@@ -421,6 +453,15 @@ Public Class ucPayrollRegister
         Await RunAsync(Function() _presenter.ExportAsync())
     End Sub
 
+    Private Sub btnExportPdf_Click(sender As Object, e As EventArgs) Handles btnExportPdf.Click
+        Try
+            _presenter.ExportPdf()
+        Catch ex As Exception
+            ShowError(ex.Message)
+        End Try
+        UpdateState()
+    End Sub
+
     ' Huling sandigan: walang exception na makakalusot sa Async Sub.
     Private Async Function RunAsync(action As Func(Of Task)) As Task
         Try
@@ -438,6 +479,7 @@ Public Class ucPayrollRegister
         Dim cutoffs = GetSelectedCutoffs()
         Dim hasRows = _table IsNot Nothing AndAlso _table.Rows.Count > 0
         btnExportExcel.Enabled = hasRows AndAlso Not _busy
+        btnExportPdf.Enabled = hasRows AndAlso Not _busy
         btnRefresh.Enabled = Not _busy
         chkGroupByPayDate.Enabled = Not _busy
 

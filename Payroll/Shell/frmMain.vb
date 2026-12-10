@@ -224,6 +224,9 @@ Public Class frmMain
             Case "reports_Statutory"
                 _nav.NavigateTo(Of ucRemittanceSummary)(Function() AppComposition.BuildRemittanceSummaryView())
 
+            Case "reports_Alphalist"      ' D15: Withholding Tax (ang Year to date ang magiging batayan ng alphalist)
+                _nav.NavigateTo(Of ucWithholdingTax)(Function() AppComposition.BuildWithholdingTaxView())
+
             Case "settings_Themes"
                 _nav.NavigateTo(Of ucThemeSettings)(Function() AppComposition.BuildThemeSettingsView())
 

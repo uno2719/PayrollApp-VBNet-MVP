@@ -28,6 +28,7 @@ Partial Class ucRemittanceSummary
         lblShow = New DevExpress.XtraEditors.LabelControl()
         rdoAgency = New DevExpress.XtraEditors.RadioGroup()
         btnExportExcel = New DevExpress.XtraEditors.SimpleButton()
+        btnExportPdf = New DevExpress.XtraEditors.SimpleButton()
         lblSummary = New DevExpress.XtraEditors.LabelControl()
         gridControl = New DevExpress.XtraGrid.GridControl()
         gridView = New DevExpress.XtraGrid.Views.Grid.GridView()
@@ -51,6 +52,7 @@ Partial Class ucRemittanceSummary
         PanelControl1.Controls.Add(lblShow)
         PanelControl1.Controls.Add(rdoAgency)
         PanelControl1.Controls.Add(btnExportExcel)
+        PanelControl1.Controls.Add(btnExportPdf)
         PanelControl1.Controls.Add(lblSummary)
         PanelControl1.Dock = DockStyle.Top
         PanelControl1.Location = New Point(4, 4)
@@ -143,9 +145,18 @@ Partial Class ucRemittanceSummary
         btnExportExcel.Text = "Export to Excel"
         btnExportExcel.ToolTip = "Save one .xlsx with a Summary sheet and one sheet per agency (SSS, PhilHealth, Pag-IBIG, Withholding Tax)."
         ' 
+        ' btnExportPdf
+        ' 
+        btnExportPdf.Location = New Point(472, 74)
+        btnExportPdf.Name = "btnExportPdf"
+        btnExportPdf.Size = New Size(110, 25)
+        btnExportPdf.TabIndex = 10
+        btnExportPdf.Text = "Export to PDF"
+        btnExportPdf.ToolTip = "Save the list shown (selected agency) as a PDF."
+        ' 
         ' lblSummary
         ' 
-        lblSummary.Location = New Point(476, 80)
+        lblSummary.Location = New Point(592, 80)
         lblSummary.Name = "lblSummary"
         lblSummary.Size = New Size(0, 13)
         lblSummary.TabIndex = 9
@@ -201,6 +212,7 @@ Partial Class ucRemittanceSummary
     Friend WithEvents lblShow As DevExpress.XtraEditors.LabelControl
     Friend WithEvents rdoAgency As DevExpress.XtraEditors.RadioGroup
     Friend WithEvents btnExportExcel As DevExpress.XtraEditors.SimpleButton
+    Friend WithEvents btnExportPdf As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents lblSummary As DevExpress.XtraEditors.LabelControl
     Friend WithEvents gridControl As DevExpress.XtraGrid.GridControl
     Friend WithEvents gridView As DevExpress.XtraGrid.Views.Grid.GridView

@@ -15,6 +15,9 @@ Namespace PayrollReports.Data
 
         Function LoadRemittanceSourceAsync(month As RemittanceMonthModel) As Task(Of RemittanceSource)
 
+        ''' <summary>D15: results + lines ng lahat ng cutoff ng mga pay month (Withholding Tax on Compensation).</summary>
+        Function LoadWithholdingTaxSourceAsync(months As IList(Of RemittanceMonthModel)) As Task(Of WithholdingTaxSource)
+
     End Interface
 
 End Namespace

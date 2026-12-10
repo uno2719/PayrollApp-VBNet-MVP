@@ -149,8 +149,16 @@ Namespace PayrollProcessing.Services
                                     previousPayDates.Max(),
                                     payDate.AddDays(-((cutoff.CutoffEnd.Date - cutoff.CutoffStart.Date).Days + 1)))
 
+            ' D13: cutoff ng IBANG pay cycle sa parehong pay month (paglipat ng cycle, hal. Daily -> SemiMonthly).
+            ' Isang beses lang ang statutory kada buwan: ang nakaltas na roon ay ibabawas sa buwanang halaga rito.
+            Dim otherCycleIds = allCutoffs.Where(Function(c) c.CutoffID <> cutoff.CutoffID AndAlso
+                                                             Not String.Equals(PayCycleChoices.Normalize(c.CycleType), cycleKey, StringComparison.OrdinalIgnoreCase) AndAlso
+                                                             PayrollComputationRules.PayMonthKey(c) = monthKey AndAlso
+                                                             (c.Status = CutoffStatus.Processed OrElse c.Status = CutoffStatus.Posted)).
+                                           Select(Function(c) c.CutoffID).ToList()
+
             ' ---------- 6. Mga empleyado ----------
-            Dim load = Await _processRepo.LoadEmployeesAsync(cutoff, payCycle.RateBasis, priorIds, loanLowerBound)
+            Dim load = Await _processRepo.LoadEmployeesAsync(cutoff, payCycle.RateBasis, priorIds, loanLowerBound, otherCycleIds)
             If load.Employees.Count = 0 Then
                 Fail("There are no employees to process in this cutoff (check Employee > Earnings / Employment and the 'Include in payroll' flag).")
             End If
@@ -212,22 +220,15 @@ Namespace PayrollProcessing.Services
 
             Dim results = PayrollComputationRules.ComputeAll(ctx)
 
-            ' D13: lumipat ng pay cycle ngayong pay month (hal. Daily -> SemiMonthly)? May results din siya sa cutoff ng ibang
-            ' cycle na may parehong pay month - paalala na i-check ang SSS/PhilHealth/Pag-IBIG at loans (baka dalawang beses).
-            Dim otherCycleIds = allCutoffs.Where(Function(c) c.CutoffID <> cutoff.CutoffID AndAlso
-                                                             Not String.Equals(PayCycleChoices.Normalize(c.CycleType), cycleKey, StringComparison.OrdinalIgnoreCase) AndAlso
-                                                             PayrollComputationRules.PayMonthKey(c) = monthKey AndAlso
-                                                             (c.Status = CutoffStatus.Processed OrElse c.Status = CutoffStatus.Posted)).
-                                           Select(Function(c) c.CutoffID).ToList()
-            If otherCycleIds.Count > 0 Then
-                Dim inOther = Await _processRepo.GetRecordIdsWithResultsAsync(otherCycleIds)
-                For Each r In results
-                    If inOther.Contains(r.Header.RecordId) Then
-                        r.Notices.Add("Also paid in another pay cycle this pay month (pay cycle change): check that SSS, PhilHealth, " &
-                                      "Pag-IBIG and loan installments are not deducted twice.")
-                    End If
-                Next
-            End If
+            ' D13: paalala sa lumipat ng pay cycle ngayong pay month.
+            Dim byId = load.Employees.ToDictionary(Function(x) x.RecordId)
+            For Each r In results
+                Dim src As PayrollEmployeeInput = Nothing
+                If byId.TryGetValue(r.Header.RecordId, src) AndAlso src.OtherCycle IsNot Nothing AndAlso src.OtherCycle.HasAny Then
+                    r.Notices.Add("Also paid in another pay cycle this pay month (pay cycle change): SSS, PhilHealth and Pag-IBIG " &
+                                  "are limited to once a month; loan installments already deducted there are skipped.")
+                End If
+            Next
 
             Return New PayrollRunPreview With {
                 .Cutoff = cutoff,

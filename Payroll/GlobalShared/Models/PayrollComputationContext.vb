@@ -53,6 +53,32 @@ Namespace GlobalShared.Models
         Public Property PagIbigBase As Decimal
     End Class
 
+    ''' <summary>
+    ''' D13: ang nakaltas na/kinita sa cutoff ng IBANG pay cycle sa parehong pay month (hal. Daily bago ma-regularize).
+    ''' Isang beses lang ang statutory kada buwan: ibinabawas ito sa buwanang halaga ng cutoff na ito.
+    ''' </summary>
+    Public Class PayrollOtherCycleTotals
+        Public Property RecordId As Integer
+        Public Property SSSBase As Decimal
+        Public Property PhilHealthBase As Decimal
+        Public Property SSSEE As Decimal
+        Public Property SSSMPFEE As Decimal
+        Public Property SSSER As Decimal
+        Public Property SSSMPFER As Decimal
+        Public Property ECC As Decimal
+        Public Property PhilHealthEE As Decimal
+        Public Property PhilHealthER As Decimal
+        Public Property PagIbigEE As Decimal
+        Public Property PagIbigER As Decimal
+
+        Public ReadOnly Property HasAny As Boolean
+            Get
+                Return SSSBase <> 0D OrElse PhilHealthBase <> 0D OrElse SSSEE <> 0D OrElse SSSER <> 0D OrElse
+                       PhilHealthEE <> 0D OrElse PhilHealthER <> 0D OrElse PagIbigEE <> 0D OrElse PagIbigER <> 0D
+            End Get
+        End Property
+    End Class
+
     ''' <summary>Lahat ng datos ng isang empleyado na kailangan ng computation (isang row bawat empleyadong kasama).</summary>
     Public Class PayrollEmployeeInput
         Public Property RecordId As Integer
@@ -93,6 +119,9 @@ Namespace GlobalShared.Models
 
         ''' <summary>Retro na naibayad na sa IBANG cutoff (tblRetroPay) - para hindi madoble.</summary>
         Public Property RetroPaid As List(Of RetroPaidRow) = New List(Of RetroPaidRow)()
+
+        ''' <summary>Kabuuan sa cutoff ng ibang pay cycle sa parehong pay month (paglipat ng cycle).</summary>
+        Public Property OtherCycle As PayrollOtherCycleTotals = New PayrollOtherCycleTotals()
     End Class
 
     ''' <summary>Lahat ng kailangan ng PayrollComputationRules para mag-compute ng isang cutoff (walang database sa loob ng engine).</summary>

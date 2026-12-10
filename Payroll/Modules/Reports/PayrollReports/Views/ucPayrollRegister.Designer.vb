@@ -31,6 +31,7 @@ Partial Class ucPayrollRegister
         chkShowEmployer = New DevExpress.XtraEditors.CheckEdit()
         chkIncludeAllowance = New DevExpress.XtraEditors.CheckEdit()
         btnExportExcel = New DevExpress.XtraEditors.SimpleButton()
+        btnExportPdf = New DevExpress.XtraEditors.SimpleButton()
         lblSummary = New DevExpress.XtraEditors.LabelControl()
         gridControl = New DevExpress.XtraGrid.GridControl()
         gridView = New DevExpress.XtraGrid.Views.Grid.GridView()
@@ -60,6 +61,7 @@ Partial Class ucPayrollRegister
         PanelControl1.Controls.Add(chkShowEmployer)
         PanelControl1.Controls.Add(chkIncludeAllowance)
         PanelControl1.Controls.Add(btnExportExcel)
+        PanelControl1.Controls.Add(btnExportPdf)
         PanelControl1.Controls.Add(lblSummary)
         PanelControl1.Dock = DockStyle.Top
         PanelControl1.Location = New Point(4, 4)
@@ -179,9 +181,18 @@ Partial Class ucPayrollRegister
         btnExportExcel.Text = "Export to Excel"
         btnExportExcel.ToolTip = "Save the register as .xlsx (sheets: Register, Summary, Detail)."
         '
+        ' btnExportPdf
+        '
+        btnExportPdf.Location = New Point(436, 74)
+        btnExportPdf.Name = "btnExportPdf"
+        btnExportPdf.Size = New Size(110, 25)
+        btnExportPdf.TabIndex = 12
+        btnExportPdf.Text = "Export to PDF"
+        btnExportPdf.ToolTip = "Save what you see in the grid as a PDF (landscape, all columns fit the page width)."
+        '
         ' lblSummary
         '
-        lblSummary.Location = New Point(440, 80)
+        lblSummary.Location = New Point(556, 80)
         lblSummary.Name = "lblSummary"
         lblSummary.Size = New Size(0, 13)
         lblSummary.TabIndex = 11
@@ -243,6 +254,7 @@ Partial Class ucPayrollRegister
     Friend WithEvents chkShowEmployer As DevExpress.XtraEditors.CheckEdit
     Friend WithEvents chkIncludeAllowance As DevExpress.XtraEditors.CheckEdit
     Friend WithEvents btnExportExcel As DevExpress.XtraEditors.SimpleButton
+    Friend WithEvents btnExportPdf As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents lblSummary As DevExpress.XtraEditors.LabelControl
     Friend WithEvents gridControl As DevExpress.XtraGrid.GridControl
     Friend WithEvents gridView As DevExpress.XtraGrid.Views.Grid.GridView

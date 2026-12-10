@@ -137,6 +137,32 @@ Public Class ucRemittanceSummary
         End Using
     End Function
 
+    ''' <summary>D15: Save dialog ng PDF (owner = main form).</summary>
+    Public Function AskSavePdf(defaultFileName As String) As String Implements IRemittanceSummaryView.AskSavePdf
+        Using dlg As New SaveFileDialog With {
+            .Title = "Save as PDF",
+            .Filter = "PDF file (*.pdf)|*.pdf",
+            .FileName = defaultFileName,
+            .DefaultExt = "pdf",
+            .AddExtension = True,
+            .OverwritePrompt = True
+        }
+            Return If(dlg.ShowDialog(FindForm()) = DialogResult.OK, dlg.FileName, Nothing)
+        End Using
+    End Function
+
+    ''' <summary>D15: PDF ng grid (UI thread, walang loading overlay).</summary>
+    Public Sub ExportGridPdf(path As String, companyName As String, title As String, subtitle As String) _
+        Implements IRemittanceSummaryView.ExportGridPdf
+        Dim previous = Cursor.Current
+        Cursor.Current = Cursors.WaitCursor
+        Try
+            GlobalShared.Helpers.GridPdfExport.Export(gridControl, path, companyName, title, subtitle)
+        Finally
+            Cursor.Current = previous
+        End Try
+    End Sub
+
     Public Function AskConfirm(message As String, title As String) As Boolean Implements IRemittanceSummaryView.AskConfirm
         Return DevExpress.XtraEditors.XtraMessageBox.Show(FindForm(), message, title, MessageBoxButtons.YesNo,
                                                           MessageBoxIcon.Question, MessageBoxDefaultButton.Button1) = DialogResult.Yes
@@ -238,6 +264,15 @@ Public Class ucRemittanceSummary
         Await RunAsync(Function() _presenter.ExportAsync())
     End Sub
 
+    Private Sub btnExportPdf_Click(sender As Object, e As EventArgs) Handles btnExportPdf.Click
+        Try
+            _presenter.ExportPdf()
+        Catch ex As Exception
+            ShowError(ex.Message)
+        End Try
+        UpdateState()
+    End Sub
+
     Private Async Function RunAsync(action As Func(Of Task)) As Task
         Try
             Await action()
@@ -253,6 +288,7 @@ Public Class ucRemittanceSummary
     Private Sub UpdateState()
         Dim month = GetSelectedMonth()
         btnExportExcel.Enabled = month IsNot Nothing AndAlso Not _busy
+        btnExportPdf.Enabled = month IsNot Nothing AndAlso _report IsNot Nothing AndAlso Not _busy
         btnRefresh.Enabled = Not _busy
 
         Dim r = _report

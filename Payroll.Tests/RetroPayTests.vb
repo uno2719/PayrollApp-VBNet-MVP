@@ -214,4 +214,30 @@ Public Class RetroPayTests
         Assert.Empty(r.Notices)
     End Sub
 
+    <Fact>
+    Public Sub CapToMonth_StatutoryOnlyOncePerMonthAcrossPayCycles()
+        ' Wala pang nakaltas sa ibang cycle: ang naka-schedule
+        Assert.Equal(250D, PayrollComputationRules.CapToMonth(250D, 500D, 0D))
+        ' Nakaltas na ang buo sa Daily cutoff: wala na rito
+        Assert.Equal(0D, PayrollComputationRules.CapToMonth(500D, 500D, 500D))
+        ' Kalahati pa lang ang nakaltas: ang natitira lang
+        Assert.Equal(250D, PayrollComputationRules.CapToMonth(500D, 500D, 250D))
+    End Sub
+
+    <Fact>
+    Public Sub MweRetro_IsNotTaxable()
+        Dim ctx = WithRetroCode(TestData.Context(periodNo:=1))
+        Dim emp = TestData.Employee(basicSalary:=15000D)
+        emp.MinimumWage = True
+        emp.RateHistory = New List(Of RateHistoryRow) From {
+            Hist(1, Joined, basic:=15000D, source:=RateHistorySource.Seed),
+            Hist(2, New Date(2026, 11, 10), basic:=16000D)}
+
+        Dim r = PayrollComputationRules.ComputeEmployee(ctx, emp)
+
+        Assert.Single(RetroLines(r))
+        Assert.Equal(0D, r.Header.TaxableIncome)
+        Assert.Equal(0D, r.Header.WithholdingTax)
+    End Sub
+
 End Class

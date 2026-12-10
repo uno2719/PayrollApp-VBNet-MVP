@@ -47,7 +47,24 @@ Namespace PayrollProcessing.Data
              WHERE l.Status = @active
                AND s.IsPaid = 0
                AND s.ScheduledDate <= @payDate
-               AND l.EmployeeRecordId IN @ids"
+               AND l.EmployeeRecordId IN @ids
+               -- D13: hindi na kasama ang hulog na nakaltas na sa ibang Processed (hindi pa Posted) na cutoff (hal. ibang pay cycle)
+               AND NOT EXISTS (SELECT 1
+                               FROM tblPayrollResultLine rl
+                                    INNER JOIN tblCutoff oc ON oc.CutoffID = rl.CutoffID
+                               WHERE rl.Category = 'LOAN' AND rl.RefId = s.ScheduleId
+                                 AND rl.CutoffID <> @cutoffId AND oc.Status = @processed)"
+
+        ' D13: kabuuan sa cutoff ng IBANG pay cycle sa parehong pay month (Processed/Posted).
+        Private Const OtherCycleSql As String =
+            "SELECT RecordId,
+                    SUM(SSSBase) AS SSSBase, SUM(PhilHealthBase) AS PhilHealthBase,
+                    SUM(SSSEE) AS SSSEE, SUM(SSSMPFEE) AS SSSMPFEE, SUM(SSSER) AS SSSER, SUM(SSSMPFER) AS SSSMPFER, SUM(ECC) AS ECC,
+                    SUM(PhilHealthEE) AS PhilHealthEE, SUM(PhilHealthER) AS PhilHealthER,
+                    SUM(PagIbigEE) AS PagIbigEE, SUM(PagIbigER) AS PagIbigER
+             FROM tblPayrollResult
+             WHERE CutoffID IN @otherIds AND RecordId IN @ids
+             GROUP BY RecordId"
 
         Private Const PriorBaseSql As String =
             "SELECT RecordId,
@@ -186,7 +203,8 @@ Namespace PayrollProcessing.Data
         ' =============================================
 
         Public Async Function LoadEmployeesAsync(cutoff As CutoffModel, basis As PayRateBasis,
-                                                 priorCutoffIds As IList(Of Integer), loanLowerBound As Date) As Task(Of PayrollEmployeeLoad) _
+                                                 priorCutoffIds As IList(Of Integer), loanLowerBound As Date,
+                                                 otherCycleCutoffIds As IList(Of Integer)) As Task(Of PayrollEmployeeLoad) _
             Implements IPayrollProcessRepository.LoadEmployeesAsync
 
             Dim result As New PayrollEmployeeLoad()
@@ -231,7 +249,15 @@ Namespace PayrollProcessing.Data
 
                 Dim payDate = If(cutoff.PayDate.HasValue, cutoff.PayDate.Value, cutoff.CutoffEnd).Date
                 Dim loans = (Await conn.QueryAsync(Of PayrollLoanDue)(LoanSql, New With {
-                    .lowerBound = loanLowerBound.Date, .active = LoanStatus.Active, payDate, ids})).ToLookup(Function(l) l.RecordId)
+                    .lowerBound = loanLowerBound.Date, .active = LoanStatus.Active, payDate, ids,
+                    .cutoffId = cutoff.CutoffID, .processed = CByte(CutoffStatus.Processed)})).ToLookup(Function(l) l.RecordId)
+
+                Dim others As New Dictionary(Of Integer, PayrollOtherCycleTotals)()
+                If otherCycleCutoffIds IsNot Nothing AndAlso otherCycleCutoffIds.Count > 0 Then
+                    For Each o In Await conn.QueryAsync(Of PayrollOtherCycleTotals)(OtherCycleSql, New With {.otherIds = otherCycleCutoffIds, ids})
+                        others(o.RecordId) = o
+                    Next
+                End If
 
                 Dim priors As New Dictionary(Of Integer, PayrollPriorBases)()
                 If priorCutoffIds IsNot Nothing AndAlso priorCutoffIds.Count > 0 Then
@@ -253,6 +279,8 @@ Namespace PayrollProcessing.Data
                     emp.Loans = loans(emp.RecordId).OrderBy(Function(l) l.ScheduledDate).ThenBy(Function(l) l.InstallmentNo).ToList()
                     Dim prior As PayrollPriorBases = Nothing
                     If priors.TryGetValue(emp.RecordId, prior) Then emp.Prior = prior
+                    Dim oc As PayrollOtherCycleTotals = Nothing
+                    If others.TryGetValue(emp.RecordId, oc) Then emp.OtherCycle = oc
                 Next
             End Using
 
@@ -341,22 +369,6 @@ Namespace PayrollProcessing.Data
                      ORDER BY c.CutoffStart DESC, c.CycleType")
                 Return rows.ToList()
             End Using
-        End Function
-
-        Public Async Function GetRecordIdsWithResultsAsync(cutoffIds As IList(Of Integer)) As Task(Of HashSet(Of Integer)) _
-            Implements IPayrollProcessRepository.GetRecordIdsWithResultsAsync
-
-            Dim found As New HashSet(Of Integer)()
-            If cutoffIds Is Nothing OrElse cutoffIds.Count = 0 Then Return found
-
-            Using conn = GetConnection()
-                Dim ids = Await conn.QueryAsync(Of Integer)(
-                    "SELECT DISTINCT RecordId FROM tblPayrollResult WHERE CutoffID IN @cutoffIds", New With {cutoffIds})
-                For Each i In ids
-                    found.Add(i)
-                Next
-            End Using
-            Return found
         End Function
 
         Public Async Function GetResultsAsync(cutoffId As Integer) As Task(Of PayrollResultSheet) _

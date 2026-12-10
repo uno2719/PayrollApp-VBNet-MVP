@@ -204,6 +204,7 @@ Namespace PayrollReports.Services
                     .BranchName = If(e?.BranchName, ""),
                     .PositionName = If(e?.PositionName, ""),
                     .PayCycle = h.PayCycle,
+                    .IsMinimumWage = h.IsMinimumWage,
                     .WarningText = If(h.HasWarnings, h.WarningText, Nothing)}
 
                 Dim lines As List(Of PayrollResultLineModel) = Nothing
@@ -293,8 +294,14 @@ Namespace PayrollReports.Services
                 Case RegisterGroupBy.Branch : Return Blank(row.BranchName, "(No branch)")
                 Case RegisterGroupBy.PayCycle : Return Blank(row.PayCycle, "(No pay cycle)")
                 Case RegisterGroupBy.Cutoff : Return Blank(If(c?.DisplayLabel, row.CutoffLabel), "(No cutoff)")
+                Case RegisterGroupBy.TaxStatus : Return TaxStatusText(row.IsMinimumWage)
                 Case Else : Return ""
             End Select
+        End Function
+
+        ''' <summary>D15: grupo ng "Group by Taxable / MWE".</summary>
+        Public Shared Function TaxStatusText(isMinimumWage As Boolean) As String
+            Return If(isMinimumWage, "Minimum Wage Earner (MWE)", "Taxable")
         End Function
 
         Private Shared Function Blank(value As String, fallback As String) As String
