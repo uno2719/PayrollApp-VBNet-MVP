@@ -27,6 +27,9 @@ Namespace PayrollProcessing.Data
         ''' <summary>Mga cutoff na may naka-save na results (para sa Output tab).</summary>
         Function GetCutoffsWithResultsAsync() As Task(Of List(Of CutoffModel))
 
+        ''' <summary>D13: mga RecordId na may results sa mga cutoff na ito (para sa paalala ng paglipat ng pay cycle).</summary>
+        Function GetRecordIdsWithResultsAsync(cutoffIds As IList(Of Integer)) As Task(Of HashSet(Of Integer))
+
         Function GetResultsAsync(cutoffId As Integer) As Task(Of PayrollResultSheet)
 
         ' ---------------- Export at Post ----------------

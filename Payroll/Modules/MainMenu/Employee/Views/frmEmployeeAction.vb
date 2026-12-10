@@ -686,6 +686,19 @@ Public Class frmEmployeeAction
     ' =============================================
     ' APPLY
     ' =============================================
+    ''' <summary>D13: paliwanag ng retro sa confirm ng Salary adjustment (at babala kapag lampas 1 buwan ang effective date).</summary>
+    Private Shared Function RetroSentence(effective As Date, usesDailyRate As Boolean) As String
+        Dim text = vbCrLf & vbCrLf &
+                   "Payroll: cutoffs that start before this date keep the old rate. A raise for days on or after it is paid as Retro Pay " &
+                   If(usesDailyRate, "(enter the days in the Retro days column of Input Entry).",
+                                     "(computed automatically, including Posted cutoffs).")
+        If effective.Date < Date.Today.AddDays(-GlobalShared.Helpers.RetroPayRules.BackdateNoticeDays) Then
+            text &= vbCrLf & vbCrLf & $"WARNING: the effective date ({effective:MM/dd/yyyy}) is more than 1 month ago. " &
+                    "Retro will cover every cutoff since then - please double-check it."
+        End If
+        Return text
+    End Function
+
     Private Function BuildRequest() As Employee.Models.EmployeeMovementRequest
         Dim req As New Employee.Models.EmployeeMovementRequest With {
             .RecordId = _header.RecordId,
@@ -805,7 +818,7 @@ Public Class frmEmployeeAction
             Dim prompt = $"Change the {rateName} of {who} from {lblCurrentRateValue.Text} to ₱{newValue:N2} " &
                          $"(effective {req.EffectiveDate:MM/dd/yyyy})?" & vbCrLf & vbCrLf &
                          "The Daily and Hourly rates will be recomputed. This is recorded in History." &
-                         MweChangeSentence(req)
+                         MweChangeSentence(req) & RetroSentence(req.EffectiveDate, _usesDailyRate)
 
             Dim answer = XtraMessageBox.Show(Me, prompt, Text,
                                              MessageBoxButtons.YesNo, MessageBoxIcon.Question,
@@ -837,7 +850,10 @@ Public Class frmEmployeeAction
                                         " and the pay cycle change).")
             Dim prompt = $"{lead} from {oldCycle} to {req.NewPayCycle} (effective {req.EffectiveDate:MM/dd/yyyy}), " &
                          $"with a new {rateName} of ₱{newValue:N2}?" & vbCrLf & vbCrLf &
-                         "The Daily and Hourly rates will be recomputed. " & recorded
+                         "The Daily and Hourly rates will be recomputed. " & recorded & vbCrLf & vbCrLf &
+                         $"Payroll: the employee stays in {oldCycle} cutoffs that START before {req.EffectiveDate:MM/dd/yyyy} (old rate); " &
+                         $"{req.NewPayCycle} starts with the first cutoff that starts on or after it. " &
+                         "Enter the old-cycle days only up to the day before the new cycle's first cutoff."
 
             Dim answer = XtraMessageBox.Show(Me, prompt, Text,
                                              MessageBoxButtons.YesNo, MessageBoxIcon.Question,

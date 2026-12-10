@@ -1,6 +1,7 @@
 ﻿Imports System.Data
 Imports Dapper
 Imports Payroll.GlobalShared.Base
+Imports Payroll.GlobalShared.Database
 Imports Payroll.GlobalShared.Helpers
 Imports Payroll.GlobalShared.Models
 Imports Payroll.PayrollProcessing.Models
@@ -95,6 +96,27 @@ Namespace PayrollProcessing.Data
             }
         End Function
 
+        ''' <summary>
+        ''' D13: ang RETRO code bilang "Retro days" column - para lang sa Daily Rate cutoff (sa Basic Salary cycle ay awtomatiko ang retro).
+        ''' Nothing kung wala/inactive ang RETRO o hindi Days ang Input unit.
+        ''' </summary>
+        Public Async Function GetRetroDaysColumnAsync() As Task(Of PayrollInputColumnModel) _
+            Implements IPayrollInputRepository.GetRetroDaysColumnAsync
+
+            Dim rows = Await _compensationRepo.GetAllAsync()
+            Dim r = rows.FirstOrDefault(Function(x) RetroPayRules.IsRetroCode(x.Code))
+            If r Is Nothing OrElse Not r.IsActive OrElse r.InputUnit <> PayrollInputUnit.Days Then Return Nothing
+
+            Return New PayrollInputColumnModel With {
+                .ColumnName = r.Code,
+                .Caption = "Retro days" & PayrollInputUnits.CaptionSuffix(r.InputUnit),
+                .Category = PayrollInputCategory.Compensation,
+                .InputUnit = r.InputUnit,
+                .ValueMode = ModeOf(r.InputUnit),
+                .IsEssential = True
+            }
+        End Function
+
         Public Async Function GetColumnsAsync() As Task(Of List(Of PayrollInputColumnModel)) Implements IPayrollInputRepository.GetColumnsAsync
             Dim columns As New List(Of PayrollInputColumnModel)
 
@@ -136,7 +158,9 @@ Namespace PayrollProcessing.Data
             End Using
 
             Dim compensationRows = Await _compensationRepo.GetAllAsync()
-            For Each r In compensationRows.Where(Function(x) x.IsActive AndAlso (Not basicCodeId.HasValue OrElse x.Id <> basicCodeId.Value))
+            ' D13: ang RETRO ay hiwalay din (Retro days column para sa Daily Rate cutoff lang - GetRetroDaysColumnAsync).
+            For Each r In compensationRows.Where(Function(x) x.IsActive AndAlso (Not basicCodeId.HasValue OrElse x.Id <> basicCodeId.Value) AndAlso
+                                                       Not RetroPayRules.IsRetroCode(x.Code))
                 columns.Add(New PayrollInputColumnModel With {
                     .ColumnName = r.Code, .Caption = r.Description & PayrollInputUnits.CaptionSuffix(r.InputUnit), .Category = PayrollInputCategory.Compensation,
                     .InputUnit = r.InputUnit, .ValueMode = ModeOf(r.InputUnit), .IsEssential = r.IsEssential
@@ -264,6 +288,13 @@ Namespace PayrollProcessing.Data
                 Dim basis = If(rateBasis.HasValue, CType(rateBasis.Value, PayRateBasis), PayRateBasis.BasicSalary)
 
                 Dim candidates = (Await conn.QueryAsync(Of EligibilityCandidate)(EligibilitySql)).ToList()
+
+                ' D13: Pay Cycle at rate na umiiral sa SIMULA ng cutoff (kapareho ng Process).
+                Dim history = (Await RateHistoryStore.LoadAllAsync(conn)).ToLookup(Function(hr) hr.RecordId)
+                For Each cand In candidates
+                    RetroPayRules.ApplyAsOf(cand, history(cand.RecordId), cutoff.CutoffStart)
+                Next
+
                 Dim eligibility = PayrollEligibilityRules.Build(candidates, cutoff.CycleType, cutoff.CutoffStart, cutoff.CutoffEnd, basis)
                 sheet.Warnings = eligibility.Warnings
 

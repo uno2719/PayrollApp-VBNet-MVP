@@ -29,6 +29,11 @@ Namespace PayrollProcessing.Services
             Return _repository.GetBasicDaysColumnAsync()
         End Function
 
+        Public Function GetRetroDaysColumnAsync() As Task(Of PayrollInputColumnModel) _
+            Implements IPayrollInputService.GetRetroDaysColumnAsync
+            Return _repository.GetRetroDaysColumnAsync()
+        End Function
+
         Public Function RequiresDaysWorkedAsync(cutoffId As Integer) As Task(Of Boolean) _
             Implements IPayrollInputService.RequiresDaysWorkedAsync
             Return _repository.RequiresDaysWorkedAsync(cutoffId)

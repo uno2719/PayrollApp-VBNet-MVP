@@ -173,6 +173,8 @@ Namespace PayrollProcessing.Services
             For Each r In compensation
                 ' Ang BASIC code (Basic Salary Code +) ay awtomatiko na - hindi pwedeng may Input Entry para dito (iwas doble).
                 If r.Id = basicCode.Id Then Continue For
+                ' D13: ang RETRO ay kinukuwenta ng RetroPayRules (Retro days x diperensya ng rate), hindi bilang karaniwang input.
+                If RetroPayRules.IsRetroCode(r.Code) Then Continue For
                 catalog(PayrollComputationRules.CatalogKey(ResultCategory.Compensation, r.Code)) = New PayrollCatalogItem With {
                     .Category = ResultCategory.Compensation, .Code = r.Code, .Description = r.Description, .InputUnit = r.InputUnit,
                     .TaxFlag = r.TaxFlag, .SSSFlag = r.SSSFlag, .PhilHealthFlag = r.PhilHealthFlag,
@@ -197,6 +199,7 @@ Namespace PayrollProcessing.Services
                 .PayCycle = payCycle,
                 .Settings = settings,
                 .BasicCode = basicCode,
+                .RetroCode = compensation.FirstOrDefault(Function(c) RetroPayRules.IsRetroCode(c.Code)),
                 .Catalog = catalog,
                 .Schedule = schedule,
                 .SssBrackets = sss,
@@ -207,9 +210,28 @@ Namespace PayrollProcessing.Services
                 .Employees = load.Employees
             }
 
+            Dim results = PayrollComputationRules.ComputeAll(ctx)
+
+            ' D13: lumipat ng pay cycle ngayong pay month (hal. Daily -> SemiMonthly)? May results din siya sa cutoff ng ibang
+            ' cycle na may parehong pay month - paalala na i-check ang SSS/PhilHealth/Pag-IBIG at loans (baka dalawang beses).
+            Dim otherCycleIds = allCutoffs.Where(Function(c) c.CutoffID <> cutoff.CutoffID AndAlso
+                                                             Not String.Equals(PayCycleChoices.Normalize(c.CycleType), cycleKey, StringComparison.OrdinalIgnoreCase) AndAlso
+                                                             PayrollComputationRules.PayMonthKey(c) = monthKey AndAlso
+                                                             (c.Status = CutoffStatus.Processed OrElse c.Status = CutoffStatus.Posted)).
+                                           Select(Function(c) c.CutoffID).ToList()
+            If otherCycleIds.Count > 0 Then
+                Dim inOther = Await _processRepo.GetRecordIdsWithResultsAsync(otherCycleIds)
+                For Each r In results
+                    If inOther.Contains(r.Header.RecordId) Then
+                        r.Notices.Add("Also paid in another pay cycle this pay month (pay cycle change): check that SSS, PhilHealth, " &
+                                      "Pag-IBIG and loan installments are not deducted twice.")
+                    End If
+                Next
+            End If
+
             Return New PayrollRunPreview With {
                 .Cutoff = cutoff,
-                .Results = PayrollComputationRules.ComputeAll(ctx),
+                .Results = results,
                 .Excluded = load.Excluded
             }
         End Function

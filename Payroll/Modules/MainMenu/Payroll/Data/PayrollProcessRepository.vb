@@ -2,6 +2,7 @@ Imports System.Data
 Imports Dapper
 Imports Payroll.GlobalShared.Base
 Imports Payroll.GlobalShared.Constants
+Imports Payroll.GlobalShared.Database
 Imports Payroll.GlobalShared.Helpers
 Imports Payroll.GlobalShared.Models
 
@@ -92,6 +93,31 @@ Namespace PayrollProcessing.Data
                  @EEShare, @EEContriType, @ERShare, @ERContriType, @ECCAmount, @EEMPF, @ERMPF,
                  @TaxPercentage, @FixTaxAmount, @MonthlyEE, @MonthlyER, @SharePercent)"
 
+        ' ---- D13 Retro Pay ----
+        ' BASIC ng mga Posted na cutoff (batayan ng backdated retro). Ang CycleType ay inihahambing sa .NET (Normalize).
+        Private Const PostedBasicSql As String =
+            "SELECT r.CutoffID, r.RecordId, c.CycleType,
+                    ISNULL(NULLIF(c.CutoffLabel, ''), CONVERT(VARCHAR(10), c.CutoffStart, 101) + ' - ' + CONVERT(VARCHAR(10), c.CutoffEnd, 101)) AS CutoffLabel,
+                    c.CutoffStart, c.CutoffEnd, r.BasicPay, r.BasicSalary
+             FROM tblPayrollResult r
+                  INNER JOIN tblCutoff c ON c.CutoffID = r.CutoffID
+             WHERE c.Status = @posted
+               AND c.CutoffEnd >= @fromDate
+               AND c.CutoffStart < @cutoffStart
+               AND r.RecordId IN @ids"
+
+        ' Retro na naibayad na sa IBANG cutoff (ang sa cutoff na ito ay papalitan sa re-process).
+        Private Const RetroPaidSql As String =
+            "SELECT RecordId, SourceCutoffId, RateHistoryId, Amount
+             FROM tblRetroPay
+             WHERE PaidInCutoffId <> @cutoffId AND RecordId IN @ids"
+
+        Private Const InsertRetroSql As String =
+            "INSERT INTO tblRetroPay
+                (RecordId, PaidInCutoffId, SourceCutoffId, RateHistoryId, RetroDays, OldRate, NewRate, Amount, Remark, CreatedAt, CreatedBy)
+             VALUES
+                (@RecordId, @PaidInCutoffId, @SourceCutoffId, @RateHistoryId, @RetroDays, @OldRate, @NewRate, @Amount, @Remark, GETDATE(), @CreatedBy)"
+
         ' ---- Export at Post ----
         Private Const PayoutSql As String =
             "SELECT r.ResultId, r.CutoffID, r.RecordId, r.EmployeeNo, r.EmployeeName, r.NetPay,
@@ -168,6 +194,13 @@ Namespace PayrollProcessing.Data
             Using conn = GetConnection()
                 ' Iisang patakaran sa eligibility para sa Input Entry at sa Process (PayrollEligibilityRules)
                 Dim candidates = (Await conn.QueryAsync(Of EligibilityCandidate)(PayrollInputRepository.EligibilitySql)).ToList()
+
+                ' D13: Pay Cycle at rate na umiiral sa SIMULA ng cutoff (rate history), hindi ang kasalukuyan.
+                Dim history = (Await RateHistoryStore.LoadAllAsync(conn)).ToLookup(Function(hr) hr.RecordId)
+                For Each cand In candidates
+                    RetroPayRules.ApplyAsOf(cand, history(cand.RecordId), cutoff.CutoffStart)
+                Next
+
                 Dim eligibility = PayrollEligibilityRules.Build(candidates, cutoff.CycleType, cutoff.CutoffStart, cutoff.CutoffEnd, basis)
                 result.Excluded = eligibility.Warnings
 
@@ -175,6 +208,24 @@ Namespace PayrollProcessing.Data
                 If ids.Count = 0 Then Return result
 
                 result.Employees = (Await conn.QueryAsync(Of PayrollEmployeeInput)(EmployeeSql, New With {ids})).ToList()
+                For Each emp In result.Employees
+                    emp.RateHistory = history(emp.RecordId).ToList()
+                    RetroPayRules.ApplyAsOf(emp, emp.RateHistory, cutoff.CutoffStart)
+                Next
+
+                ' D13: mga Posted na BASIC na pwedeng tinamaan ng backdated na rate change, at ang retro na naibigay na.
+                Dim changeDates = result.Employees.SelectMany(Function(ex) ex.RateHistory).
+                                                   Where(Function(hr) Not hr.IsSeed).
+                                                   Select(Function(hr) hr.EffectiveDate.Date).ToList()
+                Dim postedBasics As ILookup(Of Integer, PostedBasicRow) = New List(Of PostedBasicRow)().ToLookup(Function(pb) pb.RecordId)
+                Dim retroPaid As ILookup(Of Integer, RetroPaidRow) = New List(Of RetroPaidRow)().ToLookup(Function(rp) rp.RecordId)
+                If changeDates.Count > 0 Then
+                    postedBasics = (Await conn.QueryAsync(Of PostedBasicRow)(PostedBasicSql, New With {
+                        .posted = CByte(CutoffStatus.Posted), .fromDate = changeDates.Min(),
+                        .cutoffStart = cutoff.CutoffStart.Date, ids})).ToLookup(Function(pb) pb.RecordId)
+                    retroPaid = (Await conn.QueryAsync(Of RetroPaidRow)(RetroPaidSql, New With {
+                        .cutoffId = cutoff.CutoffID, ids})).ToLookup(Function(rp) rp.RecordId)
+                End If
 
                 Dim txns = (Await conn.QueryAsync(Of PayrollTxnInput)(TxnSql, New With {.cutoffId = cutoff.CutoffID, ids})).ToLookup(Function(t) t.RecordId)
 
@@ -197,6 +248,8 @@ Namespace PayrollProcessing.Data
                 For Each emp In result.Employees
                     emp.Txns = txns(emp.RecordId).ToList()
                     emp.FixTxns = fixes(emp.RecordId).ToList()
+                    emp.PostedBasics = postedBasics(emp.RecordId).ToList()
+                    emp.RetroPaid = retroPaid(emp.RecordId).ToList()
                     emp.Loans = loans(emp.RecordId).OrderBy(Function(l) l.ScheduledDate).ThenBy(Function(l) l.InstallmentNo).ToList()
                     Dim prior As PayrollPriorBases = Nothing
                     If priors.TryGetValue(emp.RecordId, prior) Then emp.Prior = prior
@@ -232,6 +285,8 @@ Namespace PayrollProcessing.Data
 
                     ' Re-process: burahin muna ang lahat ng lumang results ng cutoff (cascade sa lines at brackets).
                     Await conn.ExecuteAsync("DELETE FROM tblPayrollResult WHERE CutoffID = @cutoffId", New With {cutoffId}, tx)
+                    ' D13: pati ang retro ledger ng cutoff na ito (isusulat ulit sa ibaba).
+                    Await conn.ExecuteAsync("DELETE FROM tblRetroPay WHERE PaidInCutoffId = @cutoffId", New With {cutoffId}, tx)
 
                     For Each r In results
                         r.Header.CutoffID = cutoffId
@@ -252,6 +307,13 @@ Namespace PayrollProcessing.Data
                         Next
                         If r.Brackets.Count > 0 Then Await conn.ExecuteAsync(InsertBracketSql, r.Brackets, tx)
                     Next
+
+                    Dim retro = results.SelectMany(Function(x) x.RetroEntries).ToList()
+                    For Each e In retro
+                        e.PaidInCutoffId = cutoffId
+                        e.CreatedBy = userName
+                    Next
+                    If retro.Count > 0 Then Await conn.ExecuteAsync(InsertRetroSql, retro, tx)
 
                     Await conn.ExecuteAsync(
                         "UPDATE tblCutoff
@@ -279,6 +341,22 @@ Namespace PayrollProcessing.Data
                      ORDER BY c.CutoffStart DESC, c.CycleType")
                 Return rows.ToList()
             End Using
+        End Function
+
+        Public Async Function GetRecordIdsWithResultsAsync(cutoffIds As IList(Of Integer)) As Task(Of HashSet(Of Integer)) _
+            Implements IPayrollProcessRepository.GetRecordIdsWithResultsAsync
+
+            Dim found As New HashSet(Of Integer)()
+            If cutoffIds Is Nothing OrElse cutoffIds.Count = 0 Then Return found
+
+            Using conn = GetConnection()
+                Dim ids = Await conn.QueryAsync(Of Integer)(
+                    "SELECT DISTINCT RecordId FROM tblPayrollResult WHERE CutoffID IN @cutoffIds", New With {cutoffIds})
+                For Each i In ids
+                    found.Add(i)
+                Next
+            End Using
+            Return found
         End Function
 
         Public Async Function GetResultsAsync(cutoffId As Integer) As Task(Of PayrollResultSheet) _

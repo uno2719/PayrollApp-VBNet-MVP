@@ -16,6 +16,7 @@ Namespace PayrollProcessing.Services
         ''' Nothing kung hindi pa naka-set ang Basic Salary Code (+) sa General Settings.
         ''' </summary>
         Function GetBasicDaysColumnAsync() As Task(Of PayrollInputColumnModel)
+        Function GetRetroDaysColumnAsync() As Task(Of PayrollInputColumnModel)
 
         Function GetInputDataAsync(cutoffId As Integer, columns As List(Of PayrollInputColumnModel)) As Task(Of PayrollInputSheet)
 

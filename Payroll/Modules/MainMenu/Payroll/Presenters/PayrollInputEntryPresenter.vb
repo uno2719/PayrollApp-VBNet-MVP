@@ -54,8 +54,15 @@ Namespace PayrollProcessing.Presenters
                     _view.ShowError("This is a Daily Rate pay cycle, but 'Basic Salary Code (+)' is not set in General Settings > Code Mapping, so there is no Days Worked column yet.")
                 End If
 
-                _columns = If(basicColumn IsNot Nothing,
-                              New List(Of PayrollInputColumnModel)({basicColumn}.Concat(_catalogColumns)),
+                ' D13: Retro days (RETRO) - kasunod ng Days Worked, Daily Rate cutoff lang.
+                Dim retroColumn As PayrollInputColumnModel = Nothing
+                If needsDaysWorked Then retroColumn = Await _service.GetRetroDaysColumnAsync()
+
+                Dim lead As New List(Of PayrollInputColumnModel)()
+                If basicColumn IsNot Nothing Then lead.Add(basicColumn)
+                If retroColumn IsNot Nothing Then lead.Add(retroColumn)
+                _columns = If(lead.Count > 0,
+                              New List(Of PayrollInputColumnModel)(lead.Concat(_catalogColumns)),
                               _catalogColumns)
                 _showingDaysWorked = needsDaysWorked
                 _view.DisplayColumns(_columns)

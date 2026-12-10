@@ -10,7 +10,8 @@ Namespace GlobalShared.Helpers
     ''' at nagbabalik ng PayrollEmployeeResult (header + mga linya + bracket snapshot + babala).
     '''
     ''' Pagkakasunod bawat employee:
-    '''   1. Basic pay            = Basic Salary / bilang ng cutoff kada buwan
+    '''   1. Basic pay            = Basic Salary / bilang ng cutoff kada buwan (rate sa SIMULA ng cutoff - D13)
+    '''   1b. Retro pay           = RETRO line (RetroPayRules, D13)
     '''   2. Input Entry          = Hours/Minutes/Days x rate ng employee (x Rate ng OT/Holiday), o ang peso mismo (Amount)
     '''      + Fix Transactions   = Employee > Fix Transactions na tumatama sa cutoff, kung WALANG Input Entry ang parehong code
     '''   3. Bases                = flagged na kita MINUS flagged na manual deduction (Tax / SSS / PhilHealth / Pag-IBIG)
@@ -385,6 +386,19 @@ Namespace GlobalShared.Helpers
             End If
             h.BasicPay = basicPay
 
+            ' ---- 1b. Retro Pay (D13) ----
+            '   Basic Salary basis : awtomatiko mula sa rate history (gitna ng cutoff + backdated sa Posted na cutoff)
+            '   Daily Rate basis   : Retro days (RETRO column sa Input Entry) x diperensya ng Daily Rate
+            If isDaily Then
+                Dim retroDays = emp.Txns.Where(Function(t) RetroPayRules.IsRetroTxn(t)).Sum(Function(t) t.Qty)
+                RetroPayRules.ApplyDailyRetro(ctx, emp, res, retroDays)
+            Else
+                If emp.Txns.Any(Function(t) RetroPayRules.IsRetroTxn(t) AndAlso t.Qty <> 0D) Then
+                    res.Notices.Add("Retro days entry ignored: retro is automatic for Basic Salary pay cycles.")
+                End If
+                RetroPayRules.ApplyBasicSalaryRetro(ctx, emp, res, basicPay)
+            End If
+
             ' ---- 2. Input Entry + Fix Transactions (Overtime/Holiday/Compensation/Bonus/Deduction) ----
             ' Ang Fix Transaction na tumatama sa cutoff ay idinudugtong dito, maliban kung may Input Entry ang parehong code
             ' (ang Input Entry ang masusunod, kahit 0 = "skip ngayong cutoff").
@@ -395,6 +409,7 @@ Namespace GlobalShared.Helpers
                 Dim category = If(t.TxnCategory, "").Trim().ToUpperInvariant()
                 If category = "CORE" Then Continue For          ' lumang DAYSWORKED (nailipat na sa BASIC ng migration script)
                 If IsBasicTxn(ctx, t) Then Continue For         ' BASIC = Days Worked; nabilang na sa Basic pay
+                If RetroPayRules.IsRetroTxn(t) Then Continue For ' RETRO = Retro days; nabilang na sa 1b
                 Dim isFix = t.FixTxnId.HasValue
 
                 Dim item As PayrollCatalogItem = Nothing

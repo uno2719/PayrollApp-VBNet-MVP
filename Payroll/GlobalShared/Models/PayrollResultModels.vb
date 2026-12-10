@@ -169,6 +169,15 @@ Namespace GlobalShared.Models
         Public Property Lines As List(Of PayrollResultLineModel) = New List(Of PayrollResultLineModel)()
         Public Property Brackets As List(Of PayrollResultBracketModel) = New List(Of PayrollResultBracketModel)()
         Public Property Warnings As List(Of String) = New List(Of String)()
+
+        ''' <summary>
+        ''' D13: mga paalala na HINDI humaharang sa Post (hindi kasama sa HasWarnings), hal. may rate increase na
+        ''' kailangan ng Retro days. Ipinapakita lang sa summary ng Process.
+        ''' </summary>
+        Public Property Notices As List(Of String) = New List(Of String)()
+
+        ''' <summary>D13: retro na babayaran sa cutoff na ito (isusulat sa tblRetroPay kasama ng results).</summary>
+        Public Property RetroEntries As List(Of RetroPayEntry) = New List(Of RetroPayEntry)()
     End Class
 
     ''' <summary>
@@ -241,6 +250,29 @@ Namespace GlobalShared.Models
                     sb.Append(nl)
                     shown += 1
                 Next
+            End If
+
+            Dim noticeCount = Results.Where(Function(r) r.Notices.Count > 0).Count()
+            If noticeCount > 0 Then
+                sb.Append(nl).Append(noticeCount).Append(" employee(s) with notes (these do not block Post):").Append(nl)
+                Dim shownNotes = 0
+                For Each r In Results
+                    If r.Notices.Count = 0 Then Continue For
+                    If shownNotes >= maxWarningLines Then
+                        sb.Append("...and ").Append(noticeCount - shownNotes).Append(" more.").Append(nl)
+                        Exit For
+                    End If
+                    sb.Append(r.Header.EmployeeNo).Append("  ").Append(r.Header.EmployeeName).Append(": ").Append(r.Notices(0))
+                    If r.Notices.Count > 1 Then sb.Append($" (+{r.Notices.Count - 1} more)")
+                    sb.Append(nl)
+                    shownNotes += 1
+                Next
+            End If
+
+            Dim retroTotal = Results.Sum(Function(r) r.RetroEntries.Sum(Function(x) x.Amount))
+            If retroTotal <> 0D Then
+                sb.Append(nl).Append("Retro pay: ").Append(retroTotal.ToString("N2")).
+                   Append(" (").Append(Results.Where(Function(r) r.RetroEntries.Count > 0).Count()).Append(" employee(s))").Append(nl)
             End If
 
             sb.Append(nl).Append("Save this computation and mark the cutoff as Processed?")

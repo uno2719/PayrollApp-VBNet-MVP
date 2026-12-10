@@ -144,6 +144,8 @@ Namespace Employee.Data
             ea.RecordId = recordId
             ea.CreatedBy = user
             Await conn.ExecuteAsync(EarningsInsertSql, ea, tran)
+            ' D13: unang row ng rate history (effective Date Joined)
+            Await GlobalShared.Database.RateHistoryStore.CorrectLatestAsync(conn, tran, recordId, GlobalShared.Models.RateHistorySource.Import, user)
 
             Dim st = row.Statutory
             st.RecordId = recordId
@@ -279,6 +281,8 @@ Namespace Employee.Data
             If C(EmpCols.BankAccountNo) Then ea.BankAccount = a.BankAccount
 
             Await conn.ExecuteAsync(If(curEa Is Nothing, EarningsInsertSql, EarningsUpdateSql), ea, tran)
+            ' D13: rate history (unang rate, o pagtatama ng huling row)
+            Await GlobalShared.Database.RateHistoryStore.CorrectLatestAsync(conn, tran, id, GlobalShared.Models.RateHistorySource.Import, user)
 
             ' ---- Statutory ----
             Dim curSt = Await conn.QuerySingleOrDefaultAsync(Of Models.EmployeeStatutoryModel)(

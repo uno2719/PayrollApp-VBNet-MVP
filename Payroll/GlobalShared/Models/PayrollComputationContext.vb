@@ -83,6 +83,16 @@ Namespace GlobalShared.Models
         Public Property FixTxns As List(Of EmployeeFixTxnModel) = New List(Of EmployeeFixTxnModel)()
         Public Property Loans As List(Of PayrollLoanDue) = New List(Of PayrollLoanDue)()
         Public Property Prior As PayrollPriorBases = New PayrollPriorBases()
+
+        ' ---- D13 Retro Pay ----
+        ''' <summary>Lahat ng row ng tblEmployeeRateHistory ng empleyado (lahat ng pay cycle).</summary>
+        Public Property RateHistory As List(Of RateHistoryRow) = New List(Of RateHistoryRow)()
+
+        ''' <summary>BASIC ng mga Posted na cutoff na pwedeng tinamaan ng backdated na rate change.</summary>
+        Public Property PostedBasics As List(Of PostedBasicRow) = New List(Of PostedBasicRow)()
+
+        ''' <summary>Retro na naibayad na sa IBANG cutoff (tblRetroPay) - para hindi madoble.</summary>
+        Public Property RetroPaid As List(Of RetroPaidRow) = New List(Of RetroPaidRow)()
     End Class
 
     ''' <summary>Lahat ng kailangan ng PayrollComputationRules para mag-compute ng isang cutoff (walang database sa loob ng engine).</summary>
@@ -91,6 +101,9 @@ Namespace GlobalShared.Models
         Public Property PayCycle As PayCycleModel
         Public Property Settings As GeneralSettingsModel
         Public Property BasicCode As CompensationModel
+
+        ''' <summary>D13: ang Compensation code na RETRO (Nothing kung wala pa - hindi pa napatakbo ang SQL).</summary>
+        Public Property RetroCode As CompensationModel
 
         ' Key = PayrollComputationRules.CatalogKey(category, code)
         Public Property Catalog As Dictionary(Of String, PayrollCatalogItem) = New Dictionary(Of String, PayrollCatalogItem)(StringComparer.OrdinalIgnoreCase)

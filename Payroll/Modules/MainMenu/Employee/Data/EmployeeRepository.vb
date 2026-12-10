@@ -519,6 +519,9 @@ Namespace Employee.Data
                         Dim toText As String = Nothing
                         Dim effective = request.EffectiveDate.Date
 
+                        ' D13: siguraduhing may "lumang rate" sa rate history bago baguhin ang Earnings.
+                        Await GlobalShared.Database.RateHistoryStore.EnsureBaselineAsync(conn, tran, request.RecordId, userName)
+
                         Select Case type
 
                             Case Models.MovementTypes.Regularize
@@ -783,6 +786,12 @@ Namespace Employee.Data
                                                       cycleChange.FromText, cycleChange.ToText, remarks, userName)
                         End If
 
+                        ' D13: itala ang bagong rate (kung nagbago) sa rate history, effective sa petsa ng Action.
+                        Dim lastMovementId = Await GlobalShared.Database.RateHistoryStore.LastMovementIdAsync(conn, tran, request.RecordId)
+                        Await GlobalShared.Database.RateHistoryStore.RecordChangeAsync(
+                            conn, tran, request.RecordId, effective,
+                            If(wantsCycleChange, Models.MovementTypes.PayCycleChange, type), lastMovementId, userName)
+
                         tran.Commit()
                         Return True
 
@@ -835,8 +844,12 @@ Namespace Employee.Data
         ' Hindi pwedeng palitan ang Pay Cycle habang may input o resulta ang empleyado sa Draft/Processed na cutoff ng DATING
         ' cycle: mawawala siya sa cutoff na iyon (ang payroll ay kumukuha ng cycle mula sa Earnings) at lilitaw sa cutoff ng bago.
         ' Posted at Closed na cutoff ay hindi binibilang.
+        ' D13: ang payroll ay kumukuha na ng Pay Cycle na umiiral sa SIMULA ng cutoff (rate history). Kaya ang cutoff ng dating
+        ' cycle na nagsimula BAGO ang effective date ay hindi na hadlang (doon pa rin ang empleyado - "Daily muna, sa susunod
+        ' na cutoff na ang SemiMonthly"). Hadlang lang ang cutoff na nagsimula sa/pagkatapos ng effective date.
         Private Shared Async Function EnsureNoOpenCutoffWorkAsync(conn As SqlConnection, tran As IDbTransaction,
-                                                                  recordId As Integer, oldPayCycle As String) As Task
+                                                                  recordId As Integer, oldPayCycle As String,
+                                                                  effectiveDate As Date) As Task
             Dim cycle = GlobalShared.Models.PayCycleChoices.Normalize(oldPayCycle)
             If cycle.Length = 0 Then Return
 
@@ -845,6 +858,7 @@ Namespace Employee.Data
                 FROM tblCutoff c
                 WHERE REPLACE(REPLACE(REPLACE(c.CycleType, '-', ''), ' ', ''), '_', '') = @Cycle
                   AND c.Status IN (@Draft, @Processed)
+                  AND c.CutoffStart >= @Effective
                   AND (EXISTS (SELECT 1 FROM tblPayrollInputTxn t WHERE t.CutoffID = c.CutoffID AND t.RecordId = @RecordId)
                        OR EXISTS (SELECT 1 FROM tblPayrollResult r WHERE r.CutoffID = c.CutoffID AND r.RecordId = @RecordId))
                 ORDER BY c.CutoffStart DESC"
@@ -852,6 +866,7 @@ Namespace Employee.Data
             Dim hit = Await conn.QueryFirstOrDefaultAsync(Of OpenCutoffRow)(sql, New With {
                 .Cycle = cycle,
                 .RecordId = recordId,
+                .Effective = effectiveDate.Date,
                 .Draft = CByte(GlobalShared.Models.CutoffStatus.Draft),
                 .Processed = CByte(GlobalShared.Models.CutoffStatus.Processed)
             }, tran)
@@ -860,8 +875,9 @@ Namespace Employee.Data
                 Dim statusText As String = If(hit.Status = CByte(GlobalShared.Models.CutoffStatus.Draft), "Draft", "Processed")
                 Throw New InvalidOperationException(
                     $"This employee still has payroll input or results in the {statusText} {cycle} cutoff " &
-                    $"{FmtDate(hit.CutoffStart)} - {FmtDate(hit.CutoffEnd)}. Changing the Pay Cycle now would remove the employee from that cutoff. " &
-                    "Post that cutoff (or clear this employee's input in it) first, then change the Pay Cycle.")
+                    $"{FmtDate(hit.CutoffStart)} - {FmtDate(hit.CutoffEnd)}, which starts on or after the effective date. " &
+                    "Changing the Pay Cycle would remove the employee from that cutoff. Clear this employee's input there first, " &
+                    "or use an effective date after that cutoff's start.")
             End If
         End Function
 
@@ -879,7 +895,7 @@ Namespace Employee.Data
                 Throw New InvalidOperationException("This employee has no Earnings record yet. Set it in the Earnings tab first.")
             End If
 
-            Await EnsureNoOpenCutoffWorkAsync(conn, tran, request.RecordId, earningsRow.PayCycle)
+            Await EnsureNoOpenCutoffWorkAsync(conn, tran, request.RecordId, earningsRow.PayCycle, request.EffectiveDate)
 
             Dim oldUsesDaily As Boolean = ctx.UsesDailyRate
             Dim newUsesDaily As Boolean = ctx.NewCycleUsesDailyRate
@@ -1202,6 +1218,16 @@ Namespace Employee.Data
                     )"
 
             Dim rows = Await ExecuteAsync(sql, model)
+
+            ' D13: rate history - unang rate (effective Date Joined), o pagtatama ng huling row kapag binago rito ang rate.
+            If rows > 0 Then
+                Using conn = GetConnection()
+                    Await GlobalShared.Database.RateHistoryStore.CorrectLatestAsync(
+                        conn, Nothing, model.RecordId, GlobalShared.Models.RateHistorySource.EarningsTab,
+                        If(model.UpdatedBy, model.CreatedBy))
+                End Using
+            End If
+
             Return rows > 0
 
         End Function
