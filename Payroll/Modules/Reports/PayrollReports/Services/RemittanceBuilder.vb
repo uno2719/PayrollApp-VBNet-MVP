@@ -10,6 +10,7 @@ Namespace PayrollReports.Services
     '''   PhilHealth : EE, ER
     '''   Pag-IBIG   : EE, ER
     '''   Tax        : Gross, Non-taxable, Taxable, Tax withheld (lahat ng may sahod sa buwan - pang-1601-C)
+    ''' D18: + kabuuan kada cutoff (ByCutoff), kada Department (ByDepartment) at ang Variance kumpara sa naunang pay month.
     ''' Pay month = buwan ng Pay Date (o Cutoff End kung walang Pay Date) - kapareho ng PayrollComputationRules.PayMonthKey,
     ''' kaya tugma sa Deduction Schedule (SSS sa dulo ng buwan, PhilHealth/Pag-IBIG sa 15th).
     ''' </summary>
@@ -39,6 +40,13 @@ Namespace PayrollReports.Services
                     .DraftCutoffs = draftList.Where(Function(d) PayMonthKey(d) = g.Key).
                         OrderBy(Function(d) d.CutoffStart).ThenBy(Function(d) d.CycleType).ToList()}).
                 ToList()
+        End Function
+
+        ''' <summary>D18: ang pinakamalapit na naunang pay month na may results (Nothing kung wala).</summary>
+        Public Shared Function PreviousMonth(all As IEnumerable(Of RemittanceMonthModel), selected As RemittanceMonthModel) As RemittanceMonthModel
+            If selected Is Nothing OrElse all Is Nothing Then Return Nothing
+            Dim key = selected.MonthKey
+            Return all.Where(Function(m) m.MonthKey < key).OrderByDescending(Function(m) m.MonthKey).FirstOrDefault()
         End Function
 
         Public Shared Function Build(source As RemittanceSource, options As RemittanceOptions) As RemittanceReport
@@ -123,8 +131,117 @@ Namespace PayrollReports.Services
             Next
 
             Sort(report.Sss) : Sort(report.PhilHealth) : Sort(report.PagIbig) : Sort(report.Tax)
+
+            ' D18: Period covered (YYYYMM) - pang-Pag-IBIG MCRF
+            Dim period = source.Month.MonthKey.ToString(Globalization.CultureInfo.InvariantCulture)
+            For Each r In report.Sss.Concat(report.PhilHealth).Concat(report.PagIbig).Concat(report.Tax)
+                r.PeriodCovered = period
+            Next
+
+            Dim included = source.Headers.Where(Function(h) includedIds.Contains(h.CutoffID)).ToList()
+            BuildByCutoff(report, included, source.ThirteenthMonth)
+            BuildByDepartment(report, included, empById)
+            If source.PreviousMonth IsNot Nothing Then BuildVariance(report, source, options)
             Return report
         End Function
+
+        ''' <summary>D18: kabuuan kada cutoff (+ isang row para sa tax ng Posted na 13th month).</summary>
+        Private Shared Sub BuildByCutoff(report As RemittanceReport, included As List(Of PayrollResultModel),
+                                         thirteenth As List(Of ThirteenthMonthTaxRow))
+            For Each c In report.IncludedCutoffs.OrderBy(Function(x) x.CutoffStart).ThenBy(Function(x) x.CycleType)
+                Dim id = c.CutoffID
+                Dim hs = included.Where(Function(h) h.CutoffID = id).ToList()
+                report.ByCutoff.Add(New RemittanceCutoffRow With {
+                    .CutoffID = id,
+                    .Label = If(String.IsNullOrWhiteSpace(c.CutoffLabel), c.CycleType, c.CutoffLabel),
+                    .CycleType = c.CycleType,
+                    .PayDate = If(c.PayDate.HasValue, c.PayDate.Value, c.CutoffEnd),
+                    .StatusText = c.Status.ToString(),
+                    .Employees = hs.Select(Function(h) h.RecordId).Distinct().Count(),
+                    .SssEE = hs.Sum(Function(h) h.SSSEE + h.SSSMPFEE),
+                    .SssER = hs.Sum(Function(h) h.SSSER + h.SSSMPFER),
+                    .Ecc = hs.Sum(Function(h) h.ECC),
+                    .PhilHealthEE = hs.Sum(Function(h) h.PhilHealthEE),
+                    .PhilHealthER = hs.Sum(Function(h) h.PhilHealthER),
+                    .PagIbigEE = hs.Sum(Function(h) h.PagIbigEE),
+                    .PagIbigER = hs.Sum(Function(h) h.PagIbigER),
+                    .Tax = hs.Sum(Function(h) h.WithholdingTax)})
+            Next
+            If thirteenth IsNot Nothing AndAlso thirteenth.Count > 0 Then
+                report.ByCutoff.Add(New RemittanceCutoffRow With {
+                    .Label = "13th Month (Posted release)",
+                    .CycleType = "13th Month",
+                    .StatusText = "Posted",
+                    .Employees = thirteenth.Select(Function(t) t.RecordId).Distinct().Count(),
+                    .Tax = thirteenth.Sum(Function(t) t.Tax)})
+            End If
+        End Sub
+
+        ''' <summary>D18: kabuuan kada Department (live na department; "(No department)" kung wala).</summary>
+        Private Shared Sub BuildByDepartment(report As RemittanceReport, included As List(Of PayrollResultModel),
+                                             empById As Dictionary(Of Integer, ReportEmployeeInfo))
+            Dim groups = included.GroupBy(Function(h)
+                                              Dim e As ReportEmployeeInfo = Nothing
+                                              empById.TryGetValue(h.RecordId, e)
+                                              Return If(String.IsNullOrWhiteSpace(e?.DepartmentName), "(No department)", e.DepartmentName.Trim())
+                                          End Function, StringComparer.OrdinalIgnoreCase)
+            For Each g In groups.OrderBy(Function(x) x.Key, StringComparer.OrdinalIgnoreCase)
+                report.ByDepartment.Add(New RemittanceDepartmentRow With {
+                    .DepartmentName = g.Key,
+                    .Employees = g.Select(Function(h) h.RecordId).Distinct().Count(),
+                    .SssEE = g.Sum(Function(h) h.SSSEE + h.SSSMPFEE),
+                    .SssER = g.Sum(Function(h) h.SSSER + h.SSSMPFER),
+                    .Ecc = g.Sum(Function(h) h.ECC),
+                    .PhilHealthEE = g.Sum(Function(h) h.PhilHealthEE),
+                    .PhilHealthER = g.Sum(Function(h) h.PhilHealthER),
+                    .PagIbigEE = g.Sum(Function(h) h.PagIbigEE),
+                    .PagIbigER = g.Sum(Function(h) h.PagIbigER)})
+            Next
+        End Sub
+
+        ''' <summary>
+        ''' D18: kumpara sa naunang pay month (parehong IncludeUnposted). Kada agency: ang total (EE + ER + ECC; Tax = tax withheld)
+        ''' ng bawat empleyado. Ang hindi nagbago ay hindi isinasama.
+        ''' </summary>
+        Private Shared Sub BuildVariance(report As RemittanceReport, source As RemittanceSource, options As RemittanceOptions)
+            Dim prevSource As New RemittanceSource With {
+                .Month = source.PreviousMonth,
+                .Headers = If(source.PreviousHeaders, New List(Of PayrollResultModel)()),
+                .Employees = source.Employees,
+                .Company = source.Company,
+                .ThirteenthMonth = If(source.PreviousThirteenthMonth, New List(Of ThirteenthMonthTaxRow)())}
+            Dim prev = Build(prevSource, options)
+            report.PreviousMonth = source.PreviousMonth
+
+            For Each agency In {RemittanceAgency.SSS, RemittanceAgency.PhilHealth, RemittanceAgency.PagIbig, RemittanceAgency.Tax}
+                report.PreviousTotals(agency) = prev.AmountToRemit(agency)
+                Dim amountOf As Func(Of RemittanceRow, Decimal) =
+                    If(agency = RemittanceAgency.Tax, Function(x As RemittanceRow) x.WithholdingTax, Function(x As RemittanceRow) x.Total)
+                Dim curMap = report.RowsFor(agency).ToDictionary(Function(x) x.RecordId)
+                Dim prevMap = prev.RowsFor(agency).ToDictionary(Function(x) x.RecordId)
+                Dim rows As New List(Of RemittanceVarianceRow)()
+                For Each id In curMap.Keys.Union(prevMap.Keys)
+                    Dim cur As RemittanceRow = Nothing
+                    Dim old As RemittanceRow = Nothing
+                    curMap.TryGetValue(id, cur)
+                    prevMap.TryGetValue(id, old)
+                    Dim curAmt = If(cur Is Nothing, 0D, amountOf(cur))
+                    Dim oldAmt = If(old Is Nothing, 0D, amountOf(old))
+                    If curAmt = oldAmt Then Continue For
+                    Dim shown = If(cur, old)
+                    rows.Add(New RemittanceVarianceRow With {
+                        .Agency = agency,
+                        .RecordId = id,
+                        .EmployeeNo = shown.EmployeeNo,
+                        .EmployeeName = shown.FullName,
+                        .IdNumber = shown.IdNumber,
+                        .PreviousAmount = oldAmt,
+                        .CurrentAmount = curAmt,
+                        .Remark = If(old Is Nothing OrElse oldAmt = 0D, "New", If(cur Is Nothing OrElse curAmt = 0D, "Not in this month", "Changed"))})
+                Next
+                report.Variance.AddRange(rows.OrderBy(Function(x) x.EmployeeName, StringComparer.OrdinalIgnoreCase).ThenBy(Function(x) x.EmployeeNo))
+            Next
+        End Sub
 
         Private Shared Function NewRow(recordId As Integer, h As PayrollResultModel, e As ReportEmployeeInfo,
                                        cutoffCount As Integer, idNumber As String) As RemittanceRow

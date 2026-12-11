@@ -8,8 +8,8 @@ Imports Payroll.PayrollReports.Views
 
 ''' <summary>
 ''' Reports > Withholding Tax (D15). Kada empleyado: compensation, mga non-taxable (ayon sa linya ng BIR 1601-C),
-''' taxable at tax withheld - para sa isang pay month o Year to date. Excel: "1601-C Summary" + "Employees". PDF: ang grid.
-''' (Ginamit ang dating "Alphalist" na puwesto sa menu; ang Year to date ang magiging batayan ng alphalist.)
+''' taxable at tax withheld - para sa isang pay month o Year to date. Excel: "1601-C" + "Employees" + "By Cutoff" (+ "Monthly" kapag YTD). PDF: ang grid.
+''' (Ginamit ang dating "Alphalist" na puwesto sa menu.) D18: button na "Alphalist (1604-C)" - Excel ng buong taon ng napiling buwan.
 ''' </summary>
 Public Class ucWithholdingTax
     Implements IWithholdingTaxView
@@ -155,6 +155,20 @@ Public Class ucWithholdingTax
         End Using
     End Function
 
+    ''' <summary>D18: Save dialog ng Alphalist (owner = main form).</summary>
+    Public Function AskSaveAlphalist(defaultFileName As String) As String Implements IWithholdingTaxView.AskSaveAlphalist
+        Using dlg As New SaveFileDialog With {
+            .Title = "Save Alphalist 1604-C (Excel)",
+            .Filter = "Excel workbook (*.xlsx)|*.xlsx",
+            .FileName = defaultFileName,
+            .DefaultExt = "xlsx",
+            .AddExtension = True,
+            .OverwritePrompt = True
+        }
+            Return If(dlg.ShowDialog(FindForm()) = DialogResult.OK, dlg.FileName, Nothing)
+        End Using
+    End Function
+
     Public Sub ExportGridPdf(path As String, companyName As String, title As String, subtitle As String) _
         Implements IWithholdingTaxView.ExportGridPdf
         Dim previous = Cursor.Current
@@ -289,6 +303,10 @@ Public Class ucWithholdingTax
         Await RunAsync(Function() _presenter.ExportAsync())
     End Sub
 
+    Private Async Sub btnAlphalist_Click(sender As Object, e As EventArgs) Handles btnAlphalist.Click
+        Await RunAsync(Function() _presenter.ExportAlphalistAsync())
+    End Sub
+
     Private Sub btnExportPdf_Click(sender As Object, e As EventArgs) Handles btnExportPdf.Click
         Try
             _presenter.ExportPdf()
@@ -317,6 +335,8 @@ Public Class ucWithholdingTax
         Dim hasRows = r IsNot Nothing AndAlso r.Rows.Count > 0
         btnExportExcel.Enabled = month IsNot Nothing AndAlso r IsNot Nothing AndAlso Not _busy
         btnExportPdf.Enabled = hasRows AndAlso Not _busy
+        btnAlphalist.Enabled = month IsNot Nothing AndAlso Not _busy
+        btnAlphalist.Text = If(month Is Nothing, "Alphalist (1604-C)", $"Alphalist {month.MonthKey \ 100} (1604-C)")
         btnRefresh.Enabled = Not _busy
 
         If month Is Nothing OrElse r Is Nothing Then

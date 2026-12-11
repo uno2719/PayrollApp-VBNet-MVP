@@ -18,6 +18,8 @@ Namespace PayrollReports.Views
         Sub SetBusy(isBusy As Boolean)
         Function AskSaveFile(defaultFileName As String) As String
         Function AskSavePdf(defaultFileName As String) As String
+        ''' <summary>D18: Save dialog ng Alphalist (Excel).</summary>
+        Function AskSaveAlphalist(defaultFileName As String) As String
         Sub ExportGridPdf(path As String, companyName As String, title As String, subtitle As String)
         Function AskConfirm(message As String, title As String) As Boolean
         Sub OpenFile(path As String)

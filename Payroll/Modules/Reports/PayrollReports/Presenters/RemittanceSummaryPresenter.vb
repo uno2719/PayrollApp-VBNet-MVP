@@ -44,7 +44,7 @@ Namespace PayrollReports.Presenters
             options.GeneratedBy = AppSession.CurrentUser
             _view.SetBusy(True)
             Try
-                Dim report = Await _service.BuildRemittanceAsync(month, options)
+                Dim report = Await _service.BuildRemittanceAsync(month, RemittanceBuilder.PreviousMonth(_view.GetAllMonths(), month), options)
                 If myVersion <> _version Then Return
                 _current = report
                 _view.DisplayReport(report)
@@ -85,7 +85,7 @@ Namespace PayrollReports.Presenters
             Dim failure As Exception = Nothing
             _view.SetBusy(True)
             Try
-                report = Await _service.BuildRemittanceAsync(month, options)
+                report = Await _service.BuildRemittanceAsync(month, RemittanceBuilder.PreviousMonth(_view.GetAllMonths(), month), options)
                 Await _service.ExportRemittanceAsync(report, path)
             Catch ex As Exception
                 failure = ex
@@ -105,7 +105,11 @@ Namespace PayrollReports.Presenters
             _view.DisplayReport(report)
 
             Dim nl = Environment.NewLine
-            Dim msg = $"Saved the Remittance Summary for {report.Month.MonthStart:MMMM yyyy} to:{nl}{path}"
+            Dim msg = $"Saved the Remittance Summary for {report.Month.MonthStart:MMMM yyyy} to:{nl}{path}" & nl & nl &
+                      "Sheets: Summary (transmittal), SSS, PhilHealth, Pag-IBIG, Withholding Tax, By Cutoff, By Department, Variance."
+            If report.PreviousMonth IsNot Nothing AndAlso report.Variance.Count > 0 Then
+                msg &= nl & $"{report.Variance.Count} change(s) vs {report.PreviousMonth.MonthStart:MMMM yyyy} (see the Variance sheet)."
+            End If
             Dim missing = report.Sss.Concat(report.PhilHealth).Concat(report.PagIbig).Where(Function(x) x.MissingId).
                 Select(Function(x) x.RecordId).Distinct().Count()
             If missing > 0 Then msg &= nl & nl & $"{missing} employee(s) have a missing SSS / PhilHealth / Pag-IBIG number (marked yellow). Fill them in Employees > Statutory."

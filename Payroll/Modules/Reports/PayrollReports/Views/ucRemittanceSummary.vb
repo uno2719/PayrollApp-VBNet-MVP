@@ -8,7 +8,8 @@ Imports Payroll.PayrollReports.Views
 
 ''' <summary>
 ''' Reports > Remittance Summary (D12). Isang PAY MONTH: SSS, PhilHealth, Pag-IBIG at Withholding Tax kada empleyado
-''' (pinagsama ang lahat ng cutoff ng buwan). Export = isang Excel na may Summary + 4 na sheet.
+''' (pinagsama ang lahat ng cutoff ng buwan). Export = isang Excel na may Summary (transmittal) + 4 na sheet ng agency
+''' + D18: By Cutoff, By Department at Variance (kumpara sa naunang pay month).
 ''' </summary>
 Public Class ucRemittanceSummary
     Implements IRemittanceSummaryView
@@ -80,6 +81,10 @@ Public Class ucRemittanceSummary
 
         Dim ignore = RebuildAsync()
     End Sub
+
+    Public Function GetAllMonths() As List(Of RemittanceMonthModel) Implements IRemittanceSummaryView.GetAllMonths
+        Return _months
+    End Function
 
     Public Function GetSelectedMonth() As RemittanceMonthModel Implements IRemittanceSummaryView.GetSelectedMonth
         Dim value = cboMonth.EditValue
@@ -207,8 +212,10 @@ Public Class ucRemittanceSummary
             ElseIf f.Item1 = NameOf(RemittanceRow.IdNumber) Then
                 col.Width = 120
             ElseIf f.Item1 = NameOf(RemittanceRow.No) OrElse f.Item1 = NameOf(RemittanceRow.CutoffCount) OrElse
-                   f.Item1 = NameOf(RemittanceRow.IsMinimumWage) Then
+                   f.Item1 = NameOf(RemittanceRow.IsMinimumWage) OrElse f.Item1 = NameOf(RemittanceRow.Suffix) Then
                 col.Width = 50
+            ElseIf f.Item1 = NameOf(RemittanceRow.PeriodCovered) Then
+                col.Width = 70
             Else
                 col.Width = 110
             End If

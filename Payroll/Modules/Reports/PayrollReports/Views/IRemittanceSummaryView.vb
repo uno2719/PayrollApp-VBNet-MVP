@@ -7,6 +7,8 @@ Namespace PayrollReports.Views
         ''' <summary>Mga pay month (pinakabago ang una). selectMonthKey: piliin kung nandoon pa (0 = una).</summary>
         Sub DisplayMonths(months As List(Of RemittanceMonthModel), selectMonthKey As Integer)
 
+        ''' <summary>D18: lahat ng pay month sa dropdown (para makuha ang naunang buwan ng Variance).</summary>
+        Function GetAllMonths() As List(Of RemittanceMonthModel)
         Function GetSelectedMonth() As RemittanceMonthModel
         Function GetSelectedAgency() As RemittanceAgency
         Function GetOptions() As RemittanceOptions

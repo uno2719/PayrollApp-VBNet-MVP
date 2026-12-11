@@ -319,6 +319,8 @@ Namespace GlobalShared.Models
     ''' <summary>Posted na 13th month para sa 1601-C / Withholding Tax / Remittance.</summary>
     Public Class ThirteenthMonthTaxRow
         Public Property RecordId As Integer
+        ''' <summary>D18: buwan ng Pay Date ng release (YYYYMM). 0 = hindi alam.</summary>
+        Public Property MonthKey As Integer
         Public Property EmployeeNo As String
         Public Property EmployeeName As String
         Public Property IsMinimumWage As Boolean

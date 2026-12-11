@@ -20,6 +20,8 @@ Namespace PayrollReports.Services
     '''   Tax withheld        = tblPayrollResult.WithholdingTax
     ''' Ang Difference (Compensation - Non-taxable - Taxable) ay dapat 0; may laman = i-check.
     ''' D14: kasama ang Posted na 13th month (hanggang sa ceiling = non-taxable; ang lampas = taxable).
+    ''' D18: + tax kada pay month (TaxByMonth), kabuuan kada cutoff (ByCutoff), 1601-C item 23 (NotSubjectToWithholding)
+    '''      at ang mga hati na kailangan ng Alphalist (TaxableBasic, TaxableBonus, MWE Holiday / OT / Night diff).
     ''' </summary>
     Public NotInheritable Class WithholdingTaxBuilder
 
@@ -28,6 +30,18 @@ Namespace PayrollReports.Services
 
         Private Shared ReadOnly NotCompensationDeductions As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {
             ResultCategory.SSS, ResultCategory.PhilHealth, ResultCategory.PagIbig, ResultCategory.Tax, ResultCategory.Loan}
+
+        ''' <summary>D18 HULA: mga code ng Night Shift Differential (bukod sa may "NIGHT" sa code o description).</summary>
+        Private Shared ReadOnly NightDiffCodes As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {
+            "ND", "NSD", "NDIF", "NDIFF", "NIGHTDIFF"}
+
+        Public Shared Function IsNightDiff(ln As PayrollResultLineModel) As Boolean
+            If ln Is Nothing Then Return False
+            Dim code = If(ln.Code, "").Trim()
+            If NightDiffCodes.Contains(code) Then Return True
+            Return code.IndexOf("NIGHT", StringComparison.OrdinalIgnoreCase) >= 0 OrElse
+                   If(ln.Description, "").IndexOf("NIGHT", StringComparison.OrdinalIgnoreCase) >= 0
+        End Function
 
         ''' <summary>Mga pay month na sakop: ang napili lang, o Enero hanggang sa napili (parehong taon) kapag Year to date.</summary>
         Public Shared Function MonthsFor(all As IEnumerable(Of RemittanceMonthModel), selected As RemittanceMonthModel,
@@ -58,6 +72,13 @@ Namespace PayrollReports.Services
             Next
 
             Dim includedIds = New HashSet(Of Integer)(report.IncludedCutoffs.Select(Function(c) c.CutoffID))
+            ' D18: cutoff -> pay month (YYYYMM)
+            Dim monthOfCutoff As New Dictionary(Of Integer, Integer)()
+            For Each m In source.Months
+                For Each c In m.Cutoffs
+                    monthOfCutoff(c.CutoffID) = m.MonthKey
+                Next
+            Next
             Dim empById = source.Employees.GroupBy(Function(e) e.RecordId).ToDictionary(Function(g) g.Key, Function(g) g.First())
             Dim linesByResult = source.Lines.GroupBy(Function(l) l.ResultId).ToDictionary(Function(g) g.Key, Function(g) g.ToList())
             Dim deminimis = If(source.DeminimisCodes, New HashSet(Of String)(StringComparer.OrdinalIgnoreCase))
@@ -87,6 +108,10 @@ Namespace PayrollReports.Services
                     Dim lines As List(Of PayrollResultLineModel) = Nothing
                     If Not linesByResult.TryGetValue(h.ResultId, lines) Then lines = New List(Of PayrollResultLineModel)()
                     AddResult(row, h, lines, deminimis)
+                    If h.IsMinimumWage Then row.MweCutoffCount += 1
+                    Dim monthKey As Integer = 0
+                    monthOfCutoff.TryGetValue(h.CutoffID, monthKey)
+                    row.AddTaxInMonth(monthKey, h.WithholdingTax)
                 Next
 
                 If row.Compensation <> 0D OrElse row.TaxWithheld <> 0D Then report.Rows.Add(row)
@@ -108,8 +133,18 @@ Namespace PayrollReports.Services
                 row.Compensation += t.Amount
                 row.ThirteenthMonthBenefits += t.NonTaxable
                 row.TaxableCompensation += t.Taxable
+                row.TaxableBonus += t.Taxable
                 row.TaxWithheld += t.Tax
+                row.AddTaxInMonth(t.MonthKey, t.Tax)
             Next
+
+            ' D18: 1601-C item 23 - taxable ng hindi MWE na walang tax na kinaltas sa period (HULA: P250,000 pababa sa taon)
+            For Each r In report.Rows
+                r.NotSubjectToWithholding = If(Not r.IsMinimumWage AndAlso r.TaxWithheld = 0D AndAlso r.TaxableCompensation > 0D,
+                                               r.TaxableCompensation, 0D)
+            Next
+
+            BuildByCutoff(report, source.Headers.Where(Function(h) includedIds.Contains(h.CutoffID)).ToList(), source.ThirteenthMonth)
 
             Dim sorted = report.Rows.OrderBy(Function(r) If(r.LastName, ""), StringComparer.OrdinalIgnoreCase).
                 ThenBy(Function(r) If(r.FirstName, ""), StringComparer.OrdinalIgnoreCase).
@@ -121,6 +156,35 @@ Namespace PayrollReports.Services
             Return report
         End Function
 
+        ''' <summary>D18: tax kada cutoff + isang row kada buwan ng 13th month release.</summary>
+        Private Shared Sub BuildByCutoff(report As WithholdingTaxReport, included As List(Of PayrollResultModel),
+                                         thirteenth As List(Of ThirteenthMonthTaxRow))
+            For Each c In report.IncludedCutoffs
+                Dim id = c.CutoffID
+                Dim hs = included.Where(Function(h) h.CutoffID = id).ToList()
+                report.ByCutoff.Add(New WithholdingTaxCutoffRow With {
+                    .Label = If(String.IsNullOrWhiteSpace(c.CutoffLabel), c.CycleType, c.CutoffLabel),
+                    .PayDate = If(c.PayDate.HasValue, c.PayDate.Value, c.CutoffEnd),
+                    .StatusText = c.Status.ToString(),
+                    .Employees = hs.Select(Function(h) h.RecordId).Distinct().Count(),
+                    .GrossPay = hs.Sum(Function(h) h.GrossPay),
+                    .TaxableCompensation = hs.Sum(Function(h) h.TaxableIncome),
+                    .TaxWithheld = hs.Sum(Function(h) h.WithholdingTax)})
+            Next
+            If thirteenth Is Nothing Then Return
+            For Each g In thirteenth.GroupBy(Function(t) t.MonthKey).OrderBy(Function(x) x.Key)
+                Dim label = "13th Month (Posted release)"
+                If g.Key > 0 Then label &= " - " & New Date(g.Key \ 100, g.Key Mod 100, 1).ToString("MMM yyyy", Globalization.CultureInfo.InvariantCulture)
+                report.ByCutoff.Add(New WithholdingTaxCutoffRow With {
+                    .Label = label,
+                    .StatusText = "Posted",
+                    .Employees = g.Select(Function(t) t.RecordId).Distinct().Count(),
+                    .GrossPay = g.Sum(Function(t) t.Amount),
+                    .TaxableCompensation = g.Sum(Function(t) t.Taxable),
+                    .TaxWithheld = g.Sum(Function(t) t.Tax)})
+            Next
+        End Sub
+
         ''' <summary>Idinadagdag ang isang result (isang cutoff) sa row ng empleyado.</summary>
         Public Shared Sub AddResult(row As WithholdingTaxRow, h As PayrollResultModel, lines As IEnumerable(Of PayrollResultLineModel),
                                     deminimisCodes As HashSet(Of String))
@@ -128,6 +192,9 @@ Namespace PayrollReports.Services
             Dim taxableDeductions As Decimal = 0D
             Dim mweBasic As Decimal = 0D, mweHolOt As Decimal = 0D, mweOtherFlagged As Decimal = 0D
             Dim nonTax13th As Decimal = 0D, nonTaxDeMinimis As Decimal = 0D, nonTaxOther As Decimal = 0D
+            ' D18
+            Dim mweHoliday As Decimal = 0D, mweNightDiff As Decimal = 0D
+            Dim taxableBasic As Decimal = 0D, taxableBonus As Decimal = 0D
 
             For Each ln In lines
                 Dim cat = If(ln.Category, "").Trim().ToUpperInvariant()
@@ -136,6 +203,15 @@ Namespace PayrollReports.Services
                     Continue For
                 End If
                 If Not String.Equals(ln.LineType, ResultLineType.Earning, StringComparison.OrdinalIgnoreCase) Then Continue For
+
+                ' D18: hati para sa Alphalist (hindi binabago ang mga dating kabuuan)
+                If ln.TaxFlag Then
+                    If cat = ResultCategory.Bonus Then taxableBonus += ln.Amount
+                    If Not isMwe AndAlso (cat = ResultCategory.Basic OrElse RetroPayRules.IsRetroCode(ln.Code)) Then taxableBasic += ln.Amount
+                    If isMwe AndAlso cat = ResultCategory.Holiday Then mweHoliday += ln.Amount
+                    If isMwe AndAlso cat <> ResultCategory.Basic AndAlso cat <> ResultCategory.Overtime AndAlso cat <> ResultCategory.Holiday AndAlso
+                       Not RetroPayRules.IsRetroCode(ln.Code) AndAlso IsNightDiff(ln) Then mweNightDiff += ln.Amount
+                End If
 
                 If Not ln.TaxFlag Then
                     If cat = ResultCategory.Bonus Then
@@ -163,14 +239,21 @@ Namespace PayrollReports.Services
             row.OtherNonTaxable += nonTaxOther
             row.TaxableCompensation += h.TaxableIncome
             row.TaxWithheld += h.WithholdingTax
+            row.ContributionsAll += h.SSSEE + h.SSSMPFEE + h.PhilHealthEE + h.PagIbigEE
+            row.TaxableBonus += taxableBonus
 
             If isMwe Then
                 ' Ang late/absent ay bawas sa minimum wage; ang taxable ng MWE ay galing lang sa "ibang" taxable na kita.
                 row.MweBasic += mweBasic - taxableDeductions
                 row.MweHolidayOvertime += mweHolOt
-                row.OtherNonTaxable += Math.Max(0D, mweOtherFlagged - h.TaxableIncome)
+                row.MweHoliday += mweHoliday
+                row.MweOvertime += mweHolOt - mweHoliday
+                Dim exemptOther = Math.Max(0D, mweOtherFlagged - h.TaxableIncome)
+                row.OtherNonTaxable += exemptOther
+                row.MweNightDiff += Math.Min(mweNightDiff, exemptOther)
             Else
                 row.Contributions += h.SSSEE + h.SSSMPFEE + h.PhilHealthEE + h.PagIbigEE
+                row.TaxableBasic += taxableBasic - taxableDeductions
             End If
         End Sub
 

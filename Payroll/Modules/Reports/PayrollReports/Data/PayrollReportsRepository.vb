@@ -39,9 +39,10 @@ Namespace PayrollReports.Data
                   LEFT JOIN tblEmployeeStatutory st ON st.RecordId = e.RecordId
              WHERE e.RecordId IN (SELECT DISTINCT r.RecordId FROM tblPayrollResult r WHERE r.CutoffID IN @cutoffIds)"
 
-        ' D14: Posted na 13th month ayon sa buwan ng Pay Date (YYYYMM)
+        ' D14: Posted na 13th month ayon sa buwan ng Pay Date (YYYYMM). D18: isang row kada empleyado kada buwan (MonthKey).
         Private Const ThirteenthMonthSql As String =
-            "SELECT x.RecordId, MAX(x.EmployeeNo) AS EmployeeNo, MAX(x.EmployeeName) AS EmployeeName,
+            "SELECT x.RecordId, (YEAR(r.PayDate) * 100 + MONTH(r.PayDate)) AS MonthKey,
+                    MAX(x.EmployeeNo) AS EmployeeNo, MAX(x.EmployeeName) AS EmployeeName,
                     CAST(MAX(CAST(x.IsMinimumWage AS INT)) AS BIT) AS IsMinimumWage,
                     SUM(x.Gross - x.Lwop - x.Late) AS Amount, SUM(x.NonTaxable) AS NonTaxable,
                     SUM(x.Taxable) AS Taxable, SUM(x.Tax) AS Tax
@@ -49,7 +50,7 @@ Namespace PayrollReports.Data
                   INNER JOIN tbl13thMonthRelease r ON r.ReleaseId = x.ReleaseId
              WHERE r.Status = 1 AND x.IsIncluded = 1
                AND (YEAR(r.PayDate) * 100 + MONTH(r.PayDate)) IN @keys
-             GROUP BY x.RecordId"
+             GROUP BY x.RecordId, (YEAR(r.PayDate) * 100 + MONTH(r.PayDate))"
 
         Private Const EmployeeInfoByIdSql As String =
             "SELECT e.RecordId, e.LastName, e.FirstName, e.MiddleName, e.Suffix,
@@ -74,6 +75,20 @@ Namespace PayrollReports.Data
             End If
             Return rows
         End Function
+
+        ' D18: Alphalist - status at mga petsa ng employment, citizenship
+        Private Const AlphalistDetailsSql As String =
+            "SELECT e.RecordId, em.EmployeeStatus, em.DateJoined, em.DateResigned, em.DateTerminated, em.DateRetired,
+                    em.DateEndOfContract, e.Citizenship
+             FROM tblEmployee e
+                  LEFT JOIN tblEmployeeEmployment em ON em.RecordId = e.RecordId
+             WHERE e.RecordId IN @ids"
+
+        ' D18: Settings > Income Tax Table > Yearly (lahat ng version; ang builder ang pipili ng umiiral sa Dec 31)
+        Private Const YearlyTaxSql As String =
+            "SELECT IncomeTaxYearlyId AS Id, EffectiveFrom, SalaryFrom, SalaryTo, TaxPercentage, FixTaxAmount, IsActive
+             FROM tblIncomeTaxYearly
+             ORDER BY EffectiveFrom DESC, SalaryFrom"
 
         Private Const CompanySql As String =
             "SELECT TOP 1 CompanyName, Address1, Address2, Address3, PostCode
@@ -150,20 +165,31 @@ Namespace PayrollReports.Data
         ' REMITTANCE
         ' =============================================
 
-        Public Async Function LoadRemittanceSourceAsync(month As RemittanceMonthModel) As Task(Of RemittanceSource) _
+        Public Async Function LoadRemittanceSourceAsync(month As RemittanceMonthModel, previous As RemittanceMonthModel) As Task(Of RemittanceSource) _
             Implements IPayrollReportsRepository.LoadRemittanceSourceAsync
 
-            Dim src As New RemittanceSource With {.Month = month}
+            Dim src As New RemittanceSource With {.Month = month, .PreviousMonth = previous}
             If month Is Nothing Then Return src
             Dim ids = month.Cutoffs.Select(Function(c) c.CutoffID).Distinct().ToList()
+            Dim prevIds = If(previous Is Nothing, New List(Of Integer)(), previous.Cutoffs.Select(Function(c) c.CutoffID).Distinct().ToList())
 
             Using conn = GetConnection()
                 src.Company = Await LoadCompanyAsync(conn)
                 If ids.Count = 0 Then Return src
                 src.Headers = (Await conn.QueryAsync(Of PayrollResultModel)(
                     "SELECT * FROM tblPayrollResult WHERE CutoffID IN @ids", New With {ids})).ToList()
-                src.Employees = (Await conn.QueryAsync(Of ReportEmployeeInfo)(EmployeeInfoSql, New With {.cutoffIds = ids})).ToList()
+                ' D18: pati ang mga empleyado ng naunang buwan (para sa pangalan sa Variance)
+                Dim allIds = ids.Union(prevIds).ToList()
+                src.Employees = (Await conn.QueryAsync(Of ReportEmployeeInfo)(EmployeeInfoSql, New With {.cutoffIds = allIds})).ToList()
                 src.ThirteenthMonth = Await LoadThirteenthMonthAsync(conn, New List(Of Integer) From {month.MonthKey}, src.Employees)
+
+                If previous IsNot Nothing Then
+                    If prevIds.Count > 0 Then
+                        src.PreviousHeaders = (Await conn.QueryAsync(Of PayrollResultModel)(
+                            "SELECT * FROM tblPayrollResult WHERE CutoffID IN @prevIds", New With {prevIds})).ToList()
+                    End If
+                    src.PreviousThirteenthMonth = Await LoadThirteenthMonthAsync(conn, New List(Of Integer) From {previous.MonthKey}, src.Employees)
+                End If
             End Using
 
             Return src
@@ -173,26 +199,61 @@ Namespace PayrollReports.Data
         ' WITHHOLDING TAX (D15)
         ' =============================================
 
-        Public Async Function LoadWithholdingTaxSourceAsync(months As IList(Of RemittanceMonthModel)) As Task(Of WithholdingTaxSource) _
+        Public Function LoadWithholdingTaxSourceAsync(months As IList(Of RemittanceMonthModel)) As Task(Of WithholdingTaxSource) _
             Implements IPayrollReportsRepository.LoadWithholdingTaxSourceAsync
 
-            Dim src As New WithholdingTaxSource With {.Months = If(months, New List(Of RemittanceMonthModel)()).ToList()}
+            Dim list = If(months, New List(Of RemittanceMonthModel)()).ToList()
+            Return LoadWithholdingTaxCoreAsync(list, list.Select(Function(m) m.MonthKey).Distinct().ToList())
+        End Function
+
+        ''' <summary>monthKeys = mga buwan (YYYYMM) ng 13th month na isasama (Alphalist: buong taon, kahit walang cutoff ang buwan).</summary>
+        Private Async Function LoadWithholdingTaxCoreAsync(months As List(Of RemittanceMonthModel), monthKeys As List(Of Integer)) As Task(Of WithholdingTaxSource)
+            Dim src As New WithholdingTaxSource With {.Months = months}
             Dim ids = src.Months.SelectMany(Function(m) m.Cutoffs).Select(Function(c) c.CutoffID).Distinct().ToList()
 
             Using conn = GetConnection()
                 src.Company = Await LoadCompanyAsync(conn)
-                If ids.Count = 0 Then Return src
-                src.Headers = (Await conn.QueryAsync(Of PayrollResultModel)(
-                    "SELECT * FROM tblPayrollResult WHERE CutoffID IN @ids", New With {ids})).ToList()
-                src.Lines = (Await conn.QueryAsync(Of PayrollResultLineModel)(
-                    "SELECT * FROM tblPayrollResultLine WHERE CutoffID IN @ids ORDER BY ResultId, SeqNo", New With {ids})).ToList()
-                src.Employees = (Await conn.QueryAsync(Of ReportEmployeeInfo)(EmployeeInfoSql, New With {.cutoffIds = ids})).ToList()
-                src.ThirteenthMonth = Await LoadThirteenthMonthAsync(conn, src.Months.Select(Function(m) m.MonthKey).Distinct().ToList(), src.Employees)
+                If ids.Count > 0 Then
+                    src.Headers = (Await conn.QueryAsync(Of PayrollResultModel)(
+                        "SELECT * FROM tblPayrollResult WHERE CutoffID IN @ids", New With {ids})).ToList()
+                    src.Lines = (Await conn.QueryAsync(Of PayrollResultLineModel)(
+                        "SELECT * FROM tblPayrollResultLine WHERE CutoffID IN @ids ORDER BY ResultId, SeqNo", New With {ids})).ToList()
+                    src.Employees = (Await conn.QueryAsync(Of ReportEmployeeInfo)(EmployeeInfoSql, New With {.cutoffIds = ids})).ToList()
+                End If
+                src.ThirteenthMonth = Await LoadThirteenthMonthAsync(conn, monthKeys, src.Employees)
                 src.DeminimisCodes = New HashSet(Of String)(
                     Await conn.QueryAsync(Of String)("SELECT Code FROM tblCompensation WHERE DeminimisFlag = 1"),
                     StringComparer.OrdinalIgnoreCase)
             End Using
 
+            Return src
+        End Function
+
+        ' =============================================
+        ' ALPHALIST (D18)
+        ' =============================================
+
+        Public Async Function LoadAlphalistSourceAsync(year As Integer, months As IList(Of RemittanceMonthModel)) As Task(Of AlphalistSource) _
+            Implements IPayrollReportsRepository.LoadAlphalistSourceAsync
+
+            Dim list = If(months, New List(Of RemittanceMonthModel)()).Where(Function(m) m.MonthKey \ 100 = year).ToList()
+            Dim keys = Enumerable.Range(1, 12).Select(Function(mo) year * 100 + mo).ToList()
+            Dim src As New AlphalistSource With {.Year = year}
+            src.Tax = Await LoadWithholdingTaxCoreAsync(list, keys)
+
+            Dim recordIds = src.Tax.Headers.Select(Function(h) h.RecordId).
+                Union(src.Tax.ThirteenthMonth.Select(Function(t) t.RecordId)).Distinct().ToList()
+            Using conn = GetConnection()
+                If recordIds.Count > 0 Then
+                    src.Details = (Await conn.QueryAsync(Of AlphalistEmployeeInfo)(AlphalistDetailsSql, New With {.ids = recordIds})).ToList()
+                End If
+                Try
+                    src.YearlyTaxBrackets = (Await conn.QueryAsync(Of IncomeTaxBracketModel)(YearlyTaxSql)).ToList()
+                Catch ex As Exception
+                    ' Lumang DB na walang EffectiveFrom: blangko -> built-in TRAIN table (may babala sa report)
+                    Debug.WriteLine($"Yearly tax table not readable: {ex.Message}")
+                End Try
+            End Using
             Return src
         End Function
 

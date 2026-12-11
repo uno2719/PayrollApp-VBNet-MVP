@@ -28,6 +28,7 @@ Partial Class ucWithholdingTax
         chkYearToDate = New DevExpress.XtraEditors.CheckEdit()
         btnExportExcel = New DevExpress.XtraEditors.SimpleButton()
         btnExportPdf = New DevExpress.XtraEditors.SimpleButton()
+        btnAlphalist = New DevExpress.XtraEditors.SimpleButton()
         lblSummary = New DevExpress.XtraEditors.LabelControl()
         gridControl = New DevExpress.XtraGrid.GridControl()
         gridView = New DevExpress.XtraGrid.Views.Grid.GridView()
@@ -51,6 +52,7 @@ Partial Class ucWithholdingTax
         PanelControl1.Controls.Add(chkYearToDate)
         PanelControl1.Controls.Add(btnExportExcel)
         PanelControl1.Controls.Add(btnExportPdf)
+        PanelControl1.Controls.Add(btnAlphalist)
         PanelControl1.Controls.Add(lblSummary)
         PanelControl1.Dock = DockStyle.Top
         PanelControl1.Location = New Point(4, 4)
@@ -153,6 +155,18 @@ Partial Class ucWithholdingTax
         btnExportPdf.Text = "Export to PDF"
         btnExportPdf.ToolTip = "Save the employee list shown as a PDF."
         '
+        ' btnAlphalist
+        '
+        btnAlphalist.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnAlphalist.ImageOptions.SvgImage = My.Resources.Resources.btn_excel_export
+        btnAlphalist.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnAlphalist.Location = New Point(870, 42)
+        btnAlphalist.Name = "btnAlphalist"
+        btnAlphalist.Size = New Size(170, 25)
+        btnAlphalist.TabIndex = 10
+        btnAlphalist.Text = "Alphalist (1604-C)"
+        btnAlphalist.ToolTip = "Save the BIR 1604-C alphalist (Schedule 1, Schedule 2 MWE, Year-end Adjustment) for the whole year of the selected pay month."
+        '
         ' lblSummary
         '
         lblSummary.Location = New Point(592, 80)
@@ -212,6 +226,7 @@ Partial Class ucWithholdingTax
     Friend WithEvents chkYearToDate As DevExpress.XtraEditors.CheckEdit
     Friend WithEvents btnExportExcel As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents btnExportPdf As DevExpress.XtraEditors.SimpleButton
+    Friend WithEvents btnAlphalist As DevExpress.XtraEditors.SimpleButton
     Friend WithEvents lblSummary As DevExpress.XtraEditors.LabelControl
     Friend WithEvents gridControl As DevExpress.XtraGrid.GridControl
     Friend WithEvents gridView As DevExpress.XtraGrid.Views.Grid.GridView

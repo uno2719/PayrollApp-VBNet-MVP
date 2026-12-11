@@ -64,10 +64,11 @@ Namespace PayrollReports.Services
             Return RemittanceBuilder.BuildMonths(withResults, drafts)
         End Function
 
-        Public Async Function BuildRemittanceAsync(month As RemittanceMonthModel, options As RemittanceOptions) As Task(Of RemittanceReport) _
+        Public Async Function BuildRemittanceAsync(month As RemittanceMonthModel, previous As RemittanceMonthModel,
+                                                   options As RemittanceOptions) As Task(Of RemittanceReport) _
             Implements IPayrollReportsService.BuildRemittanceAsync
 
-            Dim src = Await _repo.LoadRemittanceSourceAsync(month)
+            Dim src = Await _repo.LoadRemittanceSourceAsync(month, previous)
             Return Await Task.Run(Function() RemittanceBuilder.Build(src, options))
         End Function
 
@@ -115,6 +116,32 @@ Namespace PayrollReports.Services
                             $"{last.Year}-01_to_{last.ToString("yyyy-MM", inv)}_YTD",
                             last.ToString("yyyy-MM", inv))
             Return SharedFileStorage.SanitizeFileName($"WithholdingTax_{period}{If(report.IsDraft, "_DRAFT", "")}{ext}")
+        End Function
+
+        ' =============================================
+        ' ALPHALIST 1604-C (D18)
+        ' =============================================
+
+        Public Async Function BuildAlphalistAsync(allMonths As IList(Of RemittanceMonthModel), year As Integer,
+                                                  options As AlphalistOptions) As Task(Of AlphalistReport) _
+            Implements IPayrollReportsService.BuildAlphalistAsync
+
+            If options Is Nothing Then options = New AlphalistOptions()
+            options.Year = year
+            Dim src = Await _repo.LoadAlphalistSourceAsync(year, AlphalistBuilder.MonthsOfYear(allMonths, year))
+            Return Await Task.Run(Function() AlphalistBuilder.Build(src, options))
+        End Function
+
+        Public Function ExportAlphalistAsync(report As AlphalistReport, path As String) As Task _
+            Implements IPayrollReportsService.ExportAlphalistAsync
+            Return Task.Run(Sub() PayrollReportsExcel.WriteAlphalist(report, path))
+        End Function
+
+        ''' <summary>Hal. "Alphalist_1604C_2026_DRAFT.xlsx".</summary>
+        Public Function AlphalistFileName(report As AlphalistReport) As String _
+            Implements IPayrollReportsService.AlphalistFileName
+            If report Is Nothing Then Return "Alphalist_1604C.xlsx"
+            Return SharedFileStorage.SanitizeFileName($"Alphalist_1604C_{report.Year}{If(report.IsDraft, "_DRAFT", "")}.xlsx")
         End Function
 
         Public Function PdfFileName(excelFileName As String) As String Implements IPayrollReportsService.PdfFileName

@@ -8,6 +8,7 @@ Namespace PayrollReports.Presenters
 
     ''' <summary>
     ''' D15: Reports > Withholding Tax (on Compensation). Isang pay month (BIR 1601-C) o Year to date.
+    ''' D18: + Alphalist (BIR 1604-C) ng taon ng napiling buwan.
     ''' Parehong patakaran ng Remittance Summary: Save dialog MUNA bago ang loading overlay.
     ''' </summary>
     Public Class WithholdingTaxPresenter
@@ -108,6 +109,58 @@ Namespace PayrollReports.Presenters
             If report.IsDraft Then msg &= nl & nl & "Note: includes cutoffs that are not Posted yet, so the file is marked DRAFT."
             msg &= nl & nl & "Open the file now?"
             If _view.AskConfirm(msg, "Withholding Tax") Then _view.OpenFile(path)
+        End Function
+
+        ''' <summary>
+        ''' D18: Alphalist (BIR 1604-C) ng TAON ng napiling pay month: Schedule 1, Schedule 2 (MWE), Year-end Adjustment.
+        ''' Parehong patakaran: Save dialog MUNA, saka ang loading overlay. Sinusunod ang "Include not-yet-posted".
+        ''' </summary>
+        Public Async Function ExportAlphalistAsync() As Task
+            AppLog.Info("Export Alphalist clicked", "D18 Alphalist")
+            Dim month = _view.GetSelectedMonth()
+            If month Is Nothing Then
+                _view.ShowMessage("Select a pay month first. The alphalist covers January to December of that month's year.")
+                Return
+            End If
+            Dim year = month.MonthKey \ 100
+            Dim options = New AlphalistOptions With {
+                .Year = year,
+                .IncludeUnposted = _view.GetOptions().IncludeUnposted,
+                .GeneratedBy = AppSession.CurrentUser}
+
+            ' 1) Save dialog - walang overlay na nakabukas
+            Dim path = _view.AskSaveAlphalist(_service.AlphalistFileName(New AlphalistReport With {.Year = year}))
+            If String.IsNullOrWhiteSpace(path) Then Return
+
+            ' 2) Kuha + sulat, iisang loading
+            Dim report As AlphalistReport = Nothing
+            Dim failure As Exception = Nothing
+            _view.SetBusy(True)
+            Try
+                report = Await _service.BuildAlphalistAsync(_view.GetAllMonths(), year, options)
+                Await _service.ExportAlphalistAsync(report, path)
+            Catch ex As Exception
+                failure = ex
+            Finally
+                _view.SetBusy(False)
+            End Try
+
+            If failure IsNot Nothing Then
+                AppLog.Warn("Alphalist export failed: " & failure.ToString(), "D18 Alphalist")
+                Dim hint = If(TypeOf failure Is IO.IOException, "Is the file open in Excel? Close it and try again." & Environment.NewLine, "")
+                _view.ShowError("Could not save the Alphalist." & Environment.NewLine & hint & failure.Message)
+                Return
+            End If
+
+            Dim nl = Environment.NewLine
+            Dim msg = $"Saved the Alphalist (1604-C) for {year} to:{nl}{path}{nl}{nl}" &
+                      $"Schedule 1 (Employees): {report.Schedule1.Count}{nl}Schedule 2 (Minimum Wage Earners): {report.Schedule2.Count}"
+            If report.Warnings.Count > 0 Then
+                msg &= nl & nl & "Please check:" & nl & String.Join(nl, report.Warnings.Take(6).Select(Function(w) "- " & w))
+                If report.Warnings.Count > 6 Then msg &= nl & "- ... (see the Summary sheet)"
+            End If
+            msg &= nl & nl & "Open the file now?"
+            If _view.AskConfirm(msg, "Alphalist (1604-C)") Then _view.OpenFile(path)
         End Function
 
         ''' <summary>PDF ng grid (UI thread, walang loading overlay).</summary>

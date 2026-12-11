@@ -269,6 +269,11 @@ Namespace GlobalShared.Models
         Public Property Company As ReportCompanyInfo = New ReportCompanyInfo()
         ''' <summary>D14: Posted na 13th month na ang Pay Date ay nasa buwan (Tax lang ang apektado).</summary>
         Public Property ThirteenthMonth As List(Of ThirteenthMonthTaxRow) = New List(Of ThirteenthMonthTaxRow)()
+
+        ''' <summary>D18: ang naunang pay month (para sa "Variance" sheet). Nothing = walang ikukumpara.</summary>
+        Public Property PreviousMonth As RemittanceMonthModel
+        Public Property PreviousHeaders As List(Of PayrollResultModel) = New List(Of PayrollResultModel)()
+        Public Property PreviousThirteenthMonth As List(Of ThirteenthMonthTaxRow) = New List(Of ThirteenthMonthTaxRow)()
     End Class
 
     ''' <summary>
@@ -300,6 +305,8 @@ Namespace GlobalShared.Models
         Public Property IsMinimumWage As Boolean
         ''' <summary>Ilang cutoff ang pinagsama.</summary>
         Public Property CutoffCount As Integer
+        ''' <summary>D18: buwan ng contribution, YYYYMM (hal. "202612") - pang-Pag-IBIG MCRF.</summary>
+        Public Property PeriodCovered As String
 
         Public ReadOnly Property FullName As String
             Get
@@ -362,11 +369,28 @@ Namespace GlobalShared.Models
         Public Property PagIbig As List(Of RemittanceRow) = New List(Of RemittanceRow)()
         Public Property Tax As List(Of RemittanceRow) = New List(Of RemittanceRow)()
 
+        ''' <summary>D18: kabuuan kada cutoff (pang-journal entry / reconciliation sa Payroll Register).</summary>
+        Public Property ByCutoff As List(Of RemittanceCutoffRow) = New List(Of RemittanceCutoffRow)()
+        ''' <summary>D18: kabuuan kada Department (pang-allocation ng employer share sa expense).</summary>
+        Public Property ByDepartment As List(Of RemittanceDepartmentRow) = New List(Of RemittanceDepartmentRow)()
+        ''' <summary>D18: mga empleyadong nagbago ang halaga kumpara sa naunang pay month (bago / wala na / nagbago).</summary>
+        Public Property Variance As List(Of RemittanceVarianceRow) = New List(Of RemittanceVarianceRow)()
+        ''' <summary>D18: ang ikinumparang pay month (Nothing = walang naunang buwan na may results).</summary>
+        Public Property PreviousMonth As RemittanceMonthModel
+        ''' <summary>D18: kabuuan ng naunang buwan kada agency (para sa Summary).</summary>
+        Public Property PreviousTotals As Dictionary(Of RemittanceAgency, Decimal) = New Dictionary(Of RemittanceAgency, Decimal)()
+
         Public ReadOnly Property IsDraft As Boolean
             Get
                 Return IncludedCutoffs.Any(Function(c) c.Status <> CutoffStatus.Posted)
             End Get
         End Property
+
+        ''' <summary>D18: halagang ire-remit ng agency (EE + ER + ECC; Tax = tax withheld).</summary>
+        Public Function AmountToRemit(agency As RemittanceAgency) As Decimal
+            If agency = RemittanceAgency.Tax Then Return Tax.Sum(Function(x) x.WithholdingTax)
+            Return RowsFor(agency).Sum(Function(x) x.Total)
+        End Function
 
         Public Function RowsFor(agency As RemittanceAgency) As List(Of RemittanceRow)
             Select Case agency
@@ -404,6 +428,92 @@ Namespace GlobalShared.Models
                 Case Else : Return "TIN"
             End Select
         End Function
+    End Class
+
+    ''' <summary>D18: kabuuan ng isang cutoff (lahat ng empleyado). SSS EE/ER = kasama ang MPF.</summary>
+    Public Class RemittanceCutoffRow
+        Public Property CutoffID As Integer
+        ''' <summary>Hal. "S1 Dec 2026" o "13th Month".</summary>
+        Public Property Label As String
+        Public Property CycleType As String
+        ''' <summary>Nothing para sa 13th month na walang iisang petsa.</summary>
+        Public Property PayDate As Date?
+        Public Property StatusText As String
+        Public Property Employees As Integer
+        Public Property SssEE As Decimal
+        Public Property SssER As Decimal
+        Public Property Ecc As Decimal
+        Public Property PhilHealthEE As Decimal
+        Public Property PhilHealthER As Decimal
+        Public Property PagIbigEE As Decimal
+        Public Property PagIbigER As Decimal
+        Public Property Tax As Decimal
+
+        Public ReadOnly Property SssTotal As Decimal
+            Get
+                Return SssEE + SssER + Ecc
+            End Get
+        End Property
+        Public ReadOnly Property PhilHealthTotal As Decimal
+            Get
+                Return PhilHealthEE + PhilHealthER
+            End Get
+        End Property
+        Public ReadOnly Property PagIbigTotal As Decimal
+            Get
+                Return PagIbigEE + PagIbigER
+            End Get
+        End Property
+    End Class
+
+    ''' <summary>D18: kabuuan kada Department (live na department ng empleyado).</summary>
+    Public Class RemittanceDepartmentRow
+        Public Property DepartmentName As String
+        Public Property Employees As Integer
+        Public Property SssEE As Decimal
+        Public Property SssER As Decimal
+        Public Property Ecc As Decimal
+        Public Property PhilHealthEE As Decimal
+        Public Property PhilHealthER As Decimal
+        Public Property PagIbigEE As Decimal
+        Public Property PagIbigER As Decimal
+
+        ''' <summary>Employer share (expense ng company): SSS ER + MPF ER + ECC + PhilHealth ER + Pag-IBIG ER.</summary>
+        Public ReadOnly Property TotalER As Decimal
+            Get
+                Return SssER + Ecc + PhilHealthER + PagIbigER
+            End Get
+        End Property
+        Public ReadOnly Property TotalEE As Decimal
+            Get
+                Return SssEE + PhilHealthEE + PagIbigEE
+            End Get
+        End Property
+    End Class
+
+    ''' <summary>D18: isang empleyado na iba ang halaga ngayong buwan kumpara sa naunang buwan.</summary>
+    Public Class RemittanceVarianceRow
+        Public Property Agency As RemittanceAgency
+        Public Property RecordId As Integer
+        Public Property EmployeeNo As String
+        Public Property EmployeeName As String
+        Public Property IdNumber As String
+        Public Property PreviousAmount As Decimal
+        Public Property CurrentAmount As Decimal
+        ''' <summary>"New" (wala noong naunang buwan), "Not in this month" (wala na ngayon) o "Changed".</summary>
+        Public Property Remark As String
+
+        Public ReadOnly Property AgencyName As String
+            Get
+                Return RemittanceReport.AgencyName(Agency)
+            End Get
+        End Property
+
+        Public ReadOnly Property Difference As Decimal
+            Get
+                Return CurrentAmount - PreviousAmount
+            End Get
+        End Property
     End Class
 
     ' ======================================================================
@@ -461,6 +571,47 @@ Namespace GlobalShared.Models
         Public Property TaxableCompensation As Decimal
         Public Property TaxWithheld As Decimal
 
+        ' ---- D18 (1601-C item 23 at Alphalist) ----
+        ''' <summary>
+        ''' 1601-C item 23: taxable compensation na hindi sakop ng withholding (hindi MWE, at walang tax withheld sa period).
+        ''' HULA: "P250,000 and below for the year" = walang tax na kinaltas sa period (0% bracket).
+        ''' </summary>
+        Public Property NotSubjectToWithholding As Decimal
+        ''' <summary>Ilang cutoff ang MWE (kumpara sa CutoffCount: pareho = MWE buong period).</summary>
+        Public Property MweCutoffCount As Integer
+        ''' <summary>Taxable na BASIC + RETRO bawas ang late/absent (hindi MWE). Pang-alphalist 7g.</summary>
+        Public Property TaxableBasic As Decimal
+        ''' <summary>Taxable na Bonus (13th month / benefits na lampas sa ceiling). Pang-alphalist 7h / 7p.</summary>
+        Public Property TaxableBonus As Decimal
+        ''' <summary>MWE: Holiday pay lang (bahagi ng MweHolidayOvertime).</summary>
+        Public Property MweHoliday As Decimal
+        ''' <summary>MWE: Overtime pay lang (bahagi ng MweHolidayOvertime).</summary>
+        Public Property MweOvertime As Decimal
+        ''' <summary>MWE: Night shift differential (HULA: code ND / NSD / NDIF o may "NIGHT" sa code/description). Bahagi ng OtherNonTaxable.</summary>
+        Public Property MweNightDiff As Decimal
+        ''' <summary>SSS (EE + MPF) + PhilHealth + Pag-IBIG ng empleyado, MWE man o hindi.</summary>
+        Public Property ContributionsAll As Decimal
+        ''' <summary>Tax withheld kada pay month (YYYYMM), kasama ang 13th month.</summary>
+        Public Property TaxByMonth As Dictionary(Of Integer, Decimal) = New Dictionary(Of Integer, Decimal)()
+
+        Public Function TaxInMonth(monthKey As Integer) As Decimal
+            Dim v As Decimal
+            If TaxByMonth IsNot Nothing AndAlso TaxByMonth.TryGetValue(monthKey, v) Then Return v
+            Return 0D
+        End Function
+
+        Public Sub AddTaxInMonth(monthKey As Integer, amount As Decimal)
+            If TaxByMonth Is Nothing Then TaxByMonth = New Dictionary(Of Integer, Decimal)()
+            TaxByMonth(monthKey) = TaxInMonth(monthKey) + amount
+        End Sub
+
+        ''' <summary>True kung MWE sa LAHAT ng cutoff na sakop.</summary>
+        Public ReadOnly Property IsMweWholePeriod As Boolean
+            Get
+                Return CutoffCount > 0 AndAlso MweCutoffCount = CutoffCount
+            End Get
+        End Property
+
         Public ReadOnly Property TotalNonTaxable As Decimal
             Get
                 Return MweBasic + MweHolidayOvertime + ThirteenthMonthBenefits + DeMinimis + Contributions + OtherNonTaxable
@@ -498,6 +649,8 @@ Namespace GlobalShared.Models
         Public Property Company As ReportCompanyInfo = New ReportCompanyInfo()
         Public Property Options As WithholdingTaxOptions = New WithholdingTaxOptions()
         Public Property GeneratedAt As DateTime = DateTime.Now
+        ''' <summary>D18: kabuuan kada cutoff (+ 13th month release) - pang-reconcile sa Payroll Register / GL.</summary>
+        Public Property ByCutoff As List(Of WithholdingTaxCutoffRow) = New List(Of WithholdingTaxCutoffRow)()
 
         Public ReadOnly Property IsDraft As Boolean
             Get
@@ -519,6 +672,243 @@ Namespace GlobalShared.Models
         Public Function Total(selector As Func(Of WithholdingTaxRow, Decimal)) As Decimal
             Return Rows.Sum(selector)
         End Function
+    End Class
+
+    ''' <summary>D18: tax ng isang cutoff (o ng isang 13th month release).</summary>
+    Public Class WithholdingTaxCutoffRow
+        Public Property Label As String
+        ''' <summary>Nothing para sa 13th month na walang iisang petsa.</summary>
+        Public Property PayDate As Date?
+        Public Property StatusText As String
+        Public Property Employees As Integer
+        Public Property GrossPay As Decimal
+        Public Property TaxableCompensation As Decimal
+        Public Property TaxWithheld As Decimal
+    End Class
+
+    ''' <summary>D18: isang linya ng BIR Form 1601-C Part II (hal. item "14").</summary>
+    Public Class Form1601CLine
+        Public Property Item As String
+        Public Property Label As String
+        ''' <summary>Nothing = manual (hal. item 26 adjustment).</summary>
+        Public Property Amount As Decimal?
+        ''' <summary>True = kabuuan (naka-bold).</summary>
+        Public Property IsTotal As Boolean
+        Public Property Note As String
+    End Class
+
+    ' ======================================================================
+    ' ALPHALIST (D18) - BIR 1604-C Schedule 1 (Employees) at Schedule 2 (Minimum Wage Earners)
+    ' ======================================================================
+
+    Public Class AlphalistOptions
+        Public Property Year As Integer
+        ''' <summary>False = Posted cutoffs lang. True = kasama ang Processed (DRAFT).</summary>
+        Public Property IncludeUnposted As Boolean = True
+        Public Property GeneratedBy As String
+    End Class
+
+    ''' <summary>Live na detalye ng empleyado para sa alphalist (status, period of employment, nationality).</summary>
+    Public Class AlphalistEmployeeInfo
+        Public Property RecordId As Integer
+        ''' <summary>Employee Status sa Employment tab (Regular / Probationary / Contractual ...).</summary>
+        Public Property EmployeeStatus As String
+        Public Property DateJoined As Date?
+        Public Property DateResigned As Date?
+        Public Property DateTerminated As Date?
+        Public Property DateRetired As Date?
+        Public Property DateEndOfContract As Date?
+        Public Property Citizenship As String
+    End Class
+
+    Public Class AlphalistSource
+        Public Property Year As Integer
+        ''' <summary>Results ng Enero-Disyembre (parehong data ng Withholding Tax Year to date).</summary>
+        Public Property Tax As WithholdingTaxSource = New WithholdingTaxSource()
+        Public Property Details As List(Of AlphalistEmployeeInfo) = New List(Of AlphalistEmployeeInfo)()
+        ''' <summary>Lahat ng version ng Settings > Income Tax Table > Yearly (pipiliin ang umiiral sa Dec 31).</summary>
+        Public Property YearlyTaxBrackets As List(Of IncomeTaxBracketModel) = New List(Of IncomeTaxBracketModel)()
+    End Class
+
+    ''' <summary>
+    ''' Isang empleyado sa alphalist. Sumusunod ang mga pangalan sa column ng 1604-C (hal. C7b = column 7b).
+    ''' Iisang class ang Schedule 1 at Schedule 2; ang Excel ang pumipili ng columns.
+    ''' </summary>
+    Public Class AlphalistRow
+        Public Property SeqNo As Integer
+        Public Property RecordId As Integer
+        Public Property EmployeeNo As String
+        Public Property Tin As String
+        Public Property LastName As String
+        Public Property FirstName As String
+        Public Property MiddleName As String
+        Public Property Suffix As String
+        ''' <summary>Para sa foreigner lang (Citizenship na hindi Filipino).</summary>
+        Public Property Nationality As String
+        ''' <summary>R / C / CP / S / P / AL.</summary>
+        Public Property StatusCode As String
+        ''' <summary>Region No. Where Assigned (Schedule 2). Blangko: wala pa sa Employee module.</summary>
+        Public Property Region As String
+        Public Property PeriodFrom As Date?
+        Public Property PeriodTo As Date?
+        ''' <summary>T / TR / R / D (blangko = nasa trabaho pa sa Dec 31).</summary>
+        Public Property SeparationCode As String
+        Public Property IsMwe As Boolean
+
+        ' ---- Schedule 1 (present employer) ----
+        Public Property C7b13thMonth As Decimal
+        Public Property C7cDeMinimis As Decimal
+        Public Property C7dContributions As Decimal
+        Public Property C7eSalariesAndOther As Decimal
+        Public Property C7gBasicSalary As Decimal
+        Public Property C7h13thMonthExcess As Decimal
+        Public Property C7iSalariesAndOther As Decimal
+
+        Public ReadOnly Property C7fTotalNonTaxable As Decimal
+            Get
+                Return C7b13thMonth + C7cDeMinimis + C7dContributions + C7eSalariesAndOther
+            End Get
+        End Property
+        Public ReadOnly Property C7jTotalTaxable As Decimal
+            Get
+                Return C7gBasicSalary + C7h13thMonthExcess + C7iSalariesAndOther
+            End Get
+        End Property
+
+        ' ---- Schedule 2 (MWE, present employer) ----
+        Public Property SmwPerDay As Decimal
+        Public Property SmwPerMonth As Decimal
+        Public Property SmwPerYear As Decimal
+        Public Property FactorUsed As Decimal
+        Public Property MweBasic As Decimal
+        Public Property MweHoliday As Decimal
+        Public Property MweOvertime As Decimal
+        Public Property MweNightDiff As Decimal
+        Public Property MweHazard As Decimal
+        Public Property Mwe13thMonth As Decimal
+        Public Property MweDeMinimis As Decimal
+        Public Property MweContributions As Decimal
+        Public Property MweOtherNonTaxable As Decimal
+        Public Property Mwe13thMonthExcess As Decimal
+        Public Property MweTaxableOther As Decimal
+
+        Public ReadOnly Property C7oMweTotalNonTaxable As Decimal
+            Get
+                Return MweBasic + MweHoliday + MweOvertime + MweNightDiff + MweHazard + Mwe13thMonth + MweDeMinimis +
+                       MweContributions + MweOtherNonTaxable
+            End Get
+        End Property
+        Public ReadOnly Property C7rMweTotalTaxable As Decimal
+            Get
+                Return Mwe13thMonthExcess + MweTaxableOther
+            End Get
+        End Property
+
+        ''' <summary>7a: Gross compensation (present employer).</summary>
+        Public ReadOnly Property GrossCompensation As Decimal
+            Get
+                Return If(IsMwe, C7oMweTotalNonTaxable + C7rMweTotalTaxable, C7fTotalNonTaxable + C7jTotalTaxable)
+            End Get
+        End Property
+
+        ''' <summary>13: Total taxable (present; walang data ng previous employer).</summary>
+        Public ReadOnly Property TotalTaxable As Decimal
+            Get
+                Return If(IsMwe, C7rMweTotalTaxable, C7jTotalTaxable)
+            End Get
+        End Property
+
+        ''' <summary>Compensation ayon sa Withholding Tax report (pang-check: dapat = GrossCompensation).</summary>
+        Public Property CompensationPerPayroll As Decimal
+
+        ' ---- Tax ----
+        ''' <summary>14: Tax due (Enero-Disyembre) sa annual tax table.</summary>
+        Public Property TaxDue As Decimal
+        ''' <summary>15b: Tax withheld Enero-Nobyembre (present employer).</summary>
+        Public Property TaxWithheldJanNov As Decimal
+        ''' <summary>Tax na talagang kinaltas sa Disyembre / huling sahod (hindi column ng BIR - pang-check).</summary>
+        Public Property TaxWithheldDecActual As Decimal
+
+        ''' <summary>16a: kulang = kakaltasin sa Disyembre / huling sahod.</summary>
+        Public ReadOnly Property YearEndWithheld As Decimal
+            Get
+                Return Math.Max(0D, TaxDue - TaxWithheldJanNov)
+            End Get
+        End Property
+        ''' <summary>16b: sobra = ibabalik sa empleyado.</summary>
+        Public ReadOnly Property YearEndRefund As Decimal
+            Get
+                Return Math.Max(0D, TaxWithheldJanNov - TaxDue)
+            End Get
+        End Property
+        ''' <summary>17: Tax withheld as adjusted (= Tax due).</summary>
+        Public ReadOnly Property TaxWithheldAsAdjusted As Decimal
+            Get
+                Return TaxWithheldJanNov + YearEndWithheld - YearEndRefund
+            End Get
+        End Property
+        ''' <summary>Tax withheld buong taon (Enero-Nobyembre + Disyembre na aktwal).</summary>
+        Public ReadOnly Property TaxWithheldTotal As Decimal
+            Get
+                Return TaxWithheldJanNov + TaxWithheldDecActual
+            End Get
+        End Property
+        ''' <summary>
+        ''' Kulang (+) / sobra (-) pa pagkatapos ng aktwal na kaltas ng Disyembre: Tax due - (Jan-Nov + Dec aktwal).
+        ''' Dapat 0 kapag tapos na ang year-end adjustment.
+        ''' </summary>
+        Public ReadOnly Property StillToAdjust As Decimal
+            Get
+                Return TaxDue - TaxWithheldTotal
+            End Get
+        End Property
+
+        ''' <summary>18: "Yes" / "No" (Schedule 1 lang).</summary>
+        Public Property SubstitutedFiling As String
+        ''' <summary>Mga babala ng row (hal. "No TIN; Mixed MWE").</summary>
+        Public Property Remarks As String
+
+        Public ReadOnly Property MissingTin As Boolean
+            Get
+                Return String.IsNullOrWhiteSpace(Tin)
+            End Get
+        End Property
+
+        Public ReadOnly Property FullName As String
+            Get
+                Dim firstPart = String.Join(" ", {FirstName, Suffix}.Where(Function(x) Not String.IsNullOrWhiteSpace(x)).Select(Function(x) x.Trim()))
+                Dim mid = If(String.IsNullOrWhiteSpace(MiddleName), "", " " & MiddleName.Trim())
+                Return $"{If(LastName, "").Trim()}, {firstPart}{mid}"
+            End Get
+        End Property
+    End Class
+
+    Public Class AlphalistReport
+        Public Property Year As Integer
+        Public Property Schedule1 As List(Of AlphalistRow) = New List(Of AlphalistRow)()
+        Public Property Schedule2 As List(Of AlphalistRow) = New List(Of AlphalistRow)()
+        Public Property Company As ReportCompanyInfo = New ReportCompanyInfo()
+        Public Property Options As AlphalistOptions = New AlphalistOptions()
+        Public Property IncludedCutoffs As List(Of CutoffModel) = New List(Of CutoffModel)()
+        Public Property ExcludedCutoffs As List(Of CutoffModel) = New List(Of CutoffModel)()
+        ''' <summary>Mga buwan (1-12) na walang kahit isang cutoff na isinama.</summary>
+        Public Property MonthsWithoutPayroll As List(Of Integer) = New List(Of Integer)()
+        ''' <summary>Pinanggalingan ng annual tax table.</summary>
+        Public Property TaxTableSource As String
+        Public Property Warnings As List(Of String) = New List(Of String)()
+        Public Property GeneratedAt As DateTime = DateTime.Now
+
+        Public ReadOnly Property IsDraft As Boolean
+            Get
+                Return IncludedCutoffs.Any(Function(c) c.Status <> CutoffStatus.Posted)
+            End Get
+        End Property
+
+        Public ReadOnly Property AllRows As IEnumerable(Of AlphalistRow)
+            Get
+                Return Schedule1.Concat(Schedule2)
+            End Get
+        End Property
     End Class
 
 End Namespace
