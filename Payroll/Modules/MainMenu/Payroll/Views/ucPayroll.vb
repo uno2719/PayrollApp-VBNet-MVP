@@ -27,6 +27,12 @@ Public Class ucPayroll
         End Get
     End Property
 
+    ''' <summary>D19: buksan ang Input (False) o Output (True) tab, hal. galing sa Dashboard.</summary>
+    Public Sub ShowTab(showOutput As Boolean)
+        Dim page = If(showOutput, TabNavigationPage2, TabNavigationPage1)
+        If TabPane1.SelectedPage IsNot page Then TabPane1.SelectedPage = page
+    End Sub
+
     Public Overrides ReadOnly Property Breadcrumb As String
         Get
             Return $"Main > Payroll > {TabPane1.SelectedPage.Caption}"

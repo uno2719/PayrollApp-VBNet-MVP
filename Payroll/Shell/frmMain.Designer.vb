@@ -397,7 +397,7 @@ Partial Class frmMain
         ' 
         ' aceReports13thMonth
         ' 
-        aceReports13thMonth.ImageOptions.SvgImage = CType(resources.GetObject("aceReportsPayslip.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
+        aceReports13thMonth.ImageOptions.SvgImage = CType(resources.GetObject("aceReports13thMonth.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceReports13thMonth.ImageOptions.SvgImageSize = New Size(16, 16)
         aceReports13thMonth.Name = "aceReports13thMonth"
         aceReports13thMonth.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item

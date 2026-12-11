@@ -167,7 +167,10 @@ Public Class frmMain
         Await Task.Delay(50)
         Select Case e.Element.Tag.ToString()
             Case "main_Dashboard"
-                _nav.NavigateTo(Of ucDashboard)()
+                _nav.NavigateTo(Of ucDashboard)(Function() CreateDashboardView())
+                ' D19: pagbalik sa Dashboard, kunin ulit ang numbers kapag mahigit 2 minuto na ang huling load.
+                Dim dash = _nav.TryGetView(Of ucDashboard)()
+                If dash IsNot Nothing Then Await dash.RefreshIfOlderThanAsync(TimeSpan.FromMinutes(2))
 
             Case "main_Employees"
                 _nav.NavigateTo(Of ucEmployees)(Function() CreateEmployeesView())
@@ -330,6 +333,74 @@ Public Class frmMain
         changePasswordForm.ShowDialog(Me)
     End Sub
 
+    ' =============================================
+    ' D19: DASHBOARD - click sa tile / item / chart
+    ' =============================================
+    Private Function CreateDashboardView() As ucDashboard
+        Dim view = AppComposition.BuildDashboardView()
+        AddHandler view.NavigateRequested, AddressOf OnDashboardNavigate
+        Return view
+    End Function
+
+    ' Laging tsine-check ULIT ang access dito (hindi lang sa Dashboard), para kahit anong daan ay iisa ang patakaran.
+    Private Async Sub OnDashboardNavigate(target As Dashboard.Models.DashboardTarget)
+        If target Is Nothing Then Return
+
+        Try
+            Select Case target.Kind
+                Case Dashboard.Models.DashboardTargetKind.Employees
+                    If Not EnsureAccess(ModuleCodes.Main_Employees, "Employees") Then Return
+                    _nav.NavigateTo(Of ucEmployees)(Function() CreateEmployeesView())
+                    AfterNavigate()
+                    Dim emp = _nav.TryGetView(Of ucEmployees)()
+                    If emp IsNot Nothing Then Await emp.ShowDashboardListAsync(target.RecordIds, target.Caption)
+
+                Case Dashboard.Models.DashboardTargetKind.PayrollInput, Dashboard.Models.DashboardTargetKind.PayrollOutput
+                    If Not EnsureAccess(ModuleCodes.Main_Payroll, "Payroll") Then Return
+                    _nav.NavigateTo(Of ucPayroll)(Function() CreatePayrollView())
+                    AfterNavigate()
+                    Dim pay = _nav.TryGetView(Of ucPayroll)()
+                    If pay IsNot Nothing Then pay.ShowTab(showOutput:=(target.Kind = Dashboard.Models.DashboardTargetKind.PayrollOutput))
+
+                Case Dashboard.Models.DashboardTargetKind.Loans
+                    If Not EnsureAccess(ModuleCodes.Main_Loan, "Loans") Then Return
+                    _nav.NavigateTo(Of ucLoans)(Function() AppComposition.BuildLoansView())
+                    AfterNavigate()
+                    If target.RecordIds.Count = 1 Then
+                        Dim loans = _nav.TryGetView(Of ucLoans)()
+                        If loans IsNot Nothing Then Await loans.FocusEmployeeAsync(target.RecordIds(0))
+                    End If
+
+                Case Dashboard.Models.DashboardTargetKind.PayrollRegister
+                    ' Ang OnOpenReportsRequested na ang nagche-check ng access (reports_Payroll).
+                    OnOpenReportsRequested(target.CutoffIds)
+
+                Case Dashboard.Models.DashboardTargetKind.RemittanceSummary
+                    If Not EnsureAccess(ModuleCodes.Reports_Statutory, "the Remittance Summary") Then Return
+                    _nav.NavigateTo(Of ucRemittanceSummary)(Function() AppComposition.BuildRemittanceSummaryView())
+                    AfterNavigate()
+            End Select
+
+            Await RefreshCutoffIndicatorAsync()
+        Catch ex As Exception
+            XtraMessageBox.Show(Me, ex.Message, "Dashboard", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        End Try
+    End Sub
+
+    Private Function EnsureAccess(moduleCode As String, moduleName As String) As Boolean
+        If PermissionService.CanView(moduleCode) Then Return True
+        XtraMessageBox.Show(Me,
+            $"You do not have access to {moduleName}." & Environment.NewLine &
+            "Please contact your system administrator.",
+            "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        Return False
+    End Function
+
+    Private Sub AfterNavigate()
+        btnBack.Enabled = _nav.IsNavigationChanged
+        btnForward.Enabled = False
+    End Sub
+
     ' Ang Employees view + koneksyon para sa "Open in Loans module" ng Loans popup (frmEmployeeLoansQuickView).
     Private Function CreateEmployeesView() As ucEmployees
         Dim view = AppComposition.BuildEmployeeView()
@@ -452,8 +523,8 @@ Public Class frmMain
                                     Sub(text) lblBreadcrumb.Text = text,
                                     Sub(title) lblPageTitle.Text = title.ToUpper
                                     )
-        ' 👉 default page
-        _nav.SetDefault(Of ucDashboard)()
+        ' 👉 default page (D19: may Presenter na ang Dashboard, kaya factory na)
+        _nav.SetDefault(Of ucDashboard)(Function() CreateDashboardView())
         AccordionControl1.OptionsMinimizing.State = DevExpress.XtraBars.Navigation.AccordionControlState.Normal
 
         ' =============================================

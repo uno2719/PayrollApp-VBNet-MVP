@@ -30,6 +30,10 @@ Namespace GlobalShared.Constants
 
         ' --- MAIN MENU ---
         Public Const Main_Dashboard As String = "main_Dashboard"
+        ' D19 Sub-permission: mga HALAGA sa Dashboard (huling payroll, payroll cost, remittance). View lang ang ginagamit.
+        ' Admin laging may access. Ang Dashboard mismo ay laging bukas; ang ibang section ay sumusunod sa
+        ' main_Employees / main_Employees_Salary / main_Payroll / main_Loan. Nire-register ng SQL/2026-12-12_Dashboard.sql.
+        Public Const Main_Dashboard_Payroll As String = "main_Dashboard_Payroll"
         Public Const Main_Employees As String = "main_Employees"
         ' Sub-permission: Employee header Actions (Set inactive, at mga susunod pang action). Admin laging may access;
         ' ang HR ay bibigyan ng Can Edit dito sa Users Account (tingnan ang sql/Phase1_EmployeeActions_Permission.sql).

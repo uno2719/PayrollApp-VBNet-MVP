@@ -1173,7 +1173,77 @@ Public Class ucEmployees
     Private Async Sub rgFilter_SelectedIndexChanged(sender As Object, e As EventArgs) _
             Handles rgFilter.SelectedIndexChanged
 
+        If _suppressFilterReload Then Return     ' D19: ShowDashboardListAsync ang magre-reload
         Await LoadEmployeeListAsync()
+    End Sub
+
+
+    ' =============================================
+    ' D19: LISTAHAN GALING SA DASHBOARD (hal. "No TIN", "Probation ends within 30 days", isang department)
+    ' =============================================
+    ' Filter lang sa listahan (RecordId In ...), kaya pwedeng alisin ng user sa X ng filter panel sa ibaba ng grid.
+    ' Ang filter panel ay nagpapakita ng "Dashboard: <caption>" sa halip na ang hilaw na listahan ng RecordId.
+    Private _dashboardCaption As String
+    Private _dashboardFilterString As String
+    Private _suppressFilterReload As Boolean = False
+
+    ''' <summary>Ipakita lang ang mga empleyadong ito. Blangkong listahan = lahat ng Active (inaalis ang filter ng Dashboard).</summary>
+    Public Async Function ShowDashboardListAsync(recordIds As List(Of Integer), caption As String) As Task
+        If _currentState <> FormState.Idle Then
+            ShowMessage("Finish or cancel the employee you are editing first, then open the list again from the Dashboard.")
+            Return
+        End If
+
+        Await EnsureLoadedAsync()
+        Await WaitForEmployeeListAsync()
+
+        ' Laging Active ang listahan ng Dashboard
+        If rgFilter.SelectedIndex <> 0 Then
+            _suppressFilterReload = True
+            Try
+                rgFilter.SelectedIndex = 0
+            Finally
+                _suppressFilterReload = False
+            End Try
+            Await LoadEmployeeListAsync()
+        End If
+
+        Dim ids = If(recordIds, New List(Of Integer)())
+        If ids.Count = 0 Then
+            _dashboardCaption = Nothing
+            _dashboardFilterString = Nothing
+            gridviewEmployeeList.ActiveFilterCriteria = Nothing
+            Return
+        End If
+
+        _dashboardCaption = If(String.IsNullOrWhiteSpace(caption), $"{ids.Count} employees", caption.Trim())
+        gridviewEmployeeList.ActiveFilterCriteria = New DevExpress.Data.Filtering.InOperator("RecordId", ids)
+        _dashboardFilterString = gridviewEmployeeList.ActiveFilterString
+
+        ' I-load ang unang empleyado ng listahan (kung hindi pa na-load ng FocusedRowChanged)
+        Dim focusedId = gridviewEmployeeList.GetFocusedRowCellValue("RecordId")
+        If focusedId IsNot Nothing AndAlso CInt(focusedId) <> _selectedRecordId Then
+            _selectedRecordId = CInt(focusedId)
+            LoadSelectedEmployee()
+        End If
+    End Function
+
+    ' Kapag kabubukas lang ng screen, hintayin munang ma-bind ang listahan (hanggang ~6 segundo).
+    Private Async Function WaitForEmployeeListAsync() As Task
+        For i As Integer = 1 To 60
+            If gridconEmployeeList.DataSource IsNot Nothing Then Return
+            Await Task.Delay(100)
+        Next
+    End Function
+
+    Private Sub gridviewEmployeeList_CustomFilterDisplayText(sender As Object, e As DevExpress.XtraEditors.Controls.ConvertEditValueEventArgs) _
+        Handles gridviewEmployeeList.CustomFilterDisplayText
+
+        ' Kapag binago na ng user ang filter (hal. nag-type sa auto filter row), ang normal na text na ang ipapakita.
+        If String.IsNullOrEmpty(_dashboardCaption) Then Return
+        If Not String.Equals(gridviewEmployeeList.ActiveFilterString, _dashboardFilterString, StringComparison.Ordinal) Then Return
+        e.Value = $"Dashboard: {_dashboardCaption}"
+        e.Handled = True
     End Sub
 
 

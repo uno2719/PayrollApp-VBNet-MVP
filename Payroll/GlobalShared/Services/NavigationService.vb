@@ -193,6 +193,24 @@ Public Class NavigationService
 
     End Sub
 
+    ' D19: default page na may factory (hal. ucDashboard na may Presenter galing AppComposition).
+    Public Sub SetDefault(Of T As {GlobalShared.Base.ucBase})(factory As Func(Of T))
+
+        _default = GetType(T)
+
+        If Not _modules.ContainsKey(_default) Then
+            Dim view = factory()
+            view.Dock = DockStyle.Fill
+            _container.Controls.Add(view)
+            _modules.Add(_default, view)
+        End If
+
+        ShowView(_default, False, False)
+
+        _current = _default
+
+    End Sub
+
 
     Private Async Sub ShowView(viewType As Type, isBack As Boolean, Optional withAnim As Boolean = True)
 

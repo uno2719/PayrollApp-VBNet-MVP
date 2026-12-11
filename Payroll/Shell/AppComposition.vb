@@ -761,6 +761,24 @@ Public Class AppComposition
 
     End Function
 
+    ' D19: Dashboard (home screen pagka-login). Read-only; bawat section ay sumusunod sa module access ng user
+    ' (DashboardAccess). Ginagamit muli ang Cutoff / Pay Cycle / Minimum Wage repositories ng Payroll Settings.
+    Public Shared Function BuildDashboardView() As ucDashboard
+
+        Dim service As New Dashboard.Services.DashboardService(
+            New Dashboard.Data.DashboardRepository(),
+            New CutoffRepository(),
+            New PayCycleRepository(),
+            New MinimumWageRepository())
+
+        Dim view As New ucDashboard()
+        Dim presenter As New Dashboard.Presenters.DashboardPresenter(view, service)
+        view.SetPresenter(presenter)
+
+        Return view
+
+    End Function
+
     ' D12: Reports > Remittance Summary (SSS / PhilHealth / Pag-IBIG / Withholding Tax kada pay month).
     Public Shared Function BuildRemittanceSummaryView() As ucRemittanceSummary
 
