@@ -15,7 +15,7 @@
          ang version at ang pangalan ng Setup file, at ito rin ang nakikita sa log ("App started. Version ...").
          Patakaran: 1.<Delivery>.<patch>  (hal. Delivery 12 = 1.12.0, hotfix ng D12 = 1.12.1).
          Itaas ito BAGO mag-build ng bagong installer, kung hindi ay hindi mag-a-upgrade nang tama. -->
-    <VersionPrefix>1.19.0</VersionPrefix>
+    <VersionPrefix>1.19.1</VersionPrefix>
     <Company>PACSPORTS</Company>
     <Product>Pacsports Payroll</Product>
     <Copyright>Copyright © PACSPORTS 2026</Copyright>

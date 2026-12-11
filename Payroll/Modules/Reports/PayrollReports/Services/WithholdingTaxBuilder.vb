@@ -244,7 +244,11 @@ Namespace PayrollReports.Services
 
             If isMwe Then
                 ' Ang late/absent ay bawas sa minimum wage; ang taxable ng MWE ay galing lang sa "ibang" taxable na kita.
-                row.MweBasic += mweBasic - taxableDeductions
+                ' D18.1: kung mas malaki ang TaxableIncome ng snapshot kaysa sa "ibang" taxable na kita (hal. RETRO na tinaxan
+                ' ng lumang build bago ang D15), ang sobra ay galing sa minimum wage / retro: ibawas doon para sundin ang
+                ' aktwal na ginawa ng payroll (Difference = 0).
+                Dim taxedFromMinimumWage = Math.Max(0D, h.TaxableIncome - mweOtherFlagged)
+                row.MweBasic += mweBasic - taxableDeductions - taxedFromMinimumWage
                 row.MweHolidayOvertime += mweHolOt
                 row.MweHoliday += mweHoliday
                 row.MweOvertime += mweHolOt - mweHoliday

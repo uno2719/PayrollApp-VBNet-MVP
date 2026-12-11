@@ -382,4 +382,25 @@ Public Class D18ReportsTests
         Assert.Equal(Enumerable.Range(1, rep.Schedule1.Count).ToArray(), rep.Schedule1.Select(Function(r) r.SeqNo).ToArray())
     End Sub
 
+    ''' <summary>
+    ''' D18.1: MWE na may RETRO na tinaxan ng lumang build (Posted bago ang D15): TaxableIncome 315 pero RETRO lang ang
+    ''' "ibang" kita. Dapat sundin ng report ang snapshot: 315 taxable, ibinawas sa minimum wage, Difference = 0.
+    ''' </summary>
+    <Fact>
+    Public Sub Wtax_MweRetroTaxedByOldBuild_StillBalances()
+        Dim src As New WithholdingTaxSource()
+        src.Months.Add(Month(202611, Cut(1, #11/15/2026#)))
+        src.Headers.Add(New PayrollResultModel With {.ResultId = 1, .CutoffID = 1, .RecordId = 9, .EmployeeNo = "0009", .IsMinimumWage = True,
+            .GrossPay = 8055D, .TaxableIncome = 315D, .PhilHealthEE = 483.75D, .PagIbigEE = 200D})
+        src.Lines.Add(Ln(1, ResultLineType.Earning, ResultCategory.Basic, "BASIC", 7740D, True))
+        src.Lines.Add(Ln(1, ResultLineType.Earning, ResultCategory.Compensation, "RETRO", 315D, True))
+        src.Lines.Add(Ln(1, ResultLineType.Deduction, ResultCategory.PhilHealth, "PHIC", 483.75D, False))
+        src.Lines.Add(Ln(1, ResultLineType.Deduction, ResultCategory.PagIbig, "PAGIBIG", 200D, False))
+        Dim row = WithholdingTaxBuilder.Build(src, New WithholdingTaxOptions()).Rows.Single()
+        Assert.Equal(8055D, row.Compensation)
+        Assert.Equal(7740D, row.MweBasic)
+        Assert.Equal(315D, row.TaxableCompensation)
+        Assert.Equal(0D, row.Difference)
+    End Sub
+
 End Class
