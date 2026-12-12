@@ -12,15 +12,15 @@ Tick each box as you go. **Never skip the backup (C1).**
 - [ ] **A2. DevExpress 26.1.3** still installed/licensed on this PC (needed to build, not on the user PCs).
 - [ ] **A3. Inno Setup 7** (or 6.3+) — https://jrsoftware.org/isinfo.php
 - [ ] **A4. First build after the net10 switch:** in VS → *Build > Clean Solution*, close VS, delete `bin` and `obj` in **Payroll** and **Payroll.Tests**, reopen, *Rebuild*.
-- [ ] **A5. Test Explorer > Run All → 57/57 green.**
+- [ ] **A5. Test Explorer > Run All → all green (0 failed).**
 - [ ] **A6. Smoke test (F5):** Login → Employees → Payroll Input → Compute a test cutoff → Payslip preview → Export Excel.
-      Check the log (`%LOCALAPPDATA%\PayrollApp\Logs\payroll-YYYYMMDD.log`): it must contain `App started. Version 1.11.0.0 (.NET 10.x)`.
+      Check the log (`%LOCALAPPDATA%\PayrollApp\Logs\payroll-YYYYMMDD.log`): it must contain `App started. Version 1.20.0.0 (.NET 10.x)`.
 
 ## B. Build the installer
 
-- [ ] **B0.** Raise `<VersionPrefix>` in `Payroll\Payroll.vbproj` for every new release (now: `1.11.0`).
+- [ ] **B0.** Raise `<VersionPrefix>` in `Payroll\Payroll.vbproj` for every new release (now: `1.20.0`).
 - [ ] **B1.** Double-click `Deploy\build-release.cmd` → it runs the tests, publishes to `publish\win-x64`, then builds the installer.
-      Output: `Deploy\Output\PayrollApp_Setup_1.11.0.0.exe` (roughly 150–250 MB — includes the .NET runtime and DevExpress; *size is an estimate*).
+      Output: `Deploy\Output\PayrollApp_Setup_1.20.0.0.exe` (roughly 150–250 MB — includes the .NET runtime and DevExpress; *size is an estimate*).
       Do **not** compile `PayrollApp.iss` directly unless `publish\win-x64\Payroll.exe` already exists.
 - [ ] **B2.** Copy the Setup .exe to a USB drive or shared folder.
 
@@ -53,9 +53,14 @@ In SSMS, connected to the SERVER, with **the Payroll database selected** in the 
   | 17 | `2026-12-01_SchemaVersion.sql` | |
   | 18 | `2026-12-02_AuditLog.sql` | |
   | 19 | `2026-12-03_EffectiveDated_Tables.sql` | |
-  | 20 | `2026-12-04_PayCycle_Prorate.sql` | ← the one the app checks for (RequiredSchemaScript) |
-  | 21 | `2026-12-06_Reports_Register_Remittance.sql` | D12: adds the Payroll Register / Remittance Summary modules (permissions) |
-  | 22 | `2026-12-05_GoLive_Preflight.sql` | read-only, run again at the end |
+  | 20 | `2026-12-04_PayCycle_Prorate.sql` | |
+  | 21 | `2026-12-04_13thMonth_Payslip.sql` | 13th month payslip email log |
+  | 22 | `2026-12-06_Reports_Register_Remittance.sql` | D12: Payroll Register / Remittance Summary permissions |
+  | 23 | `2026-12-07_RetroPay.sql` | D13 |
+  | 24 | `2026-12-10_Reports_WithholdingTax.sql` | D18 |
+  | 25 | `2026-12-11_13thMonthPay.sql` | ← **the one the app checks for (RequiredSchemaScript, v1.20.0)** |
+  | 26 | `2026-12-12_Dashboard.sql` | D19: "Dashboard - Payroll amounts" permission (optional, but recommended) |
+  | 27 | `2026-12-05_GoLive_Preflight.sql` | read-only, run again at the end |
 
   **NEVER run on the SERVER:** `TEST_ONLY_*.sql`.
 - [ ] **C3. Run Preflight again** → result #6 must say `READY`.
@@ -82,13 +87,21 @@ In SSMS, connected to the SERVER, with **the Payroll database selected** in the 
 - [ ] Minimum Wage rates + Wage Area of each branch
 - [ ] Cutoffs (Generate Cutoff) for the parallel run and the go-live month
 - [ ] Employees (import), Fix Transactions
-- [ ] Loans — **still waiting for the Accounting Head.** Until they are entered, Net Pay will NOT match C1Pay (expected).
-- [ ] 13th month — **still manual for 2026.** Do not put it in the app this year, so nothing is paid twice.
+- [ ] Loans (remaining balances as of Dec 1, 2026) — *Loans > Import*:
+      1. **Backup first:** `SQL\D19.1_LoanImport_Reset_SQL\2026-12-12_Backup_Before_Loan_Import.sql`.
+      2. Import on **LOCAL first**, then on the SERVER. After each: run `SQL\2026-12-12_Loan_Import_Check.sql` →
+         118 loans / 63 employees / balance 3,330,732.54 / first payday 122,994.01.
+      3. Mistake **before Post** → `SQL\D19.1_LoanImport_Reset_SQL\2026-12-12_Loan_Import_Reset.sql` (dry run first), fix the Excel, import again, re-process.
+         **After Post** → no reset; correct it in the Loans module (Edit / Change deduction / Offset).
+- [ ] 13th month — **still manual for 2026.** The app has it (D14) but **do NOT Post a 2026 release**, so nothing is paid twice.
+- [ ] Users: give *Dashboard - Payroll amounts* (View) only to Accounting/Admin.
 
 ## F. Parallel run (C1Pay and PayrollApp side by side)
 
-**Default plan (change it if you prefer):** the 2 cutoffs of December 2026 = parallel run;
-**go-live = first cutoff of January 2027** (a clean start of the year for tax and the 2027 13th month).
+**Plan:** S1 Dec 2026 (pay **Dec 15**) = first parallel run — **C1Pay stays official** (its bank file is the one sent to BDO).
+If S1 matches → S2 Dec 2026 = second parallel run (or go-live, if Accounting agrees). Otherwise go-live = first cutoff of January 2027.
+**Check the Pay Date of each December cutoff before processing** (Settings > Payroll Settings > Cutoff): weekend → nearest Friday,
+holiday → one day before the holiday. Example: S2 Dec — Dec 30 and Dec 31 are holidays → Dec 29, if the company follows that calendar.
 
 For each parallel cutoff:
 1. Same inputs in C1Pay and in PayrollApp (the same attendance/OT file).
@@ -101,8 +114,8 @@ For each parallel cutoff:
    | Gross Pay | **Same** |
    | SSS / PhilHealth / Pag-IBIG | **Same** (if both use the same tables) |
    | Withholding Tax | **Different** — C1Pay's tax table is outdated. Write down the difference and why. |
-   | Loans | Not in the app yet → skip for now |
-   | Net Pay | Difference = tax difference + loans only. **Any other cause is a bug — report it.** |
+   | Loans | **Same** per employee (after the Loan Import). Any difference → check the Excel row first |
+   | Net Pay | Difference = tax difference only. **Any other cause is a bug — report it.** |
 
 4. **How to prove the tax computation is right even though C1Pay's table is old:**
    restore the SERVER backup on LOCAL as a separate database (e.g. `PayrollDB_Parallel`),

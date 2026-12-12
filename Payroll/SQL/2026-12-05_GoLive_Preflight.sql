@@ -4,8 +4,8 @@
    Patakbuhin sa SERVER (at LOCAL kung gusto) PAGKATAPOS ng lahat ng SQL script.
    Walang binabago - SELECT lang. Ligtas patakbuhin kahit ilang beses.
    Compatible sa SQL Server 2008 R2.
-   Hindi ito itinatala sa tblSchemaVersion (walang schema change; 2026-12-04_PayCycle_Prorate pa rin ang
-   RequiredSchemaScript ng app).
+   Hindi ito itinatala sa tblSchemaVersion (walang schema change).
+   RequiredSchemaScript ng app (v1.20.0): 2026-12-11_13thMonthPay  <- kapag binago ito sa AppConstants, palitan din sa #6.
 
    Lalabas na results (basahin isa-isa sa Results tab):
      1. Server + database info (version, edition, compatibility level, recovery model, laki)
@@ -65,7 +65,12 @@ UNION ALL SELECT 17, N'2026-12-01_SchemaVersion',                  'required'
 UNION ALL SELECT 18, N'2026-12-02_AuditLog',                       'required'
 UNION ALL SELECT 19, N'2026-12-03_EffectiveDated_Tables',          'required'
 UNION ALL SELECT 20, N'2026-12-04_PayCycle_Prorate',               'required'
-UNION ALL SELECT 21, N'2026-12-06_Reports_Register_Remittance',   'required';   -- D12: modules lang (Payroll Register / Remittance Summary)
+UNION ALL SELECT 21, N'2026-12-04_13thMonth_Payslip',             'required'    -- 13th month payslip email log
+UNION ALL SELECT 22, N'2026-12-06_Reports_Register_Remittance',   'required'    -- D12: modules lang (Payroll Register / Remittance Summary)
+UNION ALL SELECT 23, N'2026-12-07_RetroPay',                      'required'    -- D13
+UNION ALL SELECT 24, N'2026-12-10_Reports_WithholdingTax',        'required'    -- D18
+UNION ALL SELECT 25, N'2026-12-11_13thMonthPay',                  'required'    -- D14: ito ang tinitingnan ng app (RequiredSchemaScript)
+UNION ALL SELECT 26, N'2026-12-12_Dashboard',                     'optional';   -- D19: permission na "Dashboard - Payroll amounts"
 
 IF OBJECT_ID(N'dbo.tblSchemaVersion', N'U') IS NULL
 BEGIN
@@ -131,7 +136,7 @@ UNION ALL SELECT  9, N'tblStatutoryPagIbig',     N'Pag-IBIG table'
 UNION ALL SELECT 10, N'tblIncomeTaxSemiMonthly', N'Withholding tax (semi-monthly)'
 UNION ALL SELECT 11, N'tblMinimumWage',          N'Minimum wage rates'
 UNION ALL SELECT 12, N'tblEmployee',             N'Employees'
-UNION ALL SELECT 13, N'tblEmployeeLoan',         N'Employee loans (hinihintay pa sa Accounting)'
+UNION ALL SELECT 13, N'tblEmployeeLoan',         N'Employee loans (Loans > Import)'
 UNION ALL SELECT 14, N'tblPayrollResult',        N'Computed payroll'
 UNION ALL SELECT 15, N'tblAuditLog',             N'Audit log';
 
@@ -151,7 +156,7 @@ SET @problems = N'';
 
 IF OBJECT_ID(N'dbo.tblSchemaVersion', N'U') IS NULL
     SET @problems = @problems + N' [walang tblSchemaVersion]';
-ELSE IF NOT EXISTS (SELECT 1 FROM dbo.tblSchemaVersion WHERE ScriptName = N'2026-12-04_PayCycle_Prorate')
+ELSE IF NOT EXISTS (SELECT 1 FROM dbo.tblSchemaVersion WHERE ScriptName = N'2026-12-11_13thMonthPay')
     SET @problems = @problems + N' [kulang ang SQL scripts - tingnan ang result #2]';
 
 IF NOT EXISTS (SELECT 1 FROM sys.database_principals p JOIN sys.server_principals sp ON sp.sid = p.sid

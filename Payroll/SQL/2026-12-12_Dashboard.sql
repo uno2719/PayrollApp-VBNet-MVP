@@ -48,6 +48,16 @@ END
 ELSE PRINT 'OK: nandoon na ang module na main_Dashboard_Payroll.';
 GO
 
+/* 2) Itala sa tblSchemaVersion (para makita sa GoLive_Preflight). HINDI ito kailangan ng app sa startup. */
+IF OBJECT_ID(N'dbo.tblSchemaVersion', N'U') IS NOT NULL
+BEGIN
+    EXEC (N'IF NOT EXISTS (SELECT 1 FROM dbo.tblSchemaVersion WHERE ScriptName = N''2026-12-12_Dashboard'')
+              INSERT INTO dbo.tblSchemaVersion (ScriptName, Note)
+              VALUES (N''2026-12-12_Dashboard'', N''D19 Dashboard: main_Dashboard_Payroll permission'');');
+END
+PRINT 'OK: 2026-12-12_Dashboard';
+GO
+
 SET NOEXEC OFF;
 GO
 
