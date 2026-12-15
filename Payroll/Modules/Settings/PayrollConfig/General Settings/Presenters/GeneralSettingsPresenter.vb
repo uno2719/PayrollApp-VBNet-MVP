@@ -1,5 +1,6 @@
 ﻿' File: Modules/Settings/SysConfig/GeneralSettings/Presenters/GeneralSettingsPresenter.vb
 Imports System.Linq
+Imports Payroll.GlobalShared.Helpers
 Imports Payroll.GlobalShared.Models
 Imports Payroll.PayrollSettings.Data
 
@@ -63,6 +64,7 @@ Namespace GeneralSettings.Presenters
             _view.LateInCodeId = _current.LateInCodeId
             _view.EarlyOutCodeId = _current.EarlyOutCodeId
             _view.LoanRefundCodeId = _current.LoanRefundCodeId
+            _view.NightDiffCodeId = _current.NightDiffCodeId
 
             _view.SSSBasedOn = _current.SSSBasedOn
             _view.PhilHealthBasedOn = _current.PhilHealthBasedOn
@@ -85,9 +87,17 @@ Namespace GeneralSettings.Presenters
             _current.LateInCodeId = _view.LateInCodeId
             _current.EarlyOutCodeId = _view.EarlyOutCodeId
             _current.LoanRefundCodeId = _view.LoanRefundCodeId
+            _current.NightDiffCodeId = _view.NightDiffCodeId
 
             _current.SSSBasedOn = _view.SSSBasedOn
             _current.PhilHealthBasedOn = _view.PhilHealthBasedOn
+
+            ' D22: suriin ang Compensation na naka-map (Rate / Input unit) bago i-save.
+            Dim mappingError = Await CheckCompensationMappingAsync(_current)
+            If mappingError IsNot Nothing Then
+                _view.ShowError(mappingError)
+                Return
+            End If
 
             Dim result = Await _service.SaveAsync(_current, _userName)
 
@@ -101,6 +111,33 @@ Namespace GeneralSettings.Presenters
             ' na Save at magkakaroon ng pangalawang row.
             _current = Await _service.GetAsync()
             _view.ShowMessage("General Settings saved.")
+        End Function
+
+        ''' <summary>
+        ''' D22: Night Diff. Code = Hours/Minutes na Rate &lt; 1, o Amount; Basic Salary Code (+) = Rate 1.
+        ''' Nothing = OK. Sariwang basa mula sa database (baka binago ang Compensation habang bukas ang screen).
+        ''' </summary>
+        Private Async Function CheckCompensationMappingAsync(item As GeneralSettingsModel) As Task(Of String)
+            If Not item.NightDiffCodeId.HasValue AndAlso Not item.BasicSalaryCodePlusId.HasValue Then Return Nothing
+
+            Dim all = Await _compensationRepository.GetAllAsync()
+
+            If item.NightDiffCodeId.HasValue Then
+                If item.BasicSalaryCodePlusId.HasValue AndAlso item.BasicSalaryCodePlusId.Value = item.NightDiffCodeId.Value Then
+                    Return "Night Diff. Code cannot be the same code as Basic Salary Code (+)."
+                End If
+                Dim nd = all.FirstOrDefault(Function(c) c.Id = item.NightDiffCodeId.Value)
+                Dim ndError = CompensationRateRules.NightDiffMappingError(nd)
+                If ndError IsNot Nothing Then Return ndError
+            End If
+
+            If item.BasicSalaryCodePlusId.HasValue Then
+                Dim basic = all.FirstOrDefault(Function(c) c.Id = item.BasicSalaryCodePlusId.Value)
+                Dim basicError = CompensationRateRules.BasicCodeError(basic)
+                If basicError IsNot Nothing Then Return basicError
+            End If
+
+            Return Nothing
         End Function
 
         ' Active codes lang ang ipinapakita sa dropdown - kung na-deactivate

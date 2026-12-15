@@ -26,6 +26,8 @@ Namespace GeneralSettings.Views
         Property LateInCodeId As Integer?
         Property EarlyOutCodeId As Integer?
         Property LoanRefundCodeId As Integer?
+        ''' <summary>D22: Compensation na Night Differential (Hours/Minutes, Rate &lt; 1). Opsyonal.</summary>
+        Property NightDiffCodeId As Integer?
 
         ' --- Statutory Basis ---
         Property SSSBasedOn As String

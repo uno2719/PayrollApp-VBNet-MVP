@@ -232,6 +232,30 @@ Public Class ucCompensation
         End Set
     End Property
 
+    ' D22: multiplier ng employee rate (1 = 100%, 0.10 = 10%). Amount = laging 1 (hindi ginagamit).
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
+    Public Property Rate As Decimal Implements ICompensationMaintenanceView.Rate
+        Get
+            Dim value As Decimal
+            If Decimal.TryParse(Convert.ToString(txtRate.EditValue), value) Then Return value
+            Return If(Decimal.TryParse(txtRate.Text, value), value, 0D)
+        End Get
+        Set(value As Decimal)
+            txtRate.EditValue = value
+        End Set
+    End Property
+
+    ' Naka-lock ang Rate kapag Amount ang Input unit (ang peso na tinype ang halaga).
+    Private Sub ApplyRateState()
+        Dim isAmount = (InputUnit = PayrollInputUnit.Amount)
+        If isAmount AndAlso Rate <> 1D Then Rate = 1D
+        txtRate.Properties.ReadOnly = (Not _isEditing) OrElse isAmount
+    End Sub
+
+    Private Sub cboInputUnit_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboInputUnit.SelectedIndexChanged
+        If _isEditing Then ApplyRateState()
+    End Sub
+
     Public Function ConfirmUnitChange(message As String) As Boolean Implements ICompensationMaintenanceView.ConfirmUnitChange
         Return DevExpress.XtraEditors.XtraMessageBox.Show(message, "Change Input Unit",
                                                           MessageBoxButtons.YesNo,
@@ -277,6 +301,7 @@ Public Class ucCompensation
         cboFrequency.Properties.ReadOnly = Not isEditable
         chkIsEssential.Properties.ReadOnly = Not isEditable
         cboInputUnit.Properties.ReadOnly = Not isEditable
+        ApplyRateState()
 
         gridconCompensationList.Enabled = Not isEditable
 
@@ -326,6 +351,7 @@ Public Class ucCompensation
         IsActive = True
         chkIsEssential.Checked = True
         cboInputUnit.SelectedIndex = 0
+        txtRate.EditValue = 1D
     End Sub
 
     Public Sub DisplayInfo(message As String) Implements ICompensationMaintenanceView.ShowMessage

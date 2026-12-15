@@ -23,7 +23,7 @@ Namespace PayrollSettings.Data
                 SELECT {IdColumn} AS Id, Code, Description,
                        TaxFlag, SSSFlag, PhilHealthFlag, PagIbigFlag,
                        Component2316, DeminimisFlag, IsPayslipAllowance, CeilingAmount, Frequency,
-                       IsActive, IsEssential, InputUnit, CreatedAt, CreatedBy, UpdatedAt, UpdatedBy
+                       IsActive, IsEssential, InputUnit, Rate, CreatedAt, CreatedBy, UpdatedAt, UpdatedBy
                 FROM {TableName}
                 ORDER BY Code"
 
@@ -54,18 +54,18 @@ Namespace PayrollSettings.Data
                 INSERT INTO {TableName}
                     (Code, Description, TaxFlag, SSSFlag, PhilHealthFlag, PagIbigFlag,
                      Component2316, DeminimisFlag, IsPayslipAllowance, CeilingAmount, Frequency,
-                     IsActive, IsEssential, InputUnit, CreatedAt, CreatedBy)
+                     IsActive, IsEssential, InputUnit, Rate, CreatedAt, CreatedBy)
                 OUTPUT INSERTED.{IdColumn}
                 VALUES
                     (@Code, @Description, @TaxFlag, @SSSFlag, @PhilHealthFlag, @PagIbigFlag,
                      @Component2316, @DeminimisFlag, @IsPayslipAllowance, @CeilingAmount, @Frequency,
-                     @IsActive, @IsEssential, @InputUnit, GETDATE(), @UserName)"
+                     @IsActive, @IsEssential, @InputUnit, @Rate, GETDATE(), @UserName)"
 
             Using conn = GetConnection()
                 Return Await conn.ExecuteScalarAsync(Of Integer)(sql, New With {
                     item.Code, item.Description, item.TaxFlag, item.SSSFlag, item.PhilHealthFlag, item.PagIbigFlag,
                     item.Component2316, item.DeminimisFlag, item.IsPayslipAllowance, item.CeilingAmount, item.Frequency,
-                    item.IsActive, item.IsEssential, .InputUnit = CByte(item.InputUnit), userName
+                    item.IsActive, item.IsEssential, .InputUnit = CByte(item.InputUnit), item.Rate, userName
                 })
             End Using
         End Function
@@ -90,6 +90,7 @@ Namespace PayrollSettings.Data
                     IsActive = @IsActive,
                     IsEssential = @IsEssential,
                     InputUnit = @InputUnit,
+                    Rate = @Rate,
                     UpdatedAt = GETDATE(),
                     UpdatedBy = @UserName
                 WHERE {IdColumn} = @Id"
@@ -97,7 +98,7 @@ Namespace PayrollSettings.Data
             Dim rows = Await MyBase.ExecuteAsync(sql, New With {
                 item.Id, item.Code, item.Description, item.TaxFlag, item.SSSFlag, item.PhilHealthFlag, item.PagIbigFlag,
                 item.Component2316, item.DeminimisFlag, item.IsPayslipAllowance, item.CeilingAmount, item.Frequency,
-                item.IsActive, item.IsEssential, .InputUnit = CByte(item.InputUnit), userName
+                item.IsActive, item.IsEssential, .InputUnit = CByte(item.InputUnit), item.Rate, userName
             })
             Return rows > 0
         End Function
@@ -127,7 +128,7 @@ Namespace PayrollSettings.Data
             Dim refs As New List(Of UsageRef) From {
                 New UsageRef("payroll input entry(ies)", "tblPayrollInputTxn", $"TxnCategory = '{category}' AND TxnCode = @Code"),
                 New UsageRef("payroll result line(s)", "tblPayrollResultLine", $"Category = '{category}' AND Code = @Code"),
-                New UsageRef("General Settings code mapping(s)", "tblGeneralSettings", "BasicSalaryCodePlusId = @Id OR LoanRefundCodeId = @Id")
+                New UsageRef("General Settings code mapping(s)", "tblGeneralSettings", "BasicSalaryCodePlusId = @Id OR LoanRefundCodeId = @Id OR NightDiffCodeId = @Id")
             }
 
             Return Await RecordDeleter.DeleteAsync(

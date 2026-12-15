@@ -25,6 +25,12 @@
 
         ' Anong klaseng value ang tinatanggap ng column na ito sa Payroll Input Entry
         Public Property InputUnit As PayrollInputUnit = PayrollInputUnit.Amount
+
+        ''' <summary>
+        ''' D22: multiplier ng employee rate para sa Hours/Minutes/Days (gaya ng Rate ng Overtime/Holiday).
+        ''' 1 = 100% (default), 0.10 = 10% (Night Diff.). Walang epekto kapag Amount ang Input unit.
+        ''' </summary>
+        Public Property Rate As Decimal = 1D
         Public ReadOnly Property InputUnitText As String
             Get
                 Return PayrollInputUnits.Text(InputUnit)

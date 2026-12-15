@@ -51,7 +51,8 @@ Public Module TestData
         AddCatalog(ctx, "OVERTIME", "OT", "Regular OT", PayrollInputUnit.Hours, 1.25D, tax:=True, sss:=True)
         AddCatalog(ctx, "COMPENSATION", "ALLOW", "Allowance (non-taxable)", PayrollInputUnit.Amount, 1D, tax:=False, sss:=False)
         AddCatalog(ctx, "COMPENSATION", "PERF", "Performance pay (taxable)", PayrollInputUnit.Amount, 1D, tax:=True, sss:=True)
-        AddCatalog(ctx, "COMPENSATION", "NDIF", "Night differential", PayrollInputUnit.Hours, 1D, tax:=True, sss:=True, component2316:="NDIF")
+        ' D22: may Rate na ang Compensation - ang NDIF ay 10% ng hourly rate (dati x1 = 100%, mali).
+        AddCatalog(ctx, "COMPENSATION", "NDIF", "Night differential", PayrollInputUnit.Hours, 0.1D, tax:=True, sss:=True, component2316:="NDIF")
         AddCatalog(ctx, "DEDUCTION", "ABSENT", "Absent", PayrollInputUnit.Days, 1D, tax:=True, sss:=True, philHealth:=True)
         AddCatalog(ctx, "DEDUCTION", "CASHADV", "Cash advance", PayrollInputUnit.Amount, 1D, tax:=False, sss:=False)
 

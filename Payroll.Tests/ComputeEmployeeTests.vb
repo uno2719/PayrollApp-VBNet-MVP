@@ -152,7 +152,7 @@ Public Class ComputeEmployeeTests
         ' Tax = 15% x (12,000 - 10,417) = 237.45  (hindi ibinabawas ang EE contributions sa MWE)
         Dim emp = TestData.Employee(basicSalary:=15000D, hourlyRate:=80D, minimumWage:=True)
         emp.Txns.Add(TestData.Txn("OVERTIME", "OT", 10D))            ' 10 x 80 x 1.25 = 1,000
-        emp.Txns.Add(TestData.Txn("COMPENSATION", "NDIF", 5D))       ' 5 x 80 = 400
+        emp.Txns.Add(TestData.Txn("COMPENSATION", "NDIF", 5D))       ' 5 x 80 x 0.10 = 40 (D22)
         emp.Txns.Add(TestData.Txn("COMPENSATION", "PERF", 1D, 12000D))
 
         Dim r = PayrollComputationRules.ComputeEmployee(TestData.Context(), emp)

@@ -58,6 +58,9 @@ Partial Class ucCompensation
         lblInputUnit = New DevExpress.XtraEditors.LabelControl()
         cboInputUnit = New DevExpress.XtraEditors.ComboBoxEdit()
         colInputUnit = New DevExpress.XtraGrid.Columns.GridColumn()
+        lblRate = New DevExpress.XtraEditors.LabelControl()
+        txtRate = New DevExpress.XtraEditors.TextEdit()
+        colRate = New DevExpress.XtraGrid.Columns.GridColumn()
         CType(PanelControl1, ComponentModel.ISupportInitialize).BeginInit()
         PanelControl1.SuspendLayout()
         CType(grpDetails, ComponentModel.ISupportInitialize).BeginInit()
@@ -77,6 +80,7 @@ Partial Class ucCompensation
         CType(gridviewCompensationList, ComponentModel.ISupportInitialize).BeginInit()
         CType(chkIsEssential.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(cboInputUnit.Properties, ComponentModel.ISupportInitialize).BeginInit()
+        CType(txtRate.Properties, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         ' 
         ' PanelControl1
@@ -129,6 +133,8 @@ Partial Class ucCompensation
         grpDetails.AppearanceCaption.Font = New Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
         grpDetails.AppearanceCaption.FontStyleDelta = FontStyle.Bold
         grpDetails.AppearanceCaption.Options.UseFont = True
+        grpDetails.Controls.Add(txtRate)
+        grpDetails.Controls.Add(lblRate)
         grpDetails.Controls.Add(chkIsEssential)
         grpDetails.Controls.Add(cboInputUnit)
         grpDetails.Controls.Add(lblInputUnit)
@@ -328,7 +334,7 @@ Partial Class ucCompensation
         ' 
         ' gridviewCompensationList
         ' 
-        gridviewCompensationList.Columns.AddRange(New DevExpress.XtraGrid.Columns.GridColumn() {colCode, colDescription, colTaxFlag, colSSSFlag, colPhilHealthFlag, colPagIbigFlag, col2316Component, colDeminimisFlag, colPayslipAllowance, colCeilingAmount, colFrequency, colActive, colInputUnit})
+        gridviewCompensationList.Columns.AddRange(New DevExpress.XtraGrid.Columns.GridColumn() {colCode, colDescription, colRate, colTaxFlag, colSSSFlag, colPhilHealthFlag, colPagIbigFlag, col2316Component, colDeminimisFlag, colPayslipAllowance, colCeilingAmount, colFrequency, colActive, colInputUnit})
         gridviewCompensationList.GridControl = gridconCompensationList
         gridviewCompensationList.Name = "gridviewCompensationList"
         gridviewCompensationList.OptionsPrint.PrintFilterInfo = True
@@ -478,6 +484,36 @@ Partial Class ucCompensation
         colInputUnit.VisibleIndex = 20
         colInputUnit.Width = 90
         ' 
+        ' lblRate (D22)
+        ' 
+        lblRate.Location = New Point(700, 32)
+        lblRate.Name = "lblRate"
+        lblRate.Size = New Size(120, 13)
+        lblRate.TabIndex = 32
+        lblRate.Text = "Rate (x employee rate)"
+        ' 
+        ' txtRate (D22) - 1 = 100%, 0.10 = 10% (Night Diff.). Hindi ginagamit kapag Amount.
+        ' 
+        txtRate.Location = New Point(700, 49)
+        txtRate.Name = "txtRate"
+        txtRate.Properties.Mask.EditMask = "n4"
+        txtRate.Properties.Mask.MaskType = DevExpress.XtraEditors.Mask.MaskType.Numeric
+        txtRate.Properties.Mask.UseMaskAsDisplayFormat = True
+        txtRate.Size = New Size(200, 20)
+        txtRate.TabIndex = 33
+        txtRate.ToolTip = "Hours / Minutes / Days: amount = quantity x employee's Hourly or Daily Rate x this Rate. 1 = 100%, 0.10 = 10% (e.g. Night Diff.). Not used when Input unit = Amount."
+        ' 
+        ' colRate (D22)
+        ' 
+        colRate.Caption = "Rate"
+        colRate.DisplayFormat.FormatString = "0.00##"
+        colRate.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric
+        colRate.FieldName = "Rate"
+        colRate.Name = "colRate"
+        colRate.Visible = True
+        colRate.VisibleIndex = 2
+        colRate.Width = 70
+        ' 
         ' ucCompensation
         ' 
         Appearance.Font = New Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
@@ -511,6 +547,7 @@ Partial Class ucCompensation
         CType(gridviewCompensationList, ComponentModel.ISupportInitialize).EndInit()
         CType(chkIsEssential.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(cboInputUnit.Properties, ComponentModel.ISupportInitialize).EndInit()
+        CType(txtRate.Properties, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
     End Sub
 
@@ -553,5 +590,8 @@ Partial Class ucCompensation
     Friend WithEvents lblInputUnit As DevExpress.XtraEditors.LabelControl
     Friend WithEvents cboInputUnit As DevExpress.XtraEditors.ComboBoxEdit
     Friend WithEvents colInputUnit As DevExpress.XtraGrid.Columns.GridColumn
+    Friend WithEvents lblRate As DevExpress.XtraEditors.LabelControl
+    Friend WithEvents txtRate As DevExpress.XtraEditors.TextEdit
+    Friend WithEvents colRate As DevExpress.XtraGrid.Columns.GridColumn
 
 End Class

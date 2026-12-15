@@ -445,9 +445,13 @@ Namespace GlobalShared.Helpers
                         res.Warnings.Add($"{item.Description}: employee has no {needs} (Employee > Earnings) - skipped.")
                         Continue For
                     End If
-                    If item.Multiplier <= 0D AndAlso (category = ResultCategory.Overtime OrElse category = ResultCategory.Holiday) Then
+                    If item.Multiplier <= 0D AndAlso (category = ResultCategory.Overtime OrElse category = ResultCategory.Holiday OrElse
+                                                      category = ResultCategory.Compensation) Then
                         res.Warnings.Add($"{item.Description}: Rate in Payroll Settings is 0 - computed as 0.")
                     End If
+                    ' D22: night diff na 100% pa rin ang Rate (dating pagkakamali: walang Rate ang Compensation)
+                    Dim ndWarning = CompensationRateRules.NightDiffRateWarning(item)
+                    If ndWarning IsNot Nothing AndAlso Not res.Warnings.Contains(ndWarning) Then res.Warnings.Add(ndWarning)
                     qty = t.Qty
                     rateUsed = unitRate.Value * item.Multiplier
                     amount = QuantityValue(item.InputUnit, qty, item.Multiplier, emp).Value
@@ -459,7 +463,7 @@ Namespace GlobalShared.Helpers
                 Dim ln = AddLine(res, If(isDeduction, ResultLineType.Deduction, ResultLineType.Earning), category,
                                  item.Code, item.Description, qty, unitText, rateUsed, amount)
                 SetFlags(ln, item.TaxFlag, item.SSSFlag, item.PhilHealthFlag, item.PagIbigFlag)
-                If IsMweExemptComponent(item.Component2316) Then mweExemptLines.Add(ln)
+                If IsMweExemptComponent(item.Component2316) OrElse item.IsNightDiff Then mweExemptLines.Add(ln)
                 If isFix Then
                     ' Ligtas ang RefId: ang mga query ng Loan ay laging may Category = LOAN.
                     ln.RefId = t.FixTxnId

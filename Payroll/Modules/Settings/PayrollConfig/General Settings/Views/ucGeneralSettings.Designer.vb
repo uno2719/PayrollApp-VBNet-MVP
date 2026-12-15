@@ -33,6 +33,8 @@ Partial Class ucGeneralSettings
         lblBonusCeiling = New DevExpress.XtraEditors.LabelControl()
         grpCodeMapping = New DevExpress.XtraEditors.GroupControl()
         lookupLoanRefundCode = New DevExpress.XtraEditors.LookUpEdit()
+        lookupNightDiffCode = New DevExpress.XtraEditors.LookUpEdit()
+        lblNightDiffCode = New DevExpress.XtraEditors.LabelControl()
         lblLoanRefundCode = New DevExpress.XtraEditors.LabelControl()
         lookupEarlyOutCode = New DevExpress.XtraEditors.LookUpEdit()
         lblEarlyOutCode = New DevExpress.XtraEditors.LabelControl()
@@ -74,6 +76,7 @@ Partial Class ucGeneralSettings
         CType(grpCodeMapping, ComponentModel.ISupportInitialize).BeginInit()
         grpCodeMapping.SuspendLayout()
         CType(lookupLoanRefundCode.Properties, ComponentModel.ISupportInitialize).BeginInit()
+        CType(lookupNightDiffCode.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(lookupEarlyOutCode.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(lookupLateInCode.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(lookupAbsentCode.Properties, ComponentModel.ISupportInitialize).BeginInit()
@@ -272,6 +275,8 @@ Partial Class ucGeneralSettings
         grpCodeMapping.AppearanceCaption.Font = New Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
         grpCodeMapping.AppearanceCaption.FontStyleDelta = FontStyle.Bold
         grpCodeMapping.AppearanceCaption.Options.UseFont = True
+        grpCodeMapping.Controls.Add(lookupNightDiffCode)
+        grpCodeMapping.Controls.Add(lblNightDiffCode)
         grpCodeMapping.Controls.Add(lookupLoanRefundCode)
         grpCodeMapping.Controls.Add(lblLoanRefundCode)
         grpCodeMapping.Controls.Add(lookupEarlyOutCode)
@@ -308,6 +313,24 @@ Partial Class ucGeneralSettings
         lblLoanRefundCode.Size = New Size(140, 13)
         lblLoanRefundCode.TabIndex = 10
         lblLoanRefundCode.Text = "Loan Refund Code (+)"
+        ' 
+        ' lookupNightDiffCode (D22) - Compensation na Night Differential (Hours/Minutes, Rate < 1)
+        ' 
+        lookupNightDiffCode.Location = New Point(792, 52)
+        lookupNightDiffCode.Margin = New Padding(3, 2, 3, 2)
+        lookupNightDiffCode.Name = "lookupNightDiffCode"
+        lookupNightDiffCode.Properties.Buttons.AddRange(New DevExpress.XtraEditors.Controls.EditorButton() {New DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)})
+        lookupNightDiffCode.Size = New Size(230, 20)
+        lookupNightDiffCode.TabIndex = 13
+        lookupNightDiffCode.ToolTip = "Optional. Compensation code for Night Differential: Input unit = Hours (or Minutes) with Rate below 1, e.g. 0.10 = 10% - OR Input unit = Amount (peso computed by Accounting, like C1Pay). Exempt for Minimum Wage Earners. Night diff on OT / rest day / holiday = separate Overtime/Holiday codes (e.g. NDOT 0.125)."
+        ' 
+        ' lblNightDiffCode (D22)
+        ' 
+        lblNightDiffCode.Location = New Point(792, 34)
+        lblNightDiffCode.Name = "lblNightDiffCode"
+        lblNightDiffCode.Size = New Size(140, 13)
+        lblNightDiffCode.TabIndex = 12
+        lblNightDiffCode.Text = "Night Diff. Code (+)"
         ' 
         ' lookupEarlyOutCode
         ' 
@@ -607,6 +630,7 @@ Partial Class ucGeneralSettings
         grpCodeMapping.ResumeLayout(False)
         grpCodeMapping.PerformLayout()
         CType(lookupLoanRefundCode.Properties, ComponentModel.ISupportInitialize).EndInit()
+        CType(lookupNightDiffCode.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(lookupEarlyOutCode.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(lookupLateInCode.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(lookupAbsentCode.Properties, ComponentModel.ISupportInitialize).EndInit()
@@ -657,6 +681,8 @@ Partial Class ucGeneralSettings
     Friend WithEvents lookupEarlyOutCode As DevExpress.XtraEditors.LookUpEdit
     Friend WithEvents lblLoanRefundCode As DevExpress.XtraEditors.LabelControl
     Friend WithEvents lookupLoanRefundCode As DevExpress.XtraEditors.LookUpEdit
+    Friend WithEvents lblNightDiffCode As DevExpress.XtraEditors.LabelControl
+    Friend WithEvents lookupNightDiffCode As DevExpress.XtraEditors.LookUpEdit
 
     Friend WithEvents grpStatutoryBasis As DevExpress.XtraEditors.GroupControl
     Friend WithEvents lblSSSBasedOn As DevExpress.XtraEditors.LabelControl

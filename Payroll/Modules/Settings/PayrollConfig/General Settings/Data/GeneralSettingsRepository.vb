@@ -30,7 +30,7 @@ Namespace GeneralSettings.Data
                        BonusCeiling, TotalDaysPerYear, WorkHourPerDay,
                        AmountPrecision, PercentPrecision, DailyRateMonthlyFactor, ProbationMonths, ContractMonths, FileStorageRoot,
                        BasicSalaryCodePlusId, BasicSalaryCodeMinusId,
-                       AbsentCodeId, LateInCodeId, EarlyOutCodeId, LoanRefundCodeId,
+                       AbsentCodeId, LateInCodeId, EarlyOutCodeId, LoanRefundCodeId, NightDiffCodeId,
                        SSSBasedOn, PhilHealthBasedOn,
                        CreatedAt, CreatedBy, UpdatedAt, UpdatedBy
                 FROM {TableName}
@@ -50,7 +50,7 @@ Namespace GeneralSettings.Data
                     (BonusCeiling, TotalDaysPerYear, WorkHourPerDay,
                      AmountPrecision, PercentPrecision, DailyRateMonthlyFactor, ProbationMonths, ContractMonths, FileStorageRoot,
                      BasicSalaryCodePlusId, BasicSalaryCodeMinusId,
-                     AbsentCodeId, LateInCodeId, EarlyOutCodeId, LoanRefundCodeId,
+                     AbsentCodeId, LateInCodeId, EarlyOutCodeId, LoanRefundCodeId, NightDiffCodeId,
                      SSSBasedOn, PhilHealthBasedOn,
                      CreatedAt, CreatedBy)
                 OUTPUT INSERTED.GeneralSettingsId
@@ -58,7 +58,7 @@ Namespace GeneralSettings.Data
                     (@BonusCeiling, @TotalDaysPerYear, @WorkHourPerDay,
                      @AmountPrecision, @PercentPrecision, @DailyRateMonthlyFactor, @ProbationMonths, @ContractMonths, @FileStorageRoot,
                      @BasicSalaryCodePlusId, @BasicSalaryCodeMinusId,
-                     @AbsentCodeId, @LateInCodeId, @EarlyOutCodeId, @LoanRefundCodeId,
+                     @AbsentCodeId, @LateInCodeId, @EarlyOutCodeId, @LoanRefundCodeId, @NightDiffCodeId,
                      @SSSBasedOn, @PhilHealthBasedOn,
                      GETDATE(), @UserName)"
 
@@ -68,7 +68,7 @@ Namespace GeneralSettings.Data
                     item.AmountPrecision, item.PercentPrecision, item.DailyRateMonthlyFactor, item.ProbationMonths,
                     item.ContractMonths, item.FileStorageRoot,
                     item.BasicSalaryCodePlusId, item.BasicSalaryCodeMinusId,
-                    item.AbsentCodeId, item.LateInCodeId, item.EarlyOutCodeId, item.LoanRefundCodeId,
+                    item.AbsentCodeId, item.LateInCodeId, item.EarlyOutCodeId, item.LoanRefundCodeId, item.NightDiffCodeId,
                     item.SSSBasedOn, item.PhilHealthBasedOn,
                     userName
                 })
@@ -96,6 +96,7 @@ Namespace GeneralSettings.Data
                     LateInCodeId           = @LateInCodeId,
                     EarlyOutCodeId         = @EarlyOutCodeId,
                     LoanRefundCodeId       = @LoanRefundCodeId,
+                    NightDiffCodeId        = @NightDiffCodeId,
                     SSSBasedOn             = @SSSBasedOn,
                     PhilHealthBasedOn      = @PhilHealthBasedOn,
                     UpdatedAt              = GETDATE(),
@@ -108,7 +109,7 @@ Namespace GeneralSettings.Data
                 item.AmountPrecision, item.PercentPrecision, item.DailyRateMonthlyFactor, item.ProbationMonths,
                 item.ContractMonths, item.FileStorageRoot,
                 item.BasicSalaryCodePlusId, item.BasicSalaryCodeMinusId,
-                item.AbsentCodeId, item.LateInCodeId, item.EarlyOutCodeId, item.LoanRefundCodeId,
+                item.AbsentCodeId, item.LateInCodeId, item.EarlyOutCodeId, item.LoanRefundCodeId, item.NightDiffCodeId,
                 item.SSSBasedOn, item.PhilHealthBasedOn,
                 userName
             })

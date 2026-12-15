@@ -248,7 +248,7 @@ Partial Class ucPayrollRateEntry
         txtRate.Location = New Point(280, 99)
         txtRate.Margin = New Padding(3, 2, 3, 2)
         txtRate.Name = "txtRate"
-        txtRate.Properties.Mask.EditMask = "n2"
+        txtRate.Properties.Mask.EditMask = "n4"
         txtRate.Properties.Mask.MaskType = DevExpress.XtraEditors.Mask.MaskType.Numeric
         txtRate.Properties.Mask.UseMaskAsDisplayFormat = True
         txtRate.Size = New Size(150, 20)
@@ -340,6 +340,8 @@ Partial Class ucPayrollRateEntry
         ' colRate
         ' 
         colRate.Caption = "OT Rate"
+        colRate.DisplayFormat.FormatString = "0.00##"
+        colRate.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric
         colRate.FieldName = "Rate"
         colRate.Name = "colRate"
         colRate.Visible = True

@@ -149,10 +149,13 @@ Public Class ucPayrollRateEntry
     <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property Rate As Decimal Implements IPayrollRateEntryMaintenanceView.Rate
         Get
-            Return If(Decimal.TryParse(txtRate.Text, Nothing), CDec(txtRate.Text), 0D)
+            ' D22: 4 decimals na (hal. NDOT 0.125, ND sa OT ng special holiday 0.169)
+            Dim value As Decimal
+            If Decimal.TryParse(Convert.ToString(txtRate.EditValue), value) Then Return value
+            Return If(Decimal.TryParse(txtRate.Text, value), value, 0D)
         End Get
         Set(value As Decimal)
-            txtRate.Text = value.ToString("0.00")
+            txtRate.EditValue = value
         End Set
     End Property
 
@@ -271,7 +274,7 @@ Public Class ucPayrollRateEntry
         chkSSSFlag.Checked = False
         chkPhilHealthFlag.Checked = False
         chkPagIbigFlag.Checked = False
-        txtRate.Text = "0.00"
+        txtRate.EditValue = 0D
         txtMapCode.Text = String.Empty
         IsActive = True
         cboInputUnit.SelectedIndex = 0

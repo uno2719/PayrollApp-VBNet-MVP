@@ -276,6 +276,17 @@ Public Class ucGeneralSettings
         End Set
     End Property
 
+    ' D22: Compensation na Night Differential (opsyonal)
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
+    Public Property NightDiffCodeId As Integer? Implements IGeneralSettingsView.NightDiffCodeId
+        Get
+            Return ToNullableInt(lookupNightDiffCode.EditValue)
+        End Get
+        Set(value As Integer?)
+            lookupNightDiffCode.EditValue = value
+        End Set
+    End Property
+
     ' === IGeneralSettingsView : Statutory Basis ===
 
     <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
@@ -304,6 +315,8 @@ Public Class ucGeneralSettings
         BindCodeLookup(lookupBasicSalaryCodePlus, codes)
         ' Loan Offset refund: Compensation na Input unit = Amount (sinusuri ng Loans module bago gamitin).
         BindCodeLookup(lookupLoanRefundCode, codes)
+        ' D22: Night Diff. (Hours/Minutes, Rate < 1 - sinusuri ng Presenter sa Save).
+        BindCodeLookup(lookupNightDiffCode, codes)
     End Sub
 
     Public Sub SetDeductionCodes(codes As List(Of LookupModel)) Implements IGeneralSettingsView.SetDeductionCodes

@@ -47,6 +47,7 @@ Namespace PayrollSettings.Presenters
             _view.ClearFields()
             _view.IsActive = True
             _view.InputUnit = PayrollInputUnit.Amount
+            _view.Rate = 1D
             _view.SetFormMode(True, True)
         End Sub
 
@@ -73,6 +74,7 @@ Namespace PayrollSettings.Presenters
                 _view.IsActive = selected.IsActive
                 _view.IsEssential = selected.IsEssential
                 _view.InputUnit = selected.InputUnit
+                _view.Rate = selected.Rate
             End If
 
             _view.SetFormMode(False, False)
@@ -104,7 +106,8 @@ Namespace PayrollSettings.Presenters
                 .Frequency = _view.Frequency,
                 .IsActive = _view.IsActive,
                 .IsEssential = _view.IsEssential,
-                .InputUnit = _view.InputUnit
+                .InputUnit = _view.InputUnit,
+                .Rate = _view.Rate
             }
 
             Dim result = Await _service.SaveAsync(item, _userName)

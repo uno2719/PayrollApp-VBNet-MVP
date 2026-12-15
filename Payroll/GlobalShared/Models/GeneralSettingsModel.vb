@@ -56,6 +56,12 @@ Namespace GlobalShared.Models
         ' Compensation (Input unit = Amount) na gagamitin kapag ang credit ng Loan Offset ay ibinalik sa payroll.
         Public Property LoanRefundCodeId As Integer?
 
+        ''' <summary>
+        ''' D22: Compensation na Night Differential (Hours/Minutes, Rate &lt; 1, hal. 0.10). Opsyonal.
+        ''' Ginagamit ng Process: exempt sa MWE tax kahit walang NDIF sa 2316 Component, at may Warning kapag 100% pa ang Rate.
+        ''' </summary>
+        Public Property NightDiffCodeId As Integer?
+
         ' --- Statutory Basis ---
         Public Property SSSBasedOn As String = "Progressive Earnings"
         Public Property PhilHealthBasedOn As String = "Fixed Basic"

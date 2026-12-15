@@ -7,7 +7,7 @@ Namespace GlobalShared.Models
         Public Property Code As String
         Public Property Description As String
         Public Property InputUnit As PayrollInputUnit
-        Public Property Multiplier As Decimal = 1D  ' Overtime/Holiday "Rate"; 1 sa iba
+        Public Property Multiplier As Decimal = 1D  ' Overtime/Holiday/Compensation "Rate" (D22); 1 sa Bonus/Deduction
         Public Property TaxFlag As Boolean
         Public Property SSSFlag As Boolean
         Public Property PhilHealthFlag As Boolean
@@ -16,6 +16,9 @@ Namespace GlobalShared.Models
 
         ''' <summary>tblCompensation.Component2316 (COLA, NDIF, HOLI, ...). Para sa MWE: NDIF/HOLI/COLA ay exempt.</summary>
         Public Property Component2316 As String
+
+        ''' <summary>D22: ito ang Night Diff. Code sa General Settings > Code Mapping.</summary>
+        Public Property IsNightDiff As Boolean
     End Class
 
     ''' <summary>Isang entry mula sa tblPayrollInputTxn (Input Entry), o mula sa Employee > Fix Transactions (may FixTxnId).</summary>

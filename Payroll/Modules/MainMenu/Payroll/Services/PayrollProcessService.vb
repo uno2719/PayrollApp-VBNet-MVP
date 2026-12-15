@@ -177,10 +177,9 @@ Namespace PayrollProcessing.Services
                 If r.Id = basicCode.Id Then Continue For
                 ' D13: ang RETRO ay kinukuwenta ng RetroPayRules (Retro days x diperensya ng rate), hindi bilang karaniwang input.
                 If RetroPayRules.IsRetroCode(r.Code) Then Continue For
-                catalog(PayrollComputationRules.CatalogKey(ResultCategory.Compensation, r.Code)) = New PayrollCatalogItem With {
-                    .Category = ResultCategory.Compensation, .Code = r.Code, .Description = r.Description, .InputUnit = r.InputUnit,
-                    .TaxFlag = r.TaxFlag, .SSSFlag = r.SSSFlag, .PhilHealthFlag = r.PhilHealthFlag,
-                    .PagIbigFlag = r.PagIbigFlag, .IsActive = r.IsActive, .Component2316 = r.Component2316}
+                ' D22: may Rate (multiplier) na ang Compensation - hal. NDIF 0.10. Dati laging x1.
+                catalog(PayrollComputationRules.CatalogKey(ResultCategory.Compensation, r.Code)) =
+                    CompensationRateRules.ToCatalogItem(r, settings.NightDiffCodeId)
             Next
             For Each r In Await _flaggedEntryRepo.GetAllAsync("tblBonus")
                 catalog(PayrollComputationRules.CatalogKey(ResultCategory.Bonus, r.Code)) = New PayrollCatalogItem With {

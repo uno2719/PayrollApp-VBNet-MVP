@@ -1,4 +1,5 @@
 ﻿Imports Payroll.GlobalShared.Constants
+Imports Payroll.GlobalShared.Helpers
 Imports Payroll.GlobalShared.Models
 
 Namespace PayrollSettings.Services
@@ -38,6 +39,13 @@ Namespace PayrollSettings.Services
             ' --- InputUnit: bantayan ang pagpalit ng unit (tingnan ang InputUnitGuard) ---
             If Not [Enum].IsDefined(GetType(PayrollInputUnit), item.InputUnit) Then
                 Return New PayrollSettingsSaveResult With {.Success = False, .ErrorMessage = "Please select a valid Input Unit."}
+            End If
+
+            ' --- D22 Rate (multiplier ng employee rate; 1 = 100%, 0.10 = 10%) ---
+            item.Rate = CompensationRateRules.Normalize(item.InputUnit, item.Rate)
+            Dim rateError = CompensationRateRules.Validate(item.InputUnit, item.Rate)
+            If rateError IsNot Nothing Then
+                Return New PayrollSettingsSaveResult With {.Success = False, .ErrorMessage = rateError}
             End If
 
             Dim unitCategory = PayrollInputUnits.CategoryCompensation

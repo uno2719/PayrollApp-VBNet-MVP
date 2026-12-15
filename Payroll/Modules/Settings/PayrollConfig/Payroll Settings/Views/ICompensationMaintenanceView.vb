@@ -18,6 +18,8 @@ Namespace PayrollSettings.Views
         Property IsActive As Boolean
         Property IsEssential As Boolean
         Property InputUnit As PayrollInputUnit
+        ''' <summary>D22: multiplier ng employee rate (1 = 100%, 0.10 = 10%). Hindi ginagamit kapag Amount.</summary>
+        Property Rate As Decimal
 
         ' Grid
         Sub BindList(items As List(Of CompensationModel))

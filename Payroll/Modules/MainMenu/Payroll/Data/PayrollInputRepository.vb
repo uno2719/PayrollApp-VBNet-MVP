@@ -162,7 +162,9 @@ Namespace PayrollProcessing.Data
             For Each r In compensationRows.Where(Function(x) x.IsActive AndAlso (Not basicCodeId.HasValue OrElse x.Id <> basicCodeId.Value) AndAlso
                                                        Not RetroPayRules.IsRetroCode(x.Code))
                 columns.Add(New PayrollInputColumnModel With {
-                    .ColumnName = r.Code, .Caption = r.Description & PayrollInputUnits.CaptionSuffix(r.InputUnit), .Category = PayrollInputCategory.Compensation,
+                    .ColumnName = r.Code,
+                    .Caption = r.Description & PayrollInputUnits.CaptionSuffix(r.InputUnit) & CompensationRateRules.CaptionSuffix(r.InputUnit, r.Rate),
+                    .Category = PayrollInputCategory.Compensation,
                     .InputUnit = r.InputUnit, .ValueMode = ModeOf(r.InputUnit), .IsEssential = r.IsEssential
                 })
             Next
