@@ -20,9 +20,9 @@ Partial Class ucEmployees
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(ucEmployees))
-        Dim WindowsuiButtonImageOptions1 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
-        Dim WindowsuiButtonImageOptions2 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
-        Dim WindowsuiButtonImageOptions3 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim WindowsuiButtonImageOptions7 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim WindowsuiButtonImageOptions8 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim WindowsuiButtonImageOptions9 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         TablePanel1 = New DevExpress.Utils.Layout.TablePanel()
         tabconMain = New DevExpress.XtraTab.XtraTabControl()
         tabpagePersonalInfo = New DevExpress.XtraTab.XtraTabPage()
@@ -274,7 +274,7 @@ Partial Class ucEmployees
         ' wbpMainCommands
         ' 
         wbpMainCommands.ButtonInterval = 5
-        wbpMainCommands.Buttons.AddRange(New DevExpress.XtraEditors.ButtonPanel.IBaseButton() {New DevExpress.XtraBars.Docking2010.WindowsUIButton(" New", True, WindowsuiButtonImageOptions1, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Add New", -1, True, Nothing, True, False, True, "New", -1, True), New DevExpress.XtraBars.Docking2010.WindowsUISeparator(Nothing, True, -1, True), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Edit", True, WindowsuiButtonImageOptions2, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Edit Profile", -1, True, Nothing, True, False, True, "Edit  ", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Delete", True, WindowsuiButtonImageOptions3, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Delete Profile", -1, True, Nothing, True, False, True, "Delete", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator()})
+        wbpMainCommands.Buttons.AddRange(New DevExpress.XtraEditors.ButtonPanel.IBaseButton() {New DevExpress.XtraBars.Docking2010.WindowsUIButton(" New", True, WindowsuiButtonImageOptions7, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Add New", -1, True, Nothing, True, False, True, "New", -1, True), New DevExpress.XtraBars.Docking2010.WindowsUISeparator(Nothing, True, -1, True), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Edit", True, WindowsuiButtonImageOptions8, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Edit Profile", -1, True, Nothing, True, False, True, "Edit  ", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Delete", True, WindowsuiButtonImageOptions9, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Delete Profile", -1, True, Nothing, True, False, True, "Delete", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator()})
         wbpMainCommands.ContentAlignment = ContentAlignment.MiddleRight
         wbpMainCommands.Dock = DockStyle.Fill
         wbpMainCommands.Font = New Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
@@ -333,7 +333,7 @@ Partial Class ucEmployees
         btnHdr_Actions.Enabled = False
         btnHdr_Actions.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
         btnHdr_Actions.ImageOptions.SvgImage = My.Resources.Resources.btn_actions
-        btnHdr_Actions.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnHdr_Actions.ImageOptions.SvgImageSize = New Size(16, 16)
         btnHdr_Actions.Location = New Point(2, 12)
         btnHdr_Actions.Margin = New Padding(2)
         btnHdr_Actions.Name = "btnHdr_Actions"
@@ -350,7 +350,7 @@ Partial Class ucEmployees
         btnHdr_Loans.Enabled = False
         btnHdr_Loans.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
         btnHdr_Loans.ImageOptions.SvgImage = My.Resources.Resources.btn_loans
-        btnHdr_Loans.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnHdr_Loans.ImageOptions.SvgImageSize = New Size(16, 16)
         btnHdr_Loans.Location = New Point(2, 44)
         btnHdr_Loans.Margin = New Padding(2)
         btnHdr_Loans.Name = "btnHdr_Loans"
@@ -365,9 +365,9 @@ Partial Class ucEmployees
         btnHdr_History.AllowFocus = False
         btnHdr_History.Cursor = Cursors.Hand
         btnHdr_History.Enabled = False
-        btnHdr_History.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftCenter
+        btnHdr_History.ImageOptions.ImageToTextAlignment = DevExpress.XtraEditors.ImageAlignToText.LeftTop
         btnHdr_History.ImageOptions.SvgImage = My.Resources.Resources.btn_history
-        btnHdr_History.ImageOptions.SvgImageSize = New System.Drawing.Size(16, 16)
+        btnHdr_History.ImageOptions.SvgImageSize = New Size(16, 16)
         btnHdr_History.Location = New Point(2, 76)
         btnHdr_History.Margin = New Padding(2)
         btnHdr_History.Name = "btnHdr_History"

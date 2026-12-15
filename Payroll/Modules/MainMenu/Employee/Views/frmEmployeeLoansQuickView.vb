@@ -31,6 +31,10 @@ Public Class frmEmployeeLoansQuickView
     <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property OpenInLoansRequested As Boolean
 
+    ''' <summary>Ang "Show" filter (Active / Inactive / Completed / All) noong pinindot ang "Open in Loans module".</summary>
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
+    Public Property SelectedLoanFilter As String = "Active"
+
     Public Sub New(loanService As Loans.Services.IEmployeeLoanService,
                    employeeRecordId As Integer,
                    employeeNo As String,
@@ -46,6 +50,8 @@ Public Class frmEmployeeLoansQuickView
 
     Private Sub btnOpenLoans_Click(sender As Object, e As EventArgs) Handles btnOpenLoans.Click
         OpenInLoansRequested = True
+        ' D21 fix: para pareho ang makikita sa Loans module (dati laging "Active" doon kahit "All" ang nasa popup).
+        SelectedLoanFilter = If(cboShow.EditValue?.ToString(), "Active")
         DialogResult = DialogResult.OK
     End Sub
 

@@ -36,6 +36,12 @@ Namespace Loans.Presenters
         Private _employeeFilter As String = "Active"
         Private _loanStatusFilter As String = "Active"
 
+        ' D21 fix: sequence guard ng loan list. Kapag dalawang SelectEmployee ang sabay (hal. row 0 habang
+        ' bumubukas ang screen + ang target ng "Open in Loans module"), puwedeng mauna ang sagot ng DB para sa
+        ' target at mahuli ang para sa row 0 - kaya loans ng MALING empleyado (o wala) ang naiiwan sa grid.
+        ' Ang pinakahuling request lang ang puwedeng mag-bind.
+        Private _loanListSeq As Integer = 0
+
         Public Sub New(view As Views.IEmployeeLoanView,
                        service As Services.IEmployeeLoanService,
                        employeeService As Employee.Services.IEmployeeService,
@@ -114,16 +120,35 @@ Namespace Loans.Presenters
 
         Public Async Function LoadLoanListAsync() As Task
 
-            If _selectedEmployeeId <= 0 Then
+            _loanListSeq += 1
+            Dim mySeq As Integer = _loanListSeq
+            Dim employeeId As Integer = _selectedEmployeeId
+            Dim statusFilter As String = _loanStatusFilter
+
+            If employeeId <= 0 Then
                 _loanList = New List(Of EmployeeLoanModel)
                 _view.BindLoanList(_loanList)
                 Return
             End If
 
-            _loanList = Await _service.GetByEmployeeAsync(_selectedEmployeeId, _loanStatusFilter)
+            Dim rows = Await _service.GetByEmployeeAsync(employeeId, statusFilter)
+
+            ' May mas bagong request na (ibang empleyado o ibang filter): huwag nang i-bind ang luma.
+            If mySeq <> _loanListSeq Then Return
+
+            _loanList = rows
             _view.BindLoanList(_loanList)
 
         End Function
+
+        ''' <summary>
+        ''' Itakda ang loan status filter NANG HINDI naglo-load. Gamit ng "Open in Loans module":
+        ''' isang load lang pagkatapos mapili ang empleyado.
+        ''' </summary>
+        Public Sub SetLoanStatusFilterOnly(filter As String)
+            If String.IsNullOrWhiteSpace(filter) Then Return
+            _loanStatusFilter = filter
+        End Sub
 
         ' ========================================================
         ' LOAN SELECTED
@@ -560,4 +585,4 @@ Namespace Loans.Presenters
 
     End Class
 
-End Namespace
+End Namespace

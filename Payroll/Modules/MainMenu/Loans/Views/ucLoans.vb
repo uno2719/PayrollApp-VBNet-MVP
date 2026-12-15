@@ -29,6 +29,10 @@ Public Class ucLoans
 
     Private _isEditing As Boolean = False
 
+    ' D21 fix: habang ginagawa ng "Open in Loans module" ang pagpili (FocusEmployeeAsync), huwag hayaang ang
+    ' FocusedRowChanged / filter events ang mag-load din - ang FocusEmployeeAsync na ang bahala, isang beses lang.
+    Private _isFocusingEmployee As Boolean = False
+
     ' Button indexes sa wbpMainCommands
     ' (0=sep 1=New 2=Edit 3=Delete 4=sep 5=Details 6=Toggle 7=sep 8=Import 9=Refresh 10=sep)
     Private Const BTN_NEW As Integer = 1
@@ -627,46 +631,56 @@ Public Class ucLoans
     ' HAND-OFF MULA SA EMPLOYEES ("Open in Loans module")
     ' ========================================================
     ''' <summary>
-    ''' Piliin ang empleyado sa kaliwang listahan (at ipakita ang mga loan niya). Kapag wala siya sa kasalukuyang
-    ''' filter (hal. Inactive), ililipat ang filter sa All. Hindi ginagalaw kung may ine-edit na loan.
+    ''' Piliin ang empleyado sa kaliwang listahan at ipakita ang mga loan niya. Kapag wala siya sa kasalukuyang
+    ''' employee filter (hal. Inactive), ililipat ang filter sa All. loanStatusFilter = ang "Show" ng Loans popup
+    ''' (Active / Inactive / Completed / All) para pareho ang makikita; Nothing = huwag galawin.
+    ''' Hindi ginagalaw kung may ine-edit na loan.
     ''' </summary>
-    Public Async Function FocusEmployeeAsync(employeeRecordId As Integer) As Task
+    Public Async Function FocusEmployeeAsync(employeeRecordId As Integer,
+                                             Optional loanStatusFilter As String = Nothing) As Task
         If _presenter Is Nothing Then Return
+
+        ' D21 fix: HINIHINTAY na talaga nito ang unang load (dati bumabalik agad habang naglo-load pa).
+        Await EnsureLoadedAsync()
 
         If _isEditing Then
             ShowMessageBox("Finish or cancel the loan you are editing first, then select the employee from the list.")
             Return
         End If
 
-        Await EnsureLoadedAsync()
+        _isFocusingEmployee = True
+        Try
+            ' May naka-type sa auto-filter row ng employee grid? Alisin muna para makita ang target.
+            gridviewEmployeeList.ActiveFilter.Clear()
 
-        ' Kung kabubukas pa lang ng screen, hintayin munang ma-bind ang listahan (hanggang ~5 segundo).
-        Dim handle As Integer = Await WaitForEmployeeRowAsync(employeeRecordId, 100)
+            Dim handle As Integer = gridviewEmployeeList.LocateByValue("RecordId", employeeRecordId)
 
-        If handle = DevExpress.XtraGrid.GridControl.InvalidRowHandle Then
-            ' Wala sa Active list? Subukan ang All.
-            rgEmployeeFilter.EditValue = "All"
-            handle = Await WaitForEmployeeRowAsync(employeeRecordId, 60)
-        End If
-
-        If handle = DevExpress.XtraGrid.GridControl.InvalidRowHandle Then Return
-
-        gridviewEmployeeList.FocusedRowHandle = handle
-        gridviewEmployeeList.MakeRowVisible(handle)
-        Await SelectFocusedEmployeeAsync()
-    End Function
-
-    Private Async Function WaitForEmployeeRowAsync(employeeRecordId As Integer, maxTries As Integer) As Task(Of Integer)
-        For i As Integer = 1 To maxTries
-            If gridviewEmployeeList.RowCount > 0 Then
-                Dim handle As Integer = gridviewEmployeeList.LocateByValue("RecordId", employeeRecordId)
-                If handle <> DevExpress.XtraGrid.GridControl.InvalidRowHandle Then Return handle
-                ' May laman na ang listahan pero wala siya: hindi na hihintayin kung hindi nagbabago ang filter.
-                If i >= 3 Then Exit For
+            If handle = DevExpress.XtraGrid.GridControl.InvalidRowHandle AndAlso
+               Not String.Equals(rgEmployeeFilter.EditValue?.ToString(), "All", StringComparison.OrdinalIgnoreCase) Then
+                ' Wala sa kasalukuyang listahan (hal. Inactive na empleyado): lumipat sa All at HINTAYIN ang reload.
+                rgEmployeeFilter.EditValue = "All"
+                Await _presenter.SetEmployeeFilterAsync("All")
+                handle = gridviewEmployeeList.LocateByValue("RecordId", employeeRecordId)
             End If
-            Await Task.Delay(50)
-        Next
-        Return DevExpress.XtraGrid.GridControl.InvalidRowHandle
+
+            If handle = DevExpress.XtraGrid.GridControl.InvalidRowHandle Then
+                ShowMessageBox("This employee is not in the Loans employee list.")
+                Return
+            End If
+
+            If Not String.IsNullOrWhiteSpace(loanStatusFilter) Then
+                rgLoanStatusFilter.EditValue = loanStatusFilter
+                _presenter.SetLoanStatusFilterOnly(loanStatusFilter)
+            End If
+
+            gridviewEmployeeList.FocusedRowHandle = handle
+            gridviewEmployeeList.MakeRowVisible(handle)
+        Finally
+            _isFocusingEmployee = False
+        End Try
+
+        ' Isang beses lang mag-load ng loans, para sa tamang empleyado at tamang filter.
+        Await SelectFocusedEmployeeAsync()
     End Function
 
     ' ========================================================
@@ -677,6 +691,7 @@ Public Class ucLoans
         e As DevExpress.XtraGrid.Views.Base.FocusedRowChangedEventArgs) _
         Handles gridviewEmployeeList.FocusedRowChanged
 
+        If _isFocusingEmployee Then Return
         Await SelectFocusedEmployeeAsync()
 
     End Sub
@@ -710,7 +725,7 @@ Public Class ucLoans
     Private Async Sub rgEmployeeFilter_SelectedIndexChanged(sender As Object, e As EventArgs) _
         Handles rgEmployeeFilter.SelectedIndexChanged
 
-        If _presenter Is Nothing OrElse _isEditing Then Return
+        If _presenter Is Nothing OrElse _isEditing OrElse _isFocusingEmployee Then Return
 
         Try
             Await _presenter.SetEmployeeFilterAsync(rgEmployeeFilter.EditValue?.ToString())
@@ -770,7 +785,7 @@ Public Class ucLoans
     Private Async Sub rgLoanStatusFilter_SelectedIndexChanged(sender As Object, e As EventArgs) _
         Handles rgLoanStatusFilter.SelectedIndexChanged
 
-        If _presenter Is Nothing OrElse _isEditing Then Return
+        If _presenter Is Nothing OrElse _isEditing OrElse _isFocusingEmployee Then Return
 
         Try
             Await _presenter.SetLoanStatusFilterAsync(rgLoanStatusFilter.EditValue?.ToString())
@@ -927,4 +942,4 @@ Public Class ucLoans
 
     End Sub
 
-End Class
+End Class

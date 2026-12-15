@@ -50,6 +50,9 @@ Namespace GlobalShared.Logging
         ' #6 Effective-dated statutory/tax tables
         Public Const CopyVersion As String = "Copy version"
         Public Const ChangeVersionDate As String = "Change version date"
+        ' D21 Database Backup / Restore
+        Public Const Backup As String = "Backup"
+        Public Const Restore As String = "Restore"
     End Class
 
     ' Class (hindi Module) para HINDI kumalat ang mga pangalan (hal. Info, Compare) sa bawat file na nag-Imports.

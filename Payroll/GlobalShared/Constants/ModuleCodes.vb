@@ -70,6 +70,8 @@ Namespace GlobalShared.Constants
         Public Const Settings_DatabaseSettings As String = "settings_DatabaseSettings"
         Public Const Settings_Email As String = "settings_Email"
         Public Const Settings_Themes As String = "settings_Themes"
+        ' D21 Database Backup / Restore. Admin lang - sinasadyang walang row sa tblModules (gaya ng admin_AuditLog).
+        Public Const Settings_DatabaseBackup As String = "settings_DatabaseBackup"
 
         ' --- REPORTS ---
         Public Const Reports_HR As String = "reports_HR"
@@ -106,4 +108,4 @@ Namespace GlobalShared.Constants
 
     End Module
 
-End Namespace
+End Namespace

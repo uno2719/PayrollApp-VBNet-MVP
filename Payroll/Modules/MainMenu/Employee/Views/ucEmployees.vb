@@ -9,8 +9,11 @@ Public Class ucEmployees
     Inherits GlobalShared.Base.ucBase
     Implements IAsyncLoadable
 
-    ''' <summary>Hiniling ng user (Loans popup) na buksan ang Loans module para sa empleyadong ito. Ang frmMain ang tumutugon.</summary>
-    Public Event OpenLoansRequested As Action(Of Integer)
+    ''' <summary>
+    ''' Hiniling ng user (Loans popup) na buksan ang Loans module para sa empleyadong ito. Ang frmMain ang tumutugon.
+    ''' Arguments: EmployeeRecordId, loan "Show" filter ng popup (Active / Inactive / Completed / All).
+    ''' </summary>
+    Public Event OpenLoansRequested As Action(Of Integer, String)
 
     ' =============================================
     ' STATE ENUM
@@ -783,15 +786,17 @@ Public Class ucEmployees
         If _headerModel Is Nothing OrElse _selectedRecordId = 0 Then Return
 
         Dim openLoans As Boolean = False
+        Dim loanFilter As String = "Active"
         Dim recordId As Integer = _selectedRecordId
 
         Using dlg As New frmEmployeeLoansQuickView(_loanService, _selectedRecordId,
                                                    _headerModel.EmployeeNo, _headerModel.FullName)
             dlg.ShowDialog(Me)
             openLoans = dlg.OpenInLoansRequested
+            loanFilter = dlg.SelectedLoanFilter
         End Using
 
-        If openLoans Then RaiseEvent OpenLoansRequested(recordId)
+        If openLoans Then RaiseEvent OpenLoansRequested(recordId, loanFilter)
     End Sub
 
     ' =============================================
@@ -1476,4 +1481,4 @@ Public Class ucEmployees
     End Function
 
 
-End Class
+End Class

@@ -236,6 +236,9 @@ Public Class frmMain
             Case "settings_Themes"
                 _nav.NavigateTo(Of ucThemeSettings)(Function() AppComposition.BuildThemeSettingsView())
 
+            Case "settings_DatabaseBackup"   ' D21: Admin lang (walang row sa tblModules, gaya ng admin_AuditLog)
+                _nav.NavigateTo(Of ucDatabaseBackup)(Function() AppComposition.BuildDatabaseBackupView())
+
             Case "logout"
                 PerformLogout()
 
@@ -457,16 +460,18 @@ Public Class frmMain
         End Try
     End Sub
 
-    Private Async Sub OnOpenLoansRequested(employeeRecordId As Integer)
+    Private Async Sub OnOpenLoansRequested(employeeRecordId As Integer, loanStatusFilter As String)
         If Not PermissionService.CanView(GlobalShared.Constants.ModuleCodes.Main_Loan) Then Return
 
         Try
             _nav.NavigateTo(Of ucLoans)(Function() AppComposition.BuildLoansView())
+            AfterNavigate()
 
+            ' D21 fix: hinihintay na ng FocusEmployeeAsync ang unang load ng Loans screen (tingnan ang ucBase).
             Dim loans = _nav.TryGetView(Of ucLoans)()
-            If loans IsNot Nothing Then Await loans.FocusEmployeeAsync(employeeRecordId)
+            If loans IsNot Nothing Then Await loans.FocusEmployeeAsync(employeeRecordId, loanStatusFilter)
         Catch ex As Exception
-            XtraMessageBox.Show(ex.Message, "Loans", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            XtraMessageBox.Show(Me, ex.Message, "Loans", MessageBoxButtons.OK, MessageBoxIcon.Warning)
         End Try
     End Sub
 
@@ -711,4 +716,4 @@ Public Class frmMain
     End Sub
 
 
-End Class
+End Class

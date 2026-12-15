@@ -535,6 +535,28 @@ Public Class AppComposition
 
     End Function
 
+    ' D21: Settings > Application Settings > Database Backup (Admin lang).
+    Public Shared Function BuildDatabaseBackupView() As ucDatabaseBackup
+
+        Dim service As New Global.Payroll.DatabaseBackup.Services.DatabaseBackupService(
+            New Global.Payroll.DatabaseBackup.Data.DatabaseBackupRepository(),
+            New Global.Payroll.DatabaseBackup.Data.SqlAdminRepository())
+
+        Dim view As New ucDatabaseBackup()
+        Dim presenter As New Global.Payroll.DatabaseBackup.Presenters.DatabaseBackupPresenter(view, service, AppSession.CurrentUser)
+        view.SetPresenter(presenter)
+
+        Return view
+
+    End Function
+
+    ' D21: ginagamit ng Payroll > Output > Post (auto-backup bago Post).
+    Private Shared Function BuildDatabaseBackupService() As Global.Payroll.DatabaseBackup.Services.IDatabaseBackupService
+        Return New Global.Payroll.DatabaseBackup.Services.DatabaseBackupService(
+            New Global.Payroll.DatabaseBackup.Data.DatabaseBackupRepository(),
+            New Global.Payroll.DatabaseBackup.Data.SqlAdminRepository())
+    End Function
+
     Public Shared Function BuildThemeSettingsView() As ucThemeSettings
 
         ' Ang persistence (themesettings.json) ay yung existing na JsonThemeSettingsService -
@@ -673,7 +695,7 @@ Public Class AppComposition
 
         ' Output tab - mga naka-save na results ng Process (isang row kada empleyado + detalye kada linya)
         Dim outputView As New ucPayrollOutput()
-        Dim outputPresenter As New PayrollOutputPresenter(outputView, processService)
+        Dim outputPresenter As New PayrollOutputPresenter(outputView, processService, BuildDatabaseBackupService())
         outputView.SetPresenter(outputPresenter)
 
         Return New ucPayroll(inputEntryView, outputView)

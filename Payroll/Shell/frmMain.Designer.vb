@@ -50,6 +50,7 @@ Partial Class frmMain
         aceAppConfigDBSettings = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceAppConfigEmailSettings = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceAppConfigThemes = New DevExpress.XtraBars.Navigation.AccordionControlElement()
+        aceAppConfigBackup = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceHeaderReports = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceReportsHR = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceReportsPayslip = New DevExpress.XtraBars.Navigation.AccordionControlElement()
@@ -323,7 +324,7 @@ Partial Class frmMain
         ' 
         aceSettingsAppConfig.Appearance.Default.Font = New Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
         aceSettingsAppConfig.Appearance.Default.Options.UseFont = True
-        aceSettingsAppConfig.Elements.AddRange(New DevExpress.XtraBars.Navigation.AccordionControlElement() {aceAppConfigDBSettings, aceAppConfigEmailSettings, aceAppConfigThemes})
+        aceSettingsAppConfig.Elements.AddRange(New DevExpress.XtraBars.Navigation.AccordionControlElement() {aceAppConfigDBSettings, aceAppConfigBackup, aceAppConfigEmailSettings, aceAppConfigThemes})
         aceSettingsAppConfig.Hint = "App Config"
         aceSettingsAppConfig.ImageOptions.SvgImage = CType(resources.GetObject("aceSettingsAppConfig.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
         aceSettingsAppConfig.ImageOptions.SvgImageSize = New Size(19, 19)
@@ -358,6 +359,15 @@ Partial Class frmMain
         aceAppConfigThemes.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
         aceAppConfigThemes.Tag = "settings_Themes"
         aceAppConfigThemes.Text = "Theme / Skin"
+        ' 
+        ' aceAppConfigBackup
+        ' 
+        aceAppConfigBackup.ImageOptions.SvgImage = My.Resources.Resources.btn_database
+        aceAppConfigBackup.ImageOptions.SvgImageSize = New Size(16, 16)
+        aceAppConfigBackup.Name = "aceAppConfigBackup"
+        aceAppConfigBackup.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
+        aceAppConfigBackup.Tag = "settings_DatabaseBackup"
+        aceAppConfigBackup.Text = "Database Backup"
         ' 
         ' aceHeaderReports
         ' 
@@ -788,6 +798,7 @@ Partial Class frmMain
     Friend WithEvents AccordionControlSeparator9 As DevExpress.XtraBars.Navigation.AccordionControlSeparator
     Friend WithEvents aceAdminUsers As DevExpress.XtraBars.Navigation.AccordionControlElement
     Friend WithEvents aceAppConfigThemes As DevExpress.XtraBars.Navigation.AccordionControlElement
+    Friend WithEvents aceAppConfigBackup As DevExpress.XtraBars.Navigation.AccordionControlElement
     Friend WithEvents aceAppConfigEmailSettings As DevExpress.XtraBars.Navigation.AccordionControlElement
     Friend WithEvents aceAdminModules As DevExpress.XtraBars.Navigation.AccordionControlElement
     Friend WithEvents aceAdminAuditLog As DevExpress.XtraBars.Navigation.AccordionControlElement
@@ -805,4 +816,4 @@ Partial Class frmMain
     Friend WithEvents aceReportsAlphalist As DevExpress.XtraBars.Navigation.AccordionControlElement
     Friend WithEvents aceReportsCustom As DevExpress.XtraBars.Navigation.AccordionControlElement
     Friend WithEvents SeparatorControl1 As DevExpress.XtraEditors.SeparatorControl
-End Class
+End Class

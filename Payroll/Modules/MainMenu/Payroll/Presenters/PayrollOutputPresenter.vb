@@ -10,10 +10,14 @@ Namespace PayrollProcessing.Presenters
 
         Private ReadOnly _view As IPayrollOutputView
         Private ReadOnly _service As IPayrollProcessService
+        ' D21: auto-backup bago Post (Nothing = walang backup, hal. sa tests).
+        Private ReadOnly _backupService As Global.Payroll.DatabaseBackup.Services.IDatabaseBackupService
 
-        Public Sub New(view As IPayrollOutputView, service As IPayrollProcessService)
+        Public Sub New(view As IPayrollOutputView, service As IPayrollProcessService,
+                       Optional backupService As Global.Payroll.DatabaseBackup.Services.IDatabaseBackupService = Nothing)
             _view = view
             _service = service
+            _backupService = backupService
         End Sub
 
         ''' <summary>
@@ -160,6 +164,17 @@ Namespace PayrollProcessing.Presenters
                 End If
 
                 If Not _view.AskConfirm(state.ConfirmText(), "Post") Then Return
+
+                ' D21: backup muna (kapag naka-on sa Application Settings > Database Backup). Kapag pumalya: tanungin.
+                If _backupService IsNot Nothing Then
+                    Dim pre = Await _backupService.BackupBeforePostAsync(AppSession.CurrentUser)
+                    If Not pre.Ok Then
+                        If Not _view.AskConfirm("The automatic backup before Post FAILED:" & Environment.NewLine & Environment.NewLine &
+                                                pre.ErrorMessage & Environment.NewLine & Environment.NewLine &
+                                                "Post anyway (without a fresh backup)?", "Backup before Post") Then Return
+                        AppLog.Warn($"Post continued without backup (cutoffs {String.Join(",", cutoffIds)}): {pre.ErrorMessage}", "Payroll Output > Post")
+                    End If
+                End If
 
                 Dim result = Await _service.PostAsync(cutoffIds, payDate, AppSession.CurrentUser)
 

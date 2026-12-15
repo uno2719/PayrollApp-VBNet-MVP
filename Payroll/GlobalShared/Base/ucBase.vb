@@ -15,7 +15,10 @@ Namespace GlobalShared.Base
         Implements IBaseView
 
         Private _isLoaded As Boolean = False
-        Private _isLoading As Boolean = False
+        ' D21 fix: ang tumatakbong load (kung meron). Dati, kapag tinawag ang EnsureLoadedAsync habang naglo-load pa,
+        ' BUMABALIK AGAD ito (hindi naghihintay) - kaya ang tumawag (hal. Loans "FocusEmployeeAsync") ay tumutuloy
+        ' kahit hindi pa tapos ang LoadFormAsync. Ngayon, iisang Task ang hinihintay ng lahat ng tumawag.
+        Private _loadTask As Task
 
         Public Sub New()
             InitializeComponent()
@@ -28,19 +31,24 @@ Namespace GlobalShared.Base
             Me.BackColor = Color.Empty
         End Sub
 
-        Public Async Function EnsureLoadedAsync() As Task
-            If _isLoaded OrElse _isLoading Then Return
+        Public Function EnsureLoadedAsync() As Task
+            If _isLoaded Then Return Task.CompletedTask
 
-            _isLoading = True
+            ' Walang tumatakbong load (o tapos na/pumalya ang dati): magsimula ng bago.
+            If _loadTask Is Nothing OrElse _loadTask.IsCompleted Then
+                _loadTask = LoadOnceAsync()
+            End If
 
+            Return _loadTask
+        End Function
+
+        Private Async Function LoadOnceAsync() As Task
             Try
                 Await LoadFormAsync()
                 _isLoaded = True
             Catch ex As Exception
                 ' #7: log + friendly error screen (dati: plain MessageBox na may stack trace)
                 Global.Payroll.GlobalShared.Logging.ErrorReporter.Report(ex, $"{Me.GetType().Name}: loading the screen")
-            Finally
-                _isLoading = False
             End Try
         End Function
 
