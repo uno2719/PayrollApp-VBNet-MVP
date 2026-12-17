@@ -1,4 +1,5 @@
 ﻿Imports Payroll.GlobalShared.Constants
+Imports Payroll.GlobalShared.Helpers
 Imports Payroll.GlobalShared.Models
 
 Namespace PayrollSettings.Services
@@ -38,6 +39,13 @@ Namespace PayrollSettings.Services
             ' --- InputUnit: bantayan ang pagpalit ng unit (tingnan ang InputUnitGuard) ---
             If Not [Enum].IsDefined(GetType(PayrollInputUnit), item.InputUnit) Then
                 Return New PayrollSettingsSaveResult With {.Success = False, .ErrorMessage = "Please select a valid Input Unit."}
+            End If
+
+            ' D22: multiplier ang Rate (1.25 = 125%), HINDI percent. Ang 125 ay 125 x ng hourly rate sa Process.
+            item.Rate = CompensationRateRules.Normalize(item.InputUnit, item.Rate)
+            Dim rateError = CompensationRateRules.Validate(item.InputUnit, item.Rate)
+            If rateError IsNot Nothing Then
+                Return New PayrollSettingsSaveResult With {.Success = False, .ErrorMessage = rateError & " Example: 1.25 for 125% overtime."}
             End If
 
             Dim unitCategory = PayrollInputUnits.CategoryForTable(tableName)

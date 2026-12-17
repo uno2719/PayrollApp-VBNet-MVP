@@ -52,6 +52,13 @@ Namespace GlobalShared.Base
             End Try
         End Function
 
+        ''' <summary>D22: tapos na ang unang LoadFormAsync (ginagamit ng NavigationService para sa IRefreshOnShow).</summary>
+        Public ReadOnly Property IsLoaded As Boolean
+            Get
+                Return _isLoaded
+            End Get
+        End Property
+
         Public Sub ResetLoadState()
             _isLoaded = False
         End Sub

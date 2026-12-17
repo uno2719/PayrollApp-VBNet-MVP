@@ -36,17 +36,18 @@ Namespace GeneralSettings.Presenters
         End Sub
 
         Public Async Function LoadAsync() As Task
-            ' I-bind muna ang dalawang code lists bago i-set ang mga Id -
-            ' kailangan ito ng LookUpEdit para maipakita ang tamang
-            ' selection (kapareho ng SetEmployeeList sa CompanyPresenter).
-            Await LoadCodeListsAsync()
-
             _current = Await _service.GetAsync()
             If _current Is Nothing Then
                 ' Bagong install pa - mga default na nakalagay na sa model
                 ' ang ipapakita, at Insert ang mangyayari sa unang Save.
                 _current = New GeneralSettingsModel()
             End If
+
+            ' I-bind muna ang dalawang code lists bago i-set ang mga Id -
+            ' kailangan ito ng LookUpEdit para maipakita ang tamang
+            ' selection (kapareho ng SetEmployeeList sa CompanyPresenter).
+            ' D22: kasama ang naka-map na code kahit inactive na (para hindi mawala sa Save).
+            Await LoadCodeListsAsync(MappedIds(_current))
 
             _view.BonusCeiling = _current.BonusCeiling
             _view.TotalDaysPerYear = _current.TotalDaysPerYear
@@ -144,21 +145,62 @@ Namespace GeneralSettings.Presenters
         ' ang isang code, hindi na siya dapat mapili bilang bagong mapping.
         ' (Kung naka-save na siya dati, mananatili pa rin ang Id sa database;
         ' blangko lang ang ipapakita ng LookUpEdit.)
-        Private Async Function LoadCodeListsAsync() As Task
+        ''' <summary>
+        ''' D22: tinatawag kapag binuksan ULIT ang General Settings (naka-cache ang screen hanggang mag-logout).
+        ''' Ang mga dropdown list lang ang nire-refresh; ang mga napili at ang ibang field (kahit hindi pa naka-save) ay naiiwan.
+        ''' </summary>
+        Public Async Function RefreshCodeListsAsync() As Task
+            Dim selected As New GeneralSettingsModel With {
+                .BasicSalaryCodePlusId = _view.BasicSalaryCodePlusId,
+                .BasicSalaryCodeMinusId = _view.BasicSalaryCodeMinusId,
+                .AbsentCodeId = _view.AbsentCodeId,
+                .LateInCodeId = _view.LateInCodeId,
+                .EarlyOutCodeId = _view.EarlyOutCodeId,
+                .LoanRefundCodeId = _view.LoanRefundCodeId,
+                .NightDiffCodeId = _view.NightDiffCodeId}
+
+            Await LoadCodeListsAsync(MappedIds(selected))
+
+            _view.BasicSalaryCodePlusId = selected.BasicSalaryCodePlusId
+            _view.BasicSalaryCodeMinusId = selected.BasicSalaryCodeMinusId
+            _view.AbsentCodeId = selected.AbsentCodeId
+            _view.LateInCodeId = selected.LateInCodeId
+            _view.EarlyOutCodeId = selected.EarlyOutCodeId
+            _view.LoanRefundCodeId = selected.LoanRefundCodeId
+            _view.NightDiffCodeId = selected.NightDiffCodeId
+        End Function
+
+        Private Shared Function MappedIds(item As GeneralSettingsModel) As HashSet(Of Integer)
+            Dim ids As New HashSet(Of Integer)()
+            If item Is Nothing Then Return ids
+            For Each id In {item.BasicSalaryCodePlusId, item.BasicSalaryCodeMinusId, item.AbsentCodeId, item.LateInCodeId,
+                            item.EarlyOutCodeId, item.LoanRefundCodeId, item.NightDiffCodeId}
+                If id.HasValue Then ids.Add(id.Value)
+            Next
+            Return ids
+        End Function
+
+        ' Active codes lang, PLUS ang kasalukuyang naka-map kahit inactive na (may "(inactive)" sa Description),
+        ' para hindi maging blangko ang dropdown at hindi mabura ang mapping sa susunod na Save.
+        ' Paalala: magkaibang table ang Compensation at Deduction, kaya puwedeng magkapareho ang Id nila -
+        ' walang problema iyon dahil hiwalay ang dalawang listahan.
+        Private Async Function LoadCodeListsAsync(keepIds As HashSet(Of Integer)) As Task
             Dim compensations = Await _compensationRepository.GetAllAsync()
             _view.SetCompensationCodes(
                 compensations _
-                    .Where(Function(c) c.IsActive) _
+                    .Where(Function(c) c.IsActive OrElse keepIds.Contains(c.Id)) _
+                    .OrderBy(Function(c) c.Code) _
                     .Select(Function(c) New LookupModel With {
-                        .Id = c.Id, .Code = c.Code, .Name = c.Description}) _
+                        .Id = c.Id, .Code = c.Code, .Name = c.Description & If(c.IsActive, "", " (inactive)")}) _
                     .ToList())
 
             Dim deductions = Await _flaggedEntryRepository.GetAllAsync("tblDeduction")
             _view.SetDeductionCodes(
                 deductions _
-                    .Where(Function(d) d.IsActive) _
+                    .Where(Function(d) d.IsActive OrElse keepIds.Contains(d.Id)) _
+                    .OrderBy(Function(d) d.Code) _
                     .Select(Function(d) New LookupModel With {
-                        .Id = d.Id, .Code = d.Code, .Name = d.Description}) _
+                        .Id = d.Id, .Code = d.Code, .Name = d.Description & If(d.IsActive, "", " (inactive)")}) _
                     .ToList())
         End Function
 

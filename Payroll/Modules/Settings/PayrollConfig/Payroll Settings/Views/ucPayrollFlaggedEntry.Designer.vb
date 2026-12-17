@@ -15,14 +15,17 @@ Partial Class ucPayrollFlaggedEntry
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
         Dim WindowsuiButtonImageOptions1 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
-        Dim WindowsuiButtonImageOptionsDeactivate As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         Dim WindowsuiButtonImageOptions2 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         Dim WindowsuiButtonImageOptions3 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         Dim WindowsuiButtonImageOptions4 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim WindowsuiButtonImageOptions5 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         PanelControl1 = New DevExpress.XtraEditors.PanelControl()
         lblTabPageTitle = New DevExpress.XtraEditors.LabelControl()
         wbpMainCommands = New DevExpress.XtraBars.Docking2010.WindowsUIButtonPanel()
         grpDetails = New DevExpress.XtraEditors.GroupControl()
+        chkIsEssential = New DevExpress.XtraEditors.CheckEdit()
+        cboInputUnit = New DevExpress.XtraEditors.ComboBoxEdit()
+        lblInputUnit = New DevExpress.XtraEditors.LabelControl()
         lblStatus = New DevExpress.XtraEditors.LabelControl()
         chkPagIbigFlag = New DevExpress.XtraEditors.CheckEdit()
         chkPhilHealthFlag = New DevExpress.XtraEditors.CheckEdit()
@@ -41,14 +44,13 @@ Partial Class ucPayrollFlaggedEntry
         colPhilHealthFlag = New DevExpress.XtraGrid.Columns.GridColumn()
         colPagIbigFlag = New DevExpress.XtraGrid.Columns.GridColumn()
         colActive = New DevExpress.XtraGrid.Columns.GridColumn()
-        chkIsEssential = New DevExpress.XtraEditors.CheckEdit()
-        lblInputUnit = New DevExpress.XtraEditors.LabelControl()
-        cboInputUnit = New DevExpress.XtraEditors.ComboBoxEdit()
         colInputUnit = New DevExpress.XtraGrid.Columns.GridColumn()
         CType(PanelControl1, ComponentModel.ISupportInitialize).BeginInit()
         PanelControl1.SuspendLayout()
         CType(grpDetails, ComponentModel.ISupportInitialize).BeginInit()
         grpDetails.SuspendLayout()
+        CType(chkIsEssential.Properties, ComponentModel.ISupportInitialize).BeginInit()
+        CType(cboInputUnit.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(chkPagIbigFlag.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(chkPhilHealthFlag.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(chkSSSFlag.Properties, ComponentModel.ISupportInitialize).BeginInit()
@@ -57,8 +59,6 @@ Partial Class ucPayrollFlaggedEntry
         CType(txtCode.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(gridconFlaggedEntryList, ComponentModel.ISupportInitialize).BeginInit()
         CType(gridviewFlaggedEntryList, ComponentModel.ISupportInitialize).BeginInit()
-        CType(chkIsEssential.Properties, ComponentModel.ISupportInitialize).BeginInit()
-        CType(cboInputUnit.Properties, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         ' 
         ' PanelControl1
@@ -91,10 +91,10 @@ Partial Class ucPayrollFlaggedEntry
         wbpMainCommands.ButtonInterval = 15
         WindowsuiButtonImageOptions1.Image = My.Resources.Resources.icon_add_property_24_png
         WindowsuiButtonImageOptions2.Image = My.Resources.Resources.icon_edit_property_24
-        WindowsuiButtonImageOptions3.Image = My.Resources.Resources.icon_delete_24
-        WindowsuiButtonImageOptionsDeactivate.Image = My.Resources.Resources.icon_deactivate_24
-        WindowsuiButtonImageOptions4.Image = My.Resources.Resources.icon_refresh_24
-        wbpMainCommands.Buttons.AddRange(New DevExpress.XtraEditors.ButtonPanel.IBaseButton() {New DevExpress.XtraBars.Docking2010.WindowsUISeparator(), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" New", True, WindowsuiButtonImageOptions1, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Add New Entry", -1, True, Nothing, True, False, True, "New", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Edit", True, WindowsuiButtonImageOptions2, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Edit Selected", -1, True, Nothing, True, False, True, "Edit", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Deactivate", True, WindowsuiButtonImageOptionsDeactivate, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Deactivate Selected", -1, True, Nothing, True, False, True, "Deactivate", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Delete", True, WindowsuiButtonImageOptions3, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Delete Selected", -1, True, Nothing, True, False, True, "Delete", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator(), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Refresh", True, WindowsuiButtonImageOptions4, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Reload from Database", -1, True, Nothing, True, False, True, "Refresh", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator()})
+        WindowsuiButtonImageOptions3.Image = My.Resources.Resources.icon_deactivate_24
+        WindowsuiButtonImageOptions4.Image = My.Resources.Resources.icon_delete_24
+        WindowsuiButtonImageOptions5.Image = My.Resources.Resources.icon_refresh_24
+        wbpMainCommands.Buttons.AddRange(New DevExpress.XtraEditors.ButtonPanel.IBaseButton() {New DevExpress.XtraBars.Docking2010.WindowsUISeparator(), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" New", True, WindowsuiButtonImageOptions1, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Add New Entry", -1, True, Nothing, True, False, True, "New", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Edit", True, WindowsuiButtonImageOptions2, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Edit Selected", -1, True, Nothing, True, False, True, "Edit", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Deactivate", True, WindowsuiButtonImageOptions3, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Deactivate Selected", -1, True, Nothing, True, False, True, "Deactivate", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Delete", True, WindowsuiButtonImageOptions4, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Delete Selected", -1, True, Nothing, True, False, True, "Delete", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator(), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Refresh", True, WindowsuiButtonImageOptions5, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Reload from Database", -1, True, Nothing, True, False, True, "Refresh", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator()})
         wbpMainCommands.ContentAlignment = ContentAlignment.MiddleRight
         wbpMainCommands.Dock = DockStyle.Right
         wbpMainCommands.Font = New Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
@@ -131,20 +131,46 @@ Partial Class ucPayrollFlaggedEntry
         grpDetails.TabIndex = 1
         grpDetails.Text = " DETAILS"
         ' 
+        ' chkIsEssential
+        ' 
+        chkIsEssential.Location = New Point(155, 121)
+        chkIsEssential.Name = "chkIsEssential"
+        chkIsEssential.Properties.Caption = "Show by default in Payroll Input Entry"
+        chkIsEssential.Size = New Size(260, 20)
+        chkIsEssential.TabIndex = 12
+        ' 
+        ' cboInputUnit
+        ' 
+        cboInputUnit.Location = New Point(756, 49)
+        cboInputUnit.Name = "cboInputUnit"
+        cboInputUnit.Properties.Items.AddRange(New Object() {"Hours", "Minutes", "Days", "Amount"})
+        cboInputUnit.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor
+        cboInputUnit.Size = New Size(170, 20)
+        cboInputUnit.TabIndex = 31
+        cboInputUnit.ToolTip = "Hours / Minutes / Days = quantity (computed using the employee's rate). Amount = direct peso. Locked once used in a processed cutoff."
+        ' 
+        ' lblInputUnit
+        ' 
+        lblInputUnit.Location = New Point(756, 32)
+        lblInputUnit.Name = "lblInputUnit"
+        lblInputUnit.Size = New Size(47, 13)
+        lblInputUnit.TabIndex = 30
+        lblInputUnit.Text = "Input unit"
+        ' 
         ' lblStatus
         ' 
-        lblStatus.Location = New Point(24, 121)
-        lblStatus.Appearance.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        lblStatus.Appearance.Font = New Font("Segoe UI", 9F, FontStyle.Bold)
         lblStatus.Appearance.Options.UseFont = True
         lblStatus.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None
+        lblStatus.Location = New Point(24, 121)
         lblStatus.Name = "lblStatus"
-        lblStatus.Text = "Status: Active"
-        lblStatus.Size = New Size(130, 20)
+        lblStatus.Size = New Size(125, 20)
         lblStatus.TabIndex = 8
+        lblStatus.Text = "Status: Active"
         ' 
         ' chkPagIbigFlag
         ' 
-        chkPagIbigFlag.Location = New Point(430, 91)
+        chkPagIbigFlag.Location = New Point(445, 91)
         chkPagIbigFlag.Margin = New Padding(3, 2, 3, 2)
         chkPagIbigFlag.Name = "chkPagIbigFlag"
         chkPagIbigFlag.Properties.Caption = "Pag-IBIG Flag"
@@ -153,7 +179,7 @@ Partial Class ucPayrollFlaggedEntry
         ' 
         ' chkPhilHealthFlag
         ' 
-        chkPhilHealthFlag.Location = New Point(280, 91)
+        chkPhilHealthFlag.Location = New Point(290, 91)
         chkPhilHealthFlag.Margin = New Padding(3, 2, 3, 2)
         chkPhilHealthFlag.Name = "chkPhilHealthFlag"
         chkPhilHealthFlag.Properties.Caption = "Phil Health Flag"
@@ -162,7 +188,7 @@ Partial Class ucPayrollFlaggedEntry
         ' 
         ' chkSSSFlag
         ' 
-        chkSSSFlag.Location = New Point(150, 91)
+        chkSSSFlag.Location = New Point(155, 91)
         chkSSSFlag.Margin = New Padding(3, 2, 3, 2)
         chkSSSFlag.Name = "chkSSSFlag"
         chkSSSFlag.Properties.Caption = "SSS Flag"
@@ -297,32 +323,6 @@ Partial Class ucPayrollFlaggedEntry
         colActive.VisibleIndex = 6
         colActive.Width = 70
         ' 
-        ' chkIsEssential
-        ' 
-        chkIsEssential.Location = New Point(150, 121)
-        chkIsEssential.Name = "chkIsEssential"
-        chkIsEssential.Properties.Caption = "Show by default in Payroll Input Entry"
-        chkIsEssential.Size = New Size(260, 20)
-        chkIsEssential.TabIndex = 12
-        ' 
-        ' lblInputUnit
-        ' 
-        lblInputUnit.Location = New Point(756, 32)
-        lblInputUnit.Name = "lblInputUnit"
-        lblInputUnit.Size = New Size(49, 13)
-        lblInputUnit.TabIndex = 30
-        lblInputUnit.Text = "Input unit"
-        ' 
-        ' cboInputUnit - anong klaseng value ang tinatanggap ng column na ito sa Payroll Input Entry
-        ' 
-        cboInputUnit.Location = New Point(756, 49)
-        cboInputUnit.Name = "cboInputUnit"
-        cboInputUnit.Properties.Items.AddRange(New Object() {"Hours", "Minutes", "Days", "Amount"})
-        cboInputUnit.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor
-        cboInputUnit.Size = New Size(170, 20)
-        cboInputUnit.TabIndex = 31
-        cboInputUnit.ToolTip = "Hours / Minutes / Days = quantity (computed using the employee's rate). Amount = direct peso. Locked once used in a processed cutoff."
-        ' 
         ' colInputUnit
         ' 
         colInputUnit.Caption = "Input unit"
@@ -350,6 +350,8 @@ Partial Class ucPayrollFlaggedEntry
         CType(grpDetails, ComponentModel.ISupportInitialize).EndInit()
         grpDetails.ResumeLayout(False)
         grpDetails.PerformLayout()
+        CType(chkIsEssential.Properties, ComponentModel.ISupportInitialize).EndInit()
+        CType(cboInputUnit.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(chkPagIbigFlag.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(chkPhilHealthFlag.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(chkSSSFlag.Properties, ComponentModel.ISupportInitialize).EndInit()
@@ -358,8 +360,6 @@ Partial Class ucPayrollFlaggedEntry
         CType(txtCode.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(gridconFlaggedEntryList, ComponentModel.ISupportInitialize).EndInit()
         CType(gridviewFlaggedEntryList, ComponentModel.ISupportInitialize).EndInit()
-        CType(chkIsEssential.Properties, ComponentModel.ISupportInitialize).EndInit()
-        CType(cboInputUnit.Properties, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
     End Sub
 

@@ -15,14 +15,19 @@ Partial Class ucCompensation
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
         Dim WindowsuiButtonImageOptions1 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
-        Dim WindowsuiButtonImageOptionsDeactivate As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         Dim WindowsuiButtonImageOptions2 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         Dim WindowsuiButtonImageOptions3 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         Dim WindowsuiButtonImageOptions4 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim WindowsuiButtonImageOptions5 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         PanelControl1 = New DevExpress.XtraEditors.PanelControl()
         lblTabPageTitle = New DevExpress.XtraEditors.LabelControl()
         wbpMainCommands = New DevExpress.XtraBars.Docking2010.WindowsUIButtonPanel()
         grpDetails = New DevExpress.XtraEditors.GroupControl()
+        txtRate = New DevExpress.XtraEditors.TextEdit()
+        lblRate = New DevExpress.XtraEditors.LabelControl()
+        chkIsEssential = New DevExpress.XtraEditors.CheckEdit()
+        cboInputUnit = New DevExpress.XtraEditors.ComboBoxEdit()
+        lblInputUnit = New DevExpress.XtraEditors.LabelControl()
         lblStatus = New DevExpress.XtraEditors.LabelControl()
         chkDeminimisFlag = New DevExpress.XtraEditors.CheckEdit()
         chkIsPayslipAllowance = New DevExpress.XtraEditors.CheckEdit()
@@ -44,6 +49,7 @@ Partial Class ucCompensation
         gridviewCompensationList = New DevExpress.XtraGrid.Views.Grid.GridView()
         colCode = New DevExpress.XtraGrid.Columns.GridColumn()
         colDescription = New DevExpress.XtraGrid.Columns.GridColumn()
+        colRate = New DevExpress.XtraGrid.Columns.GridColumn()
         colTaxFlag = New DevExpress.XtraGrid.Columns.GridColumn()
         colSSSFlag = New DevExpress.XtraGrid.Columns.GridColumn()
         colPhilHealthFlag = New DevExpress.XtraGrid.Columns.GridColumn()
@@ -54,17 +60,14 @@ Partial Class ucCompensation
         colCeilingAmount = New DevExpress.XtraGrid.Columns.GridColumn()
         colFrequency = New DevExpress.XtraGrid.Columns.GridColumn()
         colActive = New DevExpress.XtraGrid.Columns.GridColumn()
-        chkIsEssential = New DevExpress.XtraEditors.CheckEdit()
-        lblInputUnit = New DevExpress.XtraEditors.LabelControl()
-        cboInputUnit = New DevExpress.XtraEditors.ComboBoxEdit()
         colInputUnit = New DevExpress.XtraGrid.Columns.GridColumn()
-        lblRate = New DevExpress.XtraEditors.LabelControl()
-        txtRate = New DevExpress.XtraEditors.TextEdit()
-        colRate = New DevExpress.XtraGrid.Columns.GridColumn()
         CType(PanelControl1, ComponentModel.ISupportInitialize).BeginInit()
         PanelControl1.SuspendLayout()
         CType(grpDetails, ComponentModel.ISupportInitialize).BeginInit()
         grpDetails.SuspendLayout()
+        CType(txtRate.Properties, ComponentModel.ISupportInitialize).BeginInit()
+        CType(chkIsEssential.Properties, ComponentModel.ISupportInitialize).BeginInit()
+        CType(cboInputUnit.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(chkDeminimisFlag.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(chkIsPayslipAllowance.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(chkPagIbigFlag.Properties, ComponentModel.ISupportInitialize).BeginInit()
@@ -78,9 +81,6 @@ Partial Class ucCompensation
         CType(txtCode.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(gridconCompensationList, ComponentModel.ISupportInitialize).BeginInit()
         CType(gridviewCompensationList, ComponentModel.ISupportInitialize).BeginInit()
-        CType(chkIsEssential.Properties, ComponentModel.ISupportInitialize).BeginInit()
-        CType(cboInputUnit.Properties, ComponentModel.ISupportInitialize).BeginInit()
-        CType(txtRate.Properties, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         ' 
         ' PanelControl1
@@ -113,10 +113,10 @@ Partial Class ucCompensation
         wbpMainCommands.ButtonInterval = 15
         WindowsuiButtonImageOptions1.Image = My.Resources.Resources.icon_add_property_24_png
         WindowsuiButtonImageOptions2.Image = My.Resources.Resources.icon_edit_property_24
-        WindowsuiButtonImageOptions3.Image = My.Resources.Resources.icon_delete_24
-        WindowsuiButtonImageOptionsDeactivate.Image = My.Resources.Resources.icon_deactivate_24
-        WindowsuiButtonImageOptions4.Image = My.Resources.Resources.icon_refresh_24
-        wbpMainCommands.Buttons.AddRange(New DevExpress.XtraEditors.ButtonPanel.IBaseButton() {New DevExpress.XtraBars.Docking2010.WindowsUISeparator(), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" New", True, WindowsuiButtonImageOptions1, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Add New Entry", -1, True, Nothing, True, False, True, "New", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Edit", True, WindowsuiButtonImageOptions2, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Edit Selected", -1, True, Nothing, True, False, True, "Edit", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Deactivate", True, WindowsuiButtonImageOptionsDeactivate, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Deactivate Selected", -1, True, Nothing, True, False, True, "Deactivate", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Delete", True, WindowsuiButtonImageOptions3, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Delete Selected", -1, True, Nothing, True, False, True, "Delete", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator(), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Refresh", True, WindowsuiButtonImageOptions4, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Reload from Database", -1, True, Nothing, True, False, True, "Refresh", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator()})
+        WindowsuiButtonImageOptions3.Image = My.Resources.Resources.icon_deactivate_24
+        WindowsuiButtonImageOptions4.Image = My.Resources.Resources.icon_delete_24
+        WindowsuiButtonImageOptions5.Image = My.Resources.Resources.icon_refresh_24
+        wbpMainCommands.Buttons.AddRange(New DevExpress.XtraEditors.ButtonPanel.IBaseButton() {New DevExpress.XtraBars.Docking2010.WindowsUISeparator(), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" New", True, WindowsuiButtonImageOptions1, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Add New Entry", -1, True, Nothing, True, False, True, "New", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Edit", True, WindowsuiButtonImageOptions2, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Edit Selected", -1, True, Nothing, True, False, True, "Edit", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Deactivate", True, WindowsuiButtonImageOptions3, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Deactivate Selected", -1, True, Nothing, True, False, True, "Deactivate", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Delete", True, WindowsuiButtonImageOptions4, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Delete Selected", -1, True, Nothing, True, False, True, "Delete", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator(), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Refresh", True, WindowsuiButtonImageOptions5, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Reload from Database", -1, True, Nothing, True, False, True, "Refresh", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator()})
         wbpMainCommands.ContentAlignment = ContentAlignment.MiddleRight
         wbpMainCommands.Dock = DockStyle.Right
         wbpMainCommands.Font = New Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
@@ -163,16 +163,61 @@ Partial Class ucCompensation
         grpDetails.TabIndex = 1
         grpDetails.Text = " DETAILS"
         ' 
+        ' txtRate
+        ' 
+        txtRate.Location = New Point(700, 49)
+        txtRate.Name = "txtRate"
+        txtRate.Properties.Mask.EditMask = "n4"
+        txtRate.Properties.Mask.MaskType = DevExpress.XtraEditors.Mask.MaskType.Numeric
+        txtRate.Properties.Mask.UseMaskAsDisplayFormat = True
+        txtRate.Size = New Size(200, 20)
+        txtRate.TabIndex = 33
+        txtRate.ToolTip = "Hours / Minutes / Days: amount = quantity x employee's Hourly or Daily Rate x this Rate. 1 = 100%, 0.10 = 10% (e.g. Night Diff.). Not used when Input unit = Amount."
+        ' 
+        ' lblRate
+        ' 
+        lblRate.Location = New Point(700, 32)
+        lblRate.Name = "lblRate"
+        lblRate.Size = New Size(112, 13)
+        lblRate.TabIndex = 32
+        lblRate.Text = "Rate (x employee rate)"
+        ' 
+        ' chkIsEssential
+        ' 
+        chkIsEssential.Location = New Point(150, 171)
+        chkIsEssential.Name = "chkIsEssential"
+        chkIsEssential.Properties.Caption = "Show by default in Payroll Input Entry"
+        chkIsEssential.Size = New Size(260, 20)
+        chkIsEssential.TabIndex = 17
+        ' 
+        ' cboInputUnit
+        ' 
+        cboInputUnit.Location = New Point(700, 99)
+        cboInputUnit.Name = "cboInputUnit"
+        cboInputUnit.Properties.Items.AddRange(New Object() {"Hours", "Minutes", "Days", "Amount"})
+        cboInputUnit.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor
+        cboInputUnit.Size = New Size(200, 20)
+        cboInputUnit.TabIndex = 31
+        cboInputUnit.ToolTip = "Hours / Minutes / Days = quantity (computed using the employee's rate). Amount = direct peso. Locked once used in a processed cutoff."
+        ' 
+        ' lblInputUnit
+        ' 
+        lblInputUnit.Location = New Point(700, 81)
+        lblInputUnit.Name = "lblInputUnit"
+        lblInputUnit.Size = New Size(47, 13)
+        lblInputUnit.TabIndex = 30
+        lblInputUnit.Text = "Input unit"
+        ' 
         ' lblStatus
         ' 
-        lblStatus.Location = New Point(24, 171)
-        lblStatus.Appearance.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        lblStatus.Appearance.Font = New Font("Segoe UI", 9F, FontStyle.Bold)
         lblStatus.Appearance.Options.UseFont = True
         lblStatus.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None
+        lblStatus.Location = New Point(24, 171)
         lblStatus.Name = "lblStatus"
-        lblStatus.Text = "Status: Active"
-        lblStatus.Size = New Size(130, 20)
+        lblStatus.Size = New Size(125, 20)
         lblStatus.TabIndex = 11
+        lblStatus.Text = "Status: Active"
         ' 
         ' chkDeminimisFlag
         ' 
@@ -359,13 +404,24 @@ Partial Class ucCompensation
         colDescription.VisibleIndex = 1
         colDescription.Width = 180
         ' 
+        ' colRate
+        ' 
+        colRate.Caption = "Rate"
+        colRate.DisplayFormat.FormatString = "0.00##"
+        colRate.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric
+        colRate.FieldName = "Rate"
+        colRate.Name = "colRate"
+        colRate.Visible = True
+        colRate.VisibleIndex = 2
+        colRate.Width = 70
+        ' 
         ' colTaxFlag
         ' 
         colTaxFlag.Caption = "Tax Flag"
         colTaxFlag.FieldName = "TaxFlag"
         colTaxFlag.Name = "colTaxFlag"
         colTaxFlag.Visible = True
-        colTaxFlag.VisibleIndex = 2
+        colTaxFlag.VisibleIndex = 3
         colTaxFlag.Width = 70
         ' 
         ' colSSSFlag
@@ -374,7 +430,7 @@ Partial Class ucCompensation
         colSSSFlag.FieldName = "SSSFlag"
         colSSSFlag.Name = "colSSSFlag"
         colSSSFlag.Visible = True
-        colSSSFlag.VisibleIndex = 3
+        colSSSFlag.VisibleIndex = 4
         colSSSFlag.Width = 70
         ' 
         ' colPhilHealthFlag
@@ -383,7 +439,7 @@ Partial Class ucCompensation
         colPhilHealthFlag.FieldName = "PhilHealthFlag"
         colPhilHealthFlag.Name = "colPhilHealthFlag"
         colPhilHealthFlag.Visible = True
-        colPhilHealthFlag.VisibleIndex = 4
+        colPhilHealthFlag.VisibleIndex = 5
         colPhilHealthFlag.Width = 90
         ' 
         ' colPagIbigFlag
@@ -392,7 +448,7 @@ Partial Class ucCompensation
         colPagIbigFlag.FieldName = "PagIbigFlag"
         colPagIbigFlag.Name = "colPagIbigFlag"
         colPagIbigFlag.Visible = True
-        colPagIbigFlag.VisibleIndex = 5
+        colPagIbigFlag.VisibleIndex = 6
         colPagIbigFlag.Width = 90
         ' 
         ' col2316Component
@@ -401,7 +457,7 @@ Partial Class ucCompensation
         col2316Component.FieldName = "Component2316"
         col2316Component.Name = "col2316Component"
         col2316Component.Visible = True
-        col2316Component.VisibleIndex = 6
+        col2316Component.VisibleIndex = 7
         col2316Component.Width = 100
         ' 
         ' colDeminimisFlag
@@ -410,7 +466,7 @@ Partial Class ucCompensation
         colDeminimisFlag.FieldName = "DeminimisFlag"
         colDeminimisFlag.Name = "colDeminimisFlag"
         colDeminimisFlag.Visible = True
-        colDeminimisFlag.VisibleIndex = 7
+        colDeminimisFlag.VisibleIndex = 8
         colDeminimisFlag.Width = 90
         ' 
         ' colPayslipAllowance
@@ -428,7 +484,7 @@ Partial Class ucCompensation
         colCeilingAmount.FieldName = "CeilingAmount"
         colCeilingAmount.Name = "colCeilingAmount"
         colCeilingAmount.Visible = True
-        colCeilingAmount.VisibleIndex = 8
+        colCeilingAmount.VisibleIndex = 9
         colCeilingAmount.Width = 90
         ' 
         ' colFrequency
@@ -437,7 +493,7 @@ Partial Class ucCompensation
         colFrequency.FieldName = "Frequency"
         colFrequency.Name = "colFrequency"
         colFrequency.Visible = True
-        colFrequency.VisibleIndex = 9
+        colFrequency.VisibleIndex = 10
         colFrequency.Width = 90
         ' 
         ' colActive
@@ -446,34 +502,8 @@ Partial Class ucCompensation
         colActive.FieldName = "IsActive"
         colActive.Name = "colActive"
         colActive.Visible = True
-        colActive.VisibleIndex = 10
+        colActive.VisibleIndex = 11
         colActive.Width = 60
-        ' 
-        ' chkIsEssential
-        ' 
-        chkIsEssential.Location = New Point(150, 171)
-        chkIsEssential.Name = "chkIsEssential"
-        chkIsEssential.Properties.Caption = "Show by default in Payroll Input Entry"
-        chkIsEssential.Size = New Size(260, 20)
-        chkIsEssential.TabIndex = 17
-        ' 
-        ' lblInputUnit
-        ' 
-        lblInputUnit.Location = New Point(700, 81)
-        lblInputUnit.Name = "lblInputUnit"
-        lblInputUnit.Size = New Size(49, 13)
-        lblInputUnit.TabIndex = 30
-        lblInputUnit.Text = "Input unit"
-        ' 
-        ' cboInputUnit - anong klaseng value ang tinatanggap ng column na ito sa Payroll Input Entry
-        ' 
-        cboInputUnit.Location = New Point(700, 99)
-        cboInputUnit.Name = "cboInputUnit"
-        cboInputUnit.Properties.Items.AddRange(New Object() {"Hours", "Minutes", "Days", "Amount"})
-        cboInputUnit.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor
-        cboInputUnit.Size = New Size(200, 20)
-        cboInputUnit.TabIndex = 31
-        cboInputUnit.ToolTip = "Hours / Minutes / Days = quantity (computed using the employee's rate). Amount = direct peso. Locked once used in a processed cutoff."
         ' 
         ' colInputUnit
         ' 
@@ -481,38 +511,8 @@ Partial Class ucCompensation
         colInputUnit.FieldName = "InputUnitText"
         colInputUnit.Name = "colInputUnit"
         colInputUnit.Visible = True
-        colInputUnit.VisibleIndex = 20
+        colInputUnit.VisibleIndex = 13
         colInputUnit.Width = 90
-        ' 
-        ' lblRate (D22)
-        ' 
-        lblRate.Location = New Point(700, 32)
-        lblRate.Name = "lblRate"
-        lblRate.Size = New Size(120, 13)
-        lblRate.TabIndex = 32
-        lblRate.Text = "Rate (x employee rate)"
-        ' 
-        ' txtRate (D22) - 1 = 100%, 0.10 = 10% (Night Diff.). Hindi ginagamit kapag Amount.
-        ' 
-        txtRate.Location = New Point(700, 49)
-        txtRate.Name = "txtRate"
-        txtRate.Properties.Mask.EditMask = "n4"
-        txtRate.Properties.Mask.MaskType = DevExpress.XtraEditors.Mask.MaskType.Numeric
-        txtRate.Properties.Mask.UseMaskAsDisplayFormat = True
-        txtRate.Size = New Size(200, 20)
-        txtRate.TabIndex = 33
-        txtRate.ToolTip = "Hours / Minutes / Days: amount = quantity x employee's Hourly or Daily Rate x this Rate. 1 = 100%, 0.10 = 10% (e.g. Night Diff.). Not used when Input unit = Amount."
-        ' 
-        ' colRate (D22)
-        ' 
-        colRate.Caption = "Rate"
-        colRate.DisplayFormat.FormatString = "0.00##"
-        colRate.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric
-        colRate.FieldName = "Rate"
-        colRate.Name = "colRate"
-        colRate.Visible = True
-        colRate.VisibleIndex = 2
-        colRate.Width = 70
         ' 
         ' ucCompensation
         ' 
@@ -532,6 +532,9 @@ Partial Class ucCompensation
         CType(grpDetails, ComponentModel.ISupportInitialize).EndInit()
         grpDetails.ResumeLayout(False)
         grpDetails.PerformLayout()
+        CType(txtRate.Properties, ComponentModel.ISupportInitialize).EndInit()
+        CType(chkIsEssential.Properties, ComponentModel.ISupportInitialize).EndInit()
+        CType(cboInputUnit.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(chkDeminimisFlag.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(chkIsPayslipAllowance.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(chkPagIbigFlag.Properties, ComponentModel.ISupportInitialize).EndInit()
@@ -545,9 +548,6 @@ Partial Class ucCompensation
         CType(txtCode.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(gridconCompensationList, ComponentModel.ISupportInitialize).EndInit()
         CType(gridviewCompensationList, ComponentModel.ISupportInitialize).EndInit()
-        CType(chkIsEssential.Properties, ComponentModel.ISupportInitialize).EndInit()
-        CType(cboInputUnit.Properties, ComponentModel.ISupportInitialize).EndInit()
-        CType(txtRate.Properties, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
     End Sub
 

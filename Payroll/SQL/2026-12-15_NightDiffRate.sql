@@ -137,6 +137,22 @@ WHERE (object_id = OBJECT_ID(N'dbo.tblCompensation') AND name = N'Rate')
    OR (object_id IN (OBJECT_ID(N'dbo.tblOvertime'), OBJECT_ID(N'dbo.tblHoliday')) AND name = N'Rate')
    OR (object_id = OBJECT_ID(N'dbo.tblGeneralSettings') AND name = N'NightDiffCodeId');
 
+/* CHECK 4 (MAHALAGA): Rate na naka-PERCENT (hal. 125) imbes na multiplier (1.25).
+   Ang Process ay nagmu-multiply nang direkta: 8 hrs x 80 x 125 = 80,000 (dapat 800). Dapat 0 rows dito. */
+SELECT 'OVERTIME' AS Catalog, Code, Description, Rate,
+       (SELECT COUNT(*) FROM dbo.tblPayrollResultLine l WHERE l.Category = 'OVERTIME' AND l.Code = o.Code) AS ResultLines
+FROM dbo.tblOvertime o WHERE Rate > 10
+UNION ALL
+SELECT 'HOLIDAY', Code, Description, Rate,
+       (SELECT COUNT(*) FROM dbo.tblPayrollResultLine l WHERE l.Category = 'HOLIDAY' AND l.Code = h.Code)
+FROM dbo.tblHoliday h WHERE Rate > 10;
+
+/* AYUSIN (kung may lumabas sa CHECK 4) - gawing multiplier. Pagkatapos, i-Process ULIT ang mga cutoff na hindi pa Posted
+   na may OT/Holiday. Kung may POSTED na apektado (ResultLines > 0 at Posted), sabihan muna si Claude bago galawin.
+   UPDATE dbo.tblOvertime SET Rate = Rate / 100, UpdatedAt = GETDATE(), UpdatedBy = N'D22 fix' WHERE Rate > 10;
+   UPDATE dbo.tblHoliday  SET Rate = Rate / 100, UpdatedAt = GETDATE(), UpdatedBy = N'D22 fix' WHERE Rate > 10;
+*/
+
 /* OPSYONAL - kung may NDIF code na at Hours ang unit, pwedeng i-set dito ang 10%
    (mas mabuti sa app: Payroll Settings > Compensation > Edit > Rate = 0.10):
    UPDATE dbo.tblCompensation SET Rate = 0.10, UpdatedAt = GETDATE(), UpdatedBy = N'D22 script'

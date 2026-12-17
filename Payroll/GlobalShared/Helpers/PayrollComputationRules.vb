@@ -449,6 +449,11 @@ Namespace GlobalShared.Helpers
                                                       category = ResultCategory.Compensation) Then
                         res.Warnings.Add($"{item.Description}: Rate in Payroll Settings is 0 - computed as 0.")
                     End If
+                    ' D22: Rate na mukhang percent (hal. 125 imbes na 1.25) - 100x ang lalabas, kaya Warning (hinaharang ang Post)
+                    If item.Multiplier > CompensationRateRules.MaxRate Then
+                        res.Warnings.Add($"{item.Description} ({item.Code}): Rate is {item.Multiplier:0.####} - it looks like a percent. " &
+                                         "Rate is a multiplier: use 1.25 for 125% (Payroll Settings).")
+                    End If
                     ' D22: night diff na 100% pa rin ang Rate (dating pagkakamali: walang Rate ang Compensation)
                     Dim ndWarning = CompensationRateRules.NightDiffRateWarning(item)
                     If ndWarning IsNot Nothing AndAlso Not res.Warnings.Contains(ndWarning) Then res.Warnings.Add(ndWarning)

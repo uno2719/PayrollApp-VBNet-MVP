@@ -63,6 +63,18 @@ Public Class NightDiffRateTests
     End Sub
 
     <Fact>
+    Public Sub OvertimeRateTypedAsPercent_GivesWarning()
+        ' 125 imbes na 1.25 -> 100x ang halaga; dapat may Warning para hindi ma-Post.
+        Dim ctx = TestData.Context()
+        ctx.Catalog(PayrollComputationRules.CatalogKey(ResultCategory.Overtime, "OT")).Multiplier = 125D
+        Dim emp = TestData.Employee(basicSalary:=15000D, hourlyRate:=80D)
+        emp.Txns.Add(TestData.Txn("OVERTIME", "OT", 1D))
+
+        Dim r = PayrollComputationRules.ComputeEmployee(ctx, emp)
+        Assert.Contains(r.Warnings, Function(w) w.Contains("looks like a percent"))
+    End Sub
+
+    <Fact>
     Public Sub OldNdifAtHundredPercent_GivesWarning()
         ' Lumang setup (Rate 1) - kinukuwenta pa rin, pero may Warning (hinaharang ang Post hanggang maayos).
         Dim ctx = TestData.Context()

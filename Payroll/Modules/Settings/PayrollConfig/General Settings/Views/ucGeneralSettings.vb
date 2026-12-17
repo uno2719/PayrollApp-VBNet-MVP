@@ -6,7 +6,7 @@ Imports Payroll.GeneralSettings.Views
 Imports Payroll.GlobalShared.Models
 
 Public Class ucGeneralSettings
-    Implements IGeneralSettingsView, IAsyncLoadable
+    Implements IGeneralSettingsView, IAsyncLoadable, IRefreshOnShow
 
     Private _presenter As GeneralSettingsPresenter
 
@@ -44,6 +44,13 @@ Public Class ucGeneralSettings
         Await _presenter.LoadAsync()
 
         btnSave.Enabled = HasEditAccess
+    End Function
+
+    ' D22: binuksan ULIT ang screen (naka-cache hanggang mag-logout) -> i-refresh ang mga code dropdown,
+    ' para lumabas agad ang bagong gawang Compensation/Deduction code. Hindi ginagalaw ang hindi pa naka-save.
+    Public Async Function RefreshOnShowAsync() As Task Implements IRefreshOnShow.RefreshOnShowAsync
+        If _presenter Is Nothing Then Return
+        Await _presenter.RefreshCodeListsAsync()
     End Function
 
     Public Overrides ReadOnly Property ModuleCode As String

@@ -268,7 +268,18 @@ Public Class NavigationService
         ' =========================
         ' LOAD DATA (ASYNC SAFE)
         ' =========================
+        Dim wasLoaded = view.IsLoaded
         Await view.EnsureLoadedAsync()
+
+        ' D22: binuksan ULIT ang naka-cache na screen -> i-refresh ang mga listahang galing sa ibang module.
+        Dim refreshable = TryCast(view, IRefreshOnShow)
+        If wasLoaded AndAlso refreshable IsNot Nothing Then
+            Try
+                Await refreshable.RefreshOnShowAsync()
+            Catch ex As Exception
+                Global.Payroll.GlobalShared.Logging.ErrorReporter.Report(ex, $"{viewType.Name}: refreshing the screen")
+            End Try
+        End If
 
         ' =========================
         ' UI UPDATE

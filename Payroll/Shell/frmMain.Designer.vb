@@ -48,9 +48,9 @@ Partial Class frmMain
         AccordionControlSeparator9 = New DevExpress.XtraBars.Navigation.AccordionControlSeparator()
         aceSettingsAppConfig = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceAppConfigDBSettings = New DevExpress.XtraBars.Navigation.AccordionControlElement()
+        aceAppConfigBackup = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceAppConfigEmailSettings = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceAppConfigThemes = New DevExpress.XtraBars.Navigation.AccordionControlElement()
-        aceAppConfigBackup = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceHeaderReports = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceReportsHR = New DevExpress.XtraBars.Navigation.AccordionControlElement()
         aceReportsPayslip = New DevExpress.XtraBars.Navigation.AccordionControlElement()
@@ -342,6 +342,15 @@ Partial Class frmMain
         aceAppConfigDBSettings.Tag = "settings_DatabaseSettings"
         aceAppConfigDBSettings.Text = "Database Settings"
         ' 
+        ' aceAppConfigBackup
+        ' 
+        aceAppConfigBackup.ImageOptions.SvgImage = My.Resources.Resources.btn_database
+        aceAppConfigBackup.ImageOptions.SvgImageSize = New Size(16, 16)
+        aceAppConfigBackup.Name = "aceAppConfigBackup"
+        aceAppConfigBackup.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
+        aceAppConfigBackup.Tag = "settings_DatabaseBackup"
+        aceAppConfigBackup.Text = "Database Backup"
+        ' 
         ' aceAppConfigEmailSettings
         ' 
         aceAppConfigEmailSettings.ImageOptions.SvgImage = CType(resources.GetObject("aceAppConfigEmailSettings.ImageOptions.SvgImage"), DevExpress.Utils.Svg.SvgImage)
@@ -359,15 +368,6 @@ Partial Class frmMain
         aceAppConfigThemes.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
         aceAppConfigThemes.Tag = "settings_Themes"
         aceAppConfigThemes.Text = "Theme / Skin"
-        ' 
-        ' aceAppConfigBackup
-        ' 
-        aceAppConfigBackup.ImageOptions.SvgImage = My.Resources.Resources.btn_database
-        aceAppConfigBackup.ImageOptions.SvgImageSize = New Size(16, 16)
-        aceAppConfigBackup.Name = "aceAppConfigBackup"
-        aceAppConfigBackup.Style = DevExpress.XtraBars.Navigation.ElementStyle.Item
-        aceAppConfigBackup.Tag = "settings_DatabaseBackup"
-        aceAppConfigBackup.Text = "Database Backup"
         ' 
         ' aceHeaderReports
         ' 
