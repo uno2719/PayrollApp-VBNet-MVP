@@ -15,19 +15,18 @@ Partial Class ucPayrollRateEntry
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
         Dim WindowsuiButtonImageOptions1 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
-        Dim WindowsuiButtonImageOptionsDeactivate As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         Dim WindowsuiButtonImageOptions2 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         Dim WindowsuiButtonImageOptions3 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         Dim WindowsuiButtonImageOptions4 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim WindowsuiButtonImageOptions5 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         PanelControl1 = New DevExpress.XtraEditors.PanelControl()
         lblTabPageTitle = New DevExpress.XtraEditors.LabelControl()
         wbpMainCommands = New DevExpress.XtraBars.Docking2010.WindowsUIButtonPanel()
         grpDetails = New DevExpress.XtraEditors.GroupControl()
         lblStatus = New DevExpress.XtraEditors.LabelControl()
         chkIsEssential = New DevExpress.XtraEditors.CheckEdit()
-        lblInputUnit = New DevExpress.XtraEditors.LabelControl()
         cboInputUnit = New DevExpress.XtraEditors.ComboBoxEdit()
-        colInputUnit = New DevExpress.XtraGrid.Columns.GridColumn()
+        lblInputUnit = New DevExpress.XtraEditors.LabelControl()
         chkPagIbigFlag = New DevExpress.XtraEditors.CheckEdit()
         chkPhilHealthFlag = New DevExpress.XtraEditors.CheckEdit()
         chkSSSFlag = New DevExpress.XtraEditors.CheckEdit()
@@ -40,6 +39,7 @@ Partial Class ucPayrollRateEntry
         lblDescription = New DevExpress.XtraEditors.LabelControl()
         txtCode = New DevExpress.XtraEditors.TextEdit()
         lblCode = New DevExpress.XtraEditors.LabelControl()
+        colInputUnit = New DevExpress.XtraGrid.Columns.GridColumn()
         gridconRateEntryList = New DevExpress.XtraGrid.GridControl()
         gridviewRateEntryList = New DevExpress.XtraGrid.Views.Grid.GridView()
         colCode = New DevExpress.XtraGrid.Columns.GridColumn()
@@ -99,10 +99,10 @@ Partial Class ucPayrollRateEntry
         wbpMainCommands.ButtonInterval = 15
         WindowsuiButtonImageOptions1.Image = My.Resources.Resources.icon_add_property_24_png
         WindowsuiButtonImageOptions2.Image = My.Resources.Resources.icon_edit_property_24
-        WindowsuiButtonImageOptions3.Image = My.Resources.Resources.icon_delete_24
-        WindowsuiButtonImageOptionsDeactivate.Image = My.Resources.Resources.icon_deactivate_24
-        WindowsuiButtonImageOptions4.Image = My.Resources.Resources.icon_refresh_24
-        wbpMainCommands.Buttons.AddRange(New DevExpress.XtraEditors.ButtonPanel.IBaseButton() {New DevExpress.XtraBars.Docking2010.WindowsUISeparator(), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" New", True, WindowsuiButtonImageOptions1, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Add New Entry", -1, True, Nothing, True, False, True, "New", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Edit", True, WindowsuiButtonImageOptions2, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Edit Selected", -1, True, Nothing, True, False, True, "Edit", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Deactivate", True, WindowsuiButtonImageOptionsDeactivate, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Deactivate Selected", -1, True, Nothing, True, False, True, "Deactivate", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Delete", True, WindowsuiButtonImageOptions3, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Delete Selected", -1, True, Nothing, True, False, True, "Delete", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator(), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Refresh", True, WindowsuiButtonImageOptions4, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Reload from Database", -1, True, Nothing, True, False, True, "Refresh", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator()})
+        WindowsuiButtonImageOptions3.Image = My.Resources.Resources.icon_deactivate_24
+        WindowsuiButtonImageOptions4.Image = My.Resources.Resources.icon_delete_24
+        WindowsuiButtonImageOptions5.Image = My.Resources.Resources.icon_refresh_24
+        wbpMainCommands.Buttons.AddRange(New DevExpress.XtraEditors.ButtonPanel.IBaseButton() {New DevExpress.XtraBars.Docking2010.WindowsUISeparator(), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" New", True, WindowsuiButtonImageOptions1, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Add New Entry", -1, True, Nothing, True, False, True, "New", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Edit", True, WindowsuiButtonImageOptions2, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Edit Selected", -1, True, Nothing, True, False, True, "Edit", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Deactivate", True, WindowsuiButtonImageOptions3, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Deactivate Selected", -1, True, Nothing, True, False, True, "Deactivate", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Delete", True, WindowsuiButtonImageOptions4, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Delete Selected", -1, True, Nothing, True, False, True, "Delete", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator(), New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Refresh", True, WindowsuiButtonImageOptions5, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Reload from Database", -1, True, Nothing, True, False, True, "Refresh", -1, False), New DevExpress.XtraBars.Docking2010.WindowsUISeparator()})
         wbpMainCommands.ContentAlignment = ContentAlignment.MiddleRight
         wbpMainCommands.Dock = DockStyle.Right
         wbpMainCommands.Font = New Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
@@ -145,32 +145,24 @@ Partial Class ucPayrollRateEntry
         ' 
         ' lblStatus
         ' 
-        lblStatus.Location = New Point(24, 171)
-        lblStatus.Appearance.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        lblStatus.Appearance.Font = New Font("Segoe UI", 9F, FontStyle.Bold)
         lblStatus.Appearance.Options.UseFont = True
         lblStatus.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None
+        lblStatus.Location = New Point(24, 171)
         lblStatus.Name = "lblStatus"
-        lblStatus.Text = "Status: Active"
         lblStatus.Size = New Size(130, 20)
         lblStatus.TabIndex = 10
+        lblStatus.Text = "Status: Active"
         ' 
         ' chkIsEssential
         ' 
-        chkIsEssential.Location = New Point(150, 171)
+        chkIsEssential.Location = New Point(155, 171)
         chkIsEssential.Name = "chkIsEssential"
         chkIsEssential.Properties.Caption = "Show by default in Payroll Input Entry"
         chkIsEssential.Size = New Size(260, 20)
         chkIsEssential.TabIndex = 11
         ' 
-        ' lblInputUnit
-        ' 
-        lblInputUnit.Location = New Point(24, 81)
-        lblInputUnit.Name = "lblInputUnit"
-        lblInputUnit.Size = New Size(49, 13)
-        lblInputUnit.TabIndex = 30
-        lblInputUnit.Text = "Input unit"
-        ' 
-        ' cboInputUnit - anong klaseng value ang tinatanggap ng column na ito sa Payroll Input Entry
+        ' cboInputUnit
         ' 
         cboInputUnit.Location = New Point(24, 99)
         cboInputUnit.Name = "cboInputUnit"
@@ -180,18 +172,17 @@ Partial Class ucPayrollRateEntry
         cboInputUnit.TabIndex = 31
         cboInputUnit.ToolTip = "Hours / Minutes / Days = quantity (computed using the employee's rate). Amount = direct peso. Locked once used in a processed cutoff."
         ' 
-        ' colInputUnit
+        ' lblInputUnit
         ' 
-        colInputUnit.Caption = "Input unit"
-        colInputUnit.FieldName = "InputUnitText"
-        colInputUnit.Name = "colInputUnit"
-        colInputUnit.Visible = True
-        colInputUnit.VisibleIndex = 9
-        colInputUnit.Width = 90
+        lblInputUnit.Location = New Point(24, 81)
+        lblInputUnit.Name = "lblInputUnit"
+        lblInputUnit.Size = New Size(47, 13)
+        lblInputUnit.TabIndex = 30
+        lblInputUnit.Text = "Input unit"
         ' 
         ' chkPagIbigFlag
         ' 
-        chkPagIbigFlag.Location = New Point(430, 141)
+        chkPagIbigFlag.Location = New Point(445, 141)
         chkPagIbigFlag.Margin = New Padding(3, 2, 3, 2)
         chkPagIbigFlag.Name = "chkPagIbigFlag"
         chkPagIbigFlag.Properties.Caption = "Pag-IBIG Flag"
@@ -200,7 +191,7 @@ Partial Class ucPayrollRateEntry
         ' 
         ' chkPhilHealthFlag
         ' 
-        chkPhilHealthFlag.Location = New Point(280, 141)
+        chkPhilHealthFlag.Location = New Point(290, 141)
         chkPhilHealthFlag.Margin = New Padding(3, 2, 3, 2)
         chkPhilHealthFlag.Name = "chkPhilHealthFlag"
         chkPhilHealthFlag.Properties.Caption = "Phil Health Flag"
@@ -209,7 +200,7 @@ Partial Class ucPayrollRateEntry
         ' 
         ' chkSSSFlag
         ' 
-        chkSSSFlag.Location = New Point(150, 141)
+        chkSSSFlag.Location = New Point(155, 141)
         chkSSSFlag.Margin = New Padding(3, 2, 3, 2)
         chkSSSFlag.Name = "chkSSSFlag"
         chkSSSFlag.Properties.Caption = "SSS Flag"
@@ -260,7 +251,7 @@ Partial Class ucPayrollRateEntry
         lblRate.Location = New Point(280, 81)
         lblRate.Margin = New Padding(3, 2, 3, 2)
         lblRate.Name = "lblRate"
-        lblRate.Size = New Size(150, 13)
+        lblRate.Size = New Size(112, 13)
         lblRate.TabIndex = 2
         lblRate.Text = "Rate (x employee rate)"
         ' 
@@ -299,6 +290,15 @@ Partial Class ucPayrollRateEntry
         lblCode.Size = New Size(25, 13)
         lblCode.TabIndex = 12
         lblCode.Text = "Code"
+        ' 
+        ' colInputUnit
+        ' 
+        colInputUnit.Caption = "Input unit"
+        colInputUnit.FieldName = "InputUnitText"
+        colInputUnit.Name = "colInputUnit"
+        colInputUnit.Visible = True
+        colInputUnit.VisibleIndex = 9
+        colInputUnit.Width = 90
         ' 
         ' gridconRateEntryList
         ' 
