@@ -10,6 +10,7 @@ Imports Payroll.Loans.Views
 Public Class ucLoans
     Implements IEmployeeLoanView
     Implements IAsyncLoadable
+    Implements IRefreshOnShow
 
     Private _presenter As EmployeeLoanPresenter
 
@@ -74,6 +75,13 @@ Public Class ucLoans
     ' ========================================================
     ' LOAD
     ' ========================================================
+    ' D22: binuksan ULIT ang Loans - bagong loan code sa Payroll Settings, bagong empleyado, atbp.
+    ' Hindi ginagalaw habang may ine-edit (hindi mawawala ang hindi pa naka-save).
+    Public Async Function RefreshOnShowAsync() As Task Implements IRefreshOnShow.RefreshOnShowAsync
+        If _presenter Is Nothing OrElse _isEditing OrElse _isFocusingEmployee Then Return
+        Await _presenter.RefreshOnShowAsync()
+    End Function
+
     Public Overrides Async Function LoadFormAsync() As Task _
         Implements IAsyncLoadable.LoadFormAsync
 

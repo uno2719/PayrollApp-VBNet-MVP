@@ -2,7 +2,7 @@
 
 Public Class ucPayroll
     Inherits GlobalShared.Base.ucBase
-    Implements IAsyncLoadable
+    Implements IAsyncLoadable, IRefreshOnShow
 
     Private ReadOnly _inputEntryView As ucPayrollInputEntry
     Private ReadOnly _outputView As ucPayrollOutput
@@ -49,6 +49,16 @@ Public Class ucPayroll
     ' same EnsureLoadedAsync pattern as ucPayrollSettings' 6 Settings tabs.
     Public Overrides Async Function LoadFormAsync() As Task Implements IAsyncLoadable.LoadFormAsync
         Await _inputEntryView.EnsureLoadedAsync()
+    End Function
+
+    ' D22: binuksan ULIT ang Payroll (hal. galing sa Payroll Settings) - i-refresh ang nakikitang tab.
+    Public Async Function RefreshOnShowAsync() As Task Implements IRefreshOnShow.RefreshOnShowAsync
+        If TabPane1.SelectedPage Is TabNavigationPage2 Then
+            _outputView.ResetLoadState()
+            Await _outputView.EnsureLoadedAsync()
+        Else
+            Await _inputEntryView.RefreshOnShowAsync()
+        End If
     End Function
 
     Private Async Sub TabPane1_SelectedPageChanged(sender As Object, e As EventArgs) Handles TabPane1.SelectedPageChanged

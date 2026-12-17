@@ -41,29 +41,32 @@ Namespace PayrollProcessing.Presenters
 
         Public Async Function LoadCutoffDataAsync(cutoffId As Integer) As Task
             ' Daily Rate cycle (hal. Daily) = ang BASIC (Basic Salary Code +) ang Days Worked column.
-            ' Binubuo lang ulit ang grid columns kapag nagbago ang pangangailangan, para hindi mawala ang
-            ' pinili ng user sa Column Chooser kapag nagpapalit-palit lang ng cutoff ng iisang klase ng pay cycle.
+            ' D22: laging binubuo ang listahan ng columns na DAPAT makita, pero binubuo lang ulit ang grid kapag
+            ' IBA na ito sa nakikita (ColumnSignature) - kaya hindi nawawala ang pinili ng user sa Column Chooser
+            ' kapag nagpapalit-palit ng cutoff, pero lumalabas agad ang bagong/binagong code ng Payroll Settings.
             Dim needsDaysWorked = Await _service.RequiresDaysWorkedAsync(cutoffId)
 
-            If needsDaysWorked <> _showingDaysWorked OrElse (needsDaysWorked AndAlso _basicColumnMissing) Then
-                Dim basicColumn As PayrollInputColumnModel = Nothing
-                If needsDaysWorked Then basicColumn = Await _service.GetBasicDaysColumnAsync()
+            Dim basicColumn As PayrollInputColumnModel = Nothing
+            Dim retroColumn As PayrollInputColumnModel = Nothing
+            If needsDaysWorked Then
+                basicColumn = Await _service.GetBasicDaysColumnAsync()
+                ' D13: Retro days (RETRO) - kasunod ng Days Worked, Daily Rate cutoff lang.
+                retroColumn = Await _service.GetRetroDaysColumnAsync()
+            End If
 
+            Dim lead As New List(Of PayrollInputColumnModel)()
+            If basicColumn IsNot Nothing Then lead.Add(basicColumn)
+            If retroColumn IsNot Nothing Then lead.Add(retroColumn)
+            Dim wanted = If(lead.Count > 0,
+                            New List(Of PayrollInputColumnModel)(lead.Concat(_catalogColumns)),
+                            _catalogColumns)
+
+            If _columns Is Nothing OrElse ColumnSignature(wanted) <> ColumnSignature(_columns) Then
                 _basicColumnMissing = needsDaysWorked AndAlso basicColumn Is Nothing
                 If _basicColumnMissing Then
                     _view.ShowError("This is a Daily Rate pay cycle, but 'Basic Salary Code (+)' is not set in General Settings > Code Mapping, so there is no Days Worked column yet.")
                 End If
-
-                ' D13: Retro days (RETRO) - kasunod ng Days Worked, Daily Rate cutoff lang.
-                Dim retroColumn As PayrollInputColumnModel = Nothing
-                If needsDaysWorked Then retroColumn = Await _service.GetRetroDaysColumnAsync()
-
-                Dim lead As New List(Of PayrollInputColumnModel)()
-                If basicColumn IsNot Nothing Then lead.Add(basicColumn)
-                If retroColumn IsNot Nothing Then lead.Add(retroColumn)
-                _columns = If(lead.Count > 0,
-                              New List(Of PayrollInputColumnModel)(lead.Concat(_catalogColumns)),
-                              _catalogColumns)
+                _columns = wanted
                 _showingDaysWorked = needsDaysWorked
                 _view.DisplayColumns(_columns)
             End If
@@ -135,6 +138,51 @@ Namespace PayrollProcessing.Presenters
         Public Async Function RefreshCutoffsAsync() As Task
             Dim cutoffs = Await _service.GetCutoffsAsync()
             _view.DisplayCutoffs(cutoffs)
+        End Function
+
+        ''' <summary>
+        ''' D22: tinatawag kapag binuksan ULIT ang Payroll (naka-cache ang screen hanggang mag-logout).
+        ''' Kinukuha ulit ang cutoffs at ang mga code ng Payroll Settings (bago/binago/deactivated) at ang mga empleyado.
+        ''' Kapag may hindi pa naka-save sa grid, HINDI ginagalaw ang grid - paalala lang (isang beses bawat pagbabago).
+        ''' True = na-refresh; False = naiwan dahil may hindi pa naka-save.
+        ''' </summary>
+        Public Async Function RefreshOnShowAsync() As Task(Of Boolean)
+            Await RefreshCutoffsAsync()
+
+            Dim fresh = Await _service.GetColumnsAsync()
+            Dim catalogChanged = (ColumnSignature(fresh) <> ColumnSignature(_catalogColumns))
+
+            If _view.HasUnsavedChanges Then
+                Dim sig = ColumnSignature(fresh)
+                If catalogChanged AndAlso sig <> _notifiedSignature Then
+                    _notifiedSignature = sig
+                    _view.ShowMessage("Payroll Settings changed (new, edited or deactivated codes)." & Environment.NewLine &
+                                      "Save your inputs first - the columns will update the next time you open Payroll.")
+                End If
+                Return False
+            End If
+
+            _catalogColumns = fresh
+            _notifiedSignature = Nothing
+
+            Dim cutoffId = _view.GetSelectedCutoffId()
+            If cutoffId.HasValue Then
+                ' Bubuo ulit ng grid kung nagbago ang columns, at kukunin ulit ang mga empleyado/input.
+                Await LoadCutoffDataAsync(cutoffId.Value)
+            ElseIf catalogChanged Then
+                _columns = _catalogColumns
+                _showingDaysWorked = False
+                _view.DisplayColumns(_columns)
+            End If
+            Return True
+        End Function
+
+        Private _notifiedSignature As String
+
+        ''' <summary>Pagkakakilanlan ng hanay ng columns (code, caption, unit, default na nakikita). Pareho = hindi na bubuo ulit ng grid.</summary>
+        Private Shared Function ColumnSignature(cols As List(Of PayrollInputColumnModel)) As String
+            If cols Is Nothing Then Return ""
+            Return String.Join("|", cols.Select(Function(c) $"{CInt(c.Category)}:{c.ColumnName}:{c.Caption}:{CInt(c.InputUnit)}:{CInt(c.ValueMode)}:{c.IsEssential}:{c.IsBasicDays}"))
         End Function
 
         ''' <summary>"Close this cutoff": para sa Draft na cutoff na walang empleyadong lalabas.</summary>

@@ -177,6 +177,17 @@ Public Class ucPayrollInputEntry
         btnCloseCutoff.Visible = cutoff IsNot Nothing AndAlso cutoff.Status = CutoffStatus.Draft AndAlso isEmpty AndAlso HasEditAccess
     End Sub
 
+    ''' <summary>D22: tinatawag ng ucPayroll kapag binuksan ULIT ang Payroll module (bagong code sa Payroll Settings, atbp.).</summary>
+    Public Async Function RefreshOnShowAsync() As Task(Of Boolean)
+        If _presenter Is Nothing OrElse Not IsLoaded Then Return True
+        Try
+            Return Await _presenter.RefreshOnShowAsync()
+        Catch ex As Exception
+            ShowError(ex.Message)
+            Return False
+        End Try
+    End Function
+
     ''' <summary>Tinatawag ng ucPayroll kapag bumalik sa Input tab (hal. pagkatapos mag-Post sa Output).</summary>
     Public Async Function RefreshCutoffsAsync() As Task
         If _presenter Is Nothing Then Return

@@ -86,6 +86,17 @@ Namespace Loans.Presenters
 
         End Function
 
+        ''' <summary>
+        ''' D22: binuksan ULIT ang Loans (naka-cache hanggang mag-logout) - kunin ulit ang loan codes ng
+        ''' Payroll Settings > Loan at ang listahan ng empleyado. Hindi tinatawag habang may ine-edit.
+        ''' </summary>
+        Public Async Function RefreshOnShowAsync() As Task
+            Dim allCodes = Await _loanCodeRepo.GetAllAsync()
+            _loanCodes = allCodes.Where(Function(c) c.IsActive).ToList()
+            _view.BindLoanCodes(_loanCodes)
+            Await LoadEmployeeListAsync()
+        End Function
+
         Public Async Function LoadEmployeeListAsync() As Task
             Dim employees = Await _employeeService.GetAllRecordsAsync(_employeeFilter)
             _view.BindEmployeeList(employees)
