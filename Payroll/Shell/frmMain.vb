@@ -181,6 +181,9 @@ Public Class frmMain
             Case "main_Loan"
                 _nav.NavigateTo(Of ucLoans)(Function() AppComposition.BuildLoansView())
 
+            Case "main_Leave"             ' D23: Leave (L1)
+                _nav.NavigateTo(Of ucLeave)(Function() AppComposition.BuildLeaveView())
+
             Case "admin_UsersAccount"
                 _nav.NavigateTo(Of ucUsers)(Function() AppComposition.BuildUsersView())
 

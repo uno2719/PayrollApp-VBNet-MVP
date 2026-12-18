@@ -28,6 +28,7 @@ Namespace GlobalShared.Logging
         Public Const Loans As String = "Loans"
         Public Const Settings As String = "Settings"
         Public Const Users As String = "Users"
+        Public Const Leave As String = "Leave"     ' D23
     End Class
 
     Public NotInheritable Class AuditAction

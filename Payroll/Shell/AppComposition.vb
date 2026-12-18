@@ -54,6 +54,9 @@ Imports Payroll.StatutorySettings.Services
 Imports Payroll.Themes.Presenters
 Imports Payroll.Themes.Services
 Imports Payroll.ThirteenthMonthPay.Data
+Imports Payroll.LeaveModule.Data
+Imports Payroll.LeaveModule.Presenters
+Imports Payroll.LeaveModule.Services
 Imports Payroll.ThirteenthMonthPay.Presenters
 Imports Payroll.ThirteenthMonthPay.Services
 Imports Payroll.Users.Presenters
@@ -612,6 +615,15 @@ Public Class AppComposition
 
         Return view
 
+    End Function
+
+    ''' <summary>D23 Main > Leave (L1: balances, ledger, year credit, adjustment, settings).</summary>
+    Public Shared Function BuildLeaveView() As ucLeave
+        Dim service As New LeaveService(New LeaveRepository())
+        Dim view As New ucLeave()
+        Dim presenter As New LeavePresenter(view, service, AppSession.CurrentUser)
+        view.SetPresenter(presenter)
+        Return view
     End Function
 
     ''' <summary>#5 Administration > Audit Log (read-only).</summary>
