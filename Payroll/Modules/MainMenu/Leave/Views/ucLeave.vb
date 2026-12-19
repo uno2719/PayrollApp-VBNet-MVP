@@ -1,7 +1,9 @@
 ' ============================================================
 ' Modules/MainMenu/Leave/Views/ucLeave.vb
 ' ============================================================
-' D23 (Leave L1): Main > Leave.
+' D23 (Leave L1) + D24 (Leave L2): Main > Leave.
+'   Tab "Applications" (D24) ... leave filing galing sa Leave Form: New, Edit/Revise, Approve, Reject, Cancel,
+'                      Form Received, View. May "Show" filter at reminder ng "Form pending" (lahat ng taon).
 '   Tab "Balances" ... bawat employee + leave type: Entitlement, Carried fwd, Adjustments, Used, Pending, Year-end, Remaining
 '                      (double-click = buksan ang Ledger ng employee + leave type na iyon)
 '   Tab "Ledger" ..... lahat ng linya ng taon (credit/debit), may auto-filter
@@ -28,6 +30,9 @@ Public Class ucLeave
 
     ''' <summary>Habang nagse-set ang code ng spnYear, huwag mag-reload sa EditValueChanged.</summary>
     Private _suppressYearEvent As Boolean = True
+
+    ''' <summary>Lahat ng application na galing sa huling load (ang grid ay naka-filter mula rito).</summary>
+    Private _applications As New List(Of LeaveApplicationRow)
 
     Public Sub SetPresenter(presenter As LeavePresenter)
         _presenter = presenter
@@ -60,6 +65,9 @@ Public Class ucLeave
     ' ========================================================
     Public Overrides Async Function LoadFormAsync() As Task Implements IAsyncLoadable.LoadFormAsync
         SetupGrids()
+        cboAppStatus.Properties.Items.Clear()
+        cboAppStatus.Properties.Items.AddRange(LeaveAppFilter.Items)
+        cboAppStatus.SelectedItem = LeaveAppFilter.Active
 
         _suppressYearEvent = True
         spnYear.Value = Date.Today.Year
@@ -73,6 +81,7 @@ Public Class ucLeave
 
         ' Sa DULO: View Only = Refresh/Export lang. Admin-only na buttons para sa hindi Admin.
         ApplyReadOnlyMode(wbpMainCommands)
+        ApplyReadOnlyMode(wbpAppCommands)
         ApplyAdminOnlyButtons()
     End Function
 
@@ -110,11 +119,13 @@ Public Class ucLeave
         AddDaysCol(gridviewBalances, "Used", "Used")
         AddDaysCol(gridviewBalances, "Pending", "Pending")
         AddDaysCol(gridviewBalances, "YearEnd", "Converted / Forfeited")
-        Dim remaining = AddDaysCol(gridviewBalances, "Remaining", "Remaining")
-        remaining.AppearanceCell.Font = New Font(gridviewBalances.Appearance.Row.Font, FontStyle.Bold)
-        remaining.AppearanceCell.Options.UseFont = True
+        AddDaysCol(gridviewBalances, "Remaining", "Remaining")
+        Dim available = AddDaysCol(gridviewBalances, "Available", "Available")
+        available.AppearanceCell.Font = New Font(gridviewBalances.Appearance.Row.Font, FontStyle.Bold)
+        available.AppearanceCell.Options.UseFont = True
+        available.ToolTip = "Remaining minus Pending (paid days of leaves filed but not yet approved)"
         gridviewBalances.OptionsView.ShowFooter = True
-        For Each f In {"Entitlement", "Used", "Remaining"}
+        For Each f In {"Entitlement", "Used", "Pending", "Remaining"}
             gridviewBalances.Columns(f).Summary.Add(DevExpress.Data.SummaryItemType.Sum, f, "{0:n2}")
         Next
 
@@ -131,6 +142,37 @@ Public Class ucLeave
         AddCol(gridviewLedger, "RunId", "Run #", 55)
         AddCol(gridviewLedger, "CreatedBy", "By", 80)
         AddCol(gridviewLedger, "CreatedAt", "Created", 120, "MM/dd/yyyy hh:mm tt")
+
+        ' D24 Applications
+        SetupView(gridviewApplications)
+        gridviewApplications.Columns.Clear()
+        AddCol(gridviewApplications, "AppNo", "App No", 95)
+        AddCol(gridviewApplications, "Status", "Status", 80)
+        AddCol(gridviewApplications, "FormDisplay", "Leave Form", 75)
+        AddCol(gridviewApplications, "EmployeeNo", "Employee No", 85)
+        AddCol(gridviewApplications, "EmployeeName", "Employee Name", 180)
+        AddCol(gridviewApplications, "LeaveTypeCode", "Leave", 50)
+        Dim em = AddCol(gridviewApplications, "IsEmergency", "Emerg.", 50)
+        em.ToolTip = "Emergency leave (on the Leave Form)"
+        AddCol(gridviewApplications, "DatesDisplay", "Date/s", 150)
+        AddDaysCol(gridviewApplications, "TotalDays", "Days")
+        AddDaysCol(gridviewApplications, "PaidDays", "Paid")
+        AddDaysCol(gridviewApplications, "LwopDays", "LWOP")
+        AddCol(gridviewApplications, "PayDisplay", "Form says", 80)
+        AddCol(gridviewApplications, "Reason", "Reason", 220)
+        AddCol(gridviewApplications, "DateFiled", "Filed", 80, "MM/dd/yyyy")
+        AddCol(gridviewApplications, "FormApprovedBy", "Approved by (form)", 110)
+        AddCol(gridviewApplications, "StatusReason", "Status remarks", 200)
+        AddCol(gridviewApplications, "RevisedFromAppNo", "Revision of", 95)
+        AddCol(gridviewApplications, "ApprovedBy", "Approved by", 80)
+        AddCol(gridviewApplications, "CreatedBy", "Encoded by", 80)
+        AddCol(gridviewApplications, "CreatedAt", "Encoded", 120, "MM/dd/yyyy hh:mm tt")
+        AddCol(gridviewApplications, "DepartmentName", "Department", 130)
+        gridviewApplications.OptionsView.ShowFooter = True
+        For Each f In {"TotalDays", "PaidDays", "LwopDays"}
+            gridviewApplications.Columns(f).Summary.Add(DevExpress.Data.SummaryItemType.Sum, f, "{0:n2}")
+        Next
+        gridviewApplications.Columns("AppNo").Summary.Add(DevExpress.Data.SummaryItemType.Count, "AppNo", "{0} leave(s)")
     End Sub
 
     Private Shared Sub SetupView(view As GridView)
@@ -195,15 +237,67 @@ Public Class ucLeave
         End Get
     End Property
 
-    Public Sub BindYear(balances As List(Of LeaveBalanceRow), ledger As List(Of LeaveLedgerRow)) Implements ILeaveView.BindYear
+    <DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)>
+    Public ReadOnly Property SelectedApplication As LeaveApplicationRow Implements ILeaveView.SelectedApplication
+        Get
+            If tabLeave.SelectedTabPage IsNot tabApplications Then Return Nothing
+            Return TryCast(gridviewApplications.GetFocusedRow(), LeaveApplicationRow)
+        End Get
+    End Property
+
+    Public Sub BindYear(data As LeaveYearData) Implements ILeaveView.BindYear
+        Dim balances = data.Balances
+        Dim ledger = data.Ledger
         gridconBalances.DataSource = balances
         gridconLedger.DataSource = ledger
+
+        _applications = If(data.Applications, New List(Of LeaveApplicationRow))
+        ApplyApplicationFilter()
+
+        lblFormPending.Visible = data.FormPendingCount > 0
+        lblFormPending.Text = $"Reminder: {data.FormPendingCount} leave(s) still waiting for the Leave Form / reason (all years) - click to show"
 
         Dim employees = balances.Select(Function(b) b.RecordId).Distinct().Count()
         lblYearInfo.Text = If(ledger.Count = 0,
             $"No leave credits for {SelectedYear} yet. Click 'Year Credit' to post the Jan 1 credits.",
             $"{employees} employee(s), {ledger.Count} ledger line(s). Balances are computed from the ledger.")
     End Sub
+
+    ''' <summary>Filter ng Applications grid (client-side). Ang "Form pending" ay lahat ng taon; ang iba ay taon na naka-pili.</summary>
+    Private Sub ApplyApplicationFilter()
+        Dim filter = If(cboAppStatus.SelectedItem?.ToString(), LeaveAppFilter.Active)
+        Dim year = SelectedYear
+        Dim inYear = _applications.Where(Function(a) a.LeaveYear = year)
+        Dim rows As IEnumerable(Of LeaveApplicationRow)
+        Select Case filter
+            Case LeaveAppFilter.Pending : rows = inYear.Where(Function(a) a.Status = LeaveAppStatus.Pending)
+            Case LeaveAppFilter.Approved : rows = inYear.Where(Function(a) a.Status = LeaveAppStatus.Approved)
+            Case LeaveAppFilter.Rejected : rows = inYear.Where(Function(a) a.Status = LeaveAppStatus.Rejected)
+            Case LeaveAppFilter.Cancelled : rows = inYear.Where(Function(a) a.Status = LeaveAppStatus.Cancelled)
+            Case LeaveAppFilter.FormPending
+                rows = _applications.Where(Function(a) Not a.FormReceived AndAlso LeaveAppStatus.Active.Contains(a.Status))
+            Case LeaveAppFilter.All : rows = inYear
+            Case Else : rows = inYear.Where(Function(a) LeaveAppStatus.Active.Contains(a.Status))
+        End Select
+        gridconApplications.DataSource = rows.ToList()
+    End Sub
+
+    Public Function ShowApplicationDialog(context As LeaveApplicationDialogContext) As LeaveApplicationInput _
+        Implements ILeaveView.ShowApplicationDialog
+        Using dlg As New frmLeaveApplication(context)
+            If dlg.ShowDialog(FindForm()) <> DialogResult.OK Then Return Nothing
+            Return dlg.Result
+        End Using
+    End Function
+
+    Public Function AskReason(title As String, prompt As String, initialReason As String,
+                              askApprovedBy As Boolean, initialApprovedBy As String) As (Reason As String, ApprovedBy As String)? _
+        Implements ILeaveView.AskReason
+        Using dlg As New frmLeaveReason(title, prompt, initialReason, askApprovedBy, initialApprovedBy)
+            If dlg.ShowDialog(FindForm()) <> DialogResult.OK Then Return Nothing
+            Return (dlg.ReasonText, dlg.ApprovedByText)
+        End Using
+    End Function
 
     Public Function Confirm(message As String) As Boolean Implements ILeaveView.Confirm
         Return XtraMessageBox.Show(FindForm(), message, "Confirm", MessageBoxButtons.YesNo,
@@ -271,6 +365,68 @@ Public Class ucLeave
         tabLeave.SelectedTabPage = tabLedger
     End Sub
 
+    ' ---- D24 Applications ----
+    Private Sub cboAppStatus_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboAppStatus.SelectedIndexChanged
+        If Not IsLoaded Then Return
+        ApplyApplicationFilter()
+    End Sub
+
+    Private Sub lblFormPending_Click(sender As Object, e As EventArgs) Handles lblFormPending.Click
+        tabLeave.SelectedTabPage = tabApplications
+        cboAppStatus.SelectedItem = LeaveAppFilter.FormPending
+        ApplyApplicationFilter()
+    End Sub
+
+    Private Async Sub gridviewApplications_DoubleClick(sender As Object, e As EventArgs) Handles gridviewApplications.DoubleClick
+        If _presenter Is Nothing OrElse SelectedApplication Is Nothing Then Return
+        Try
+            Await _presenter.ViewSelectedApplicationAsync()
+        Catch ex As Exception
+            ShowError(ex.Message)
+        End Try
+    End Sub
+
+    ''' <summary>Double-click sa USE/UNUSE ng Ledger = buksan ang application.</summary>
+    Private Async Sub gridviewLedger_DoubleClick(sender As Object, e As EventArgs) Handles gridviewLedger.DoubleClick
+        Dim row = TryCast(gridviewLedger.GetFocusedRow(), LeaveLedgerRow)
+        If _presenter Is Nothing OrElse row Is Nothing OrElse Not row.RefApplicationId.HasValue Then Return
+        Try
+            Await _presenter.ViewApplicationByIdAsync(row.RefApplicationId.Value)
+        Catch ex As Exception
+            ShowError(ex.Message)
+        End Try
+    End Sub
+
+    ''' <summary>Kulay: Form pending = pula; Rejected/Cancelled = abo.</summary>
+    Private Sub gridviewApplications_RowStyle(sender As Object, e As RowStyleEventArgs) Handles gridviewApplications.RowStyle
+        If e.RowHandle < 0 Then Return
+        Dim app = TryCast(gridviewApplications.GetRow(e.RowHandle), LeaveApplicationRow)
+        If app Is Nothing Then Return
+        If Not LeaveAppStatus.Active.Contains(app.Status) Then
+            e.Appearance.ForeColor = Color.Gray
+        ElseIf Not app.FormReceived Then
+            e.Appearance.ForeColor = Color.Firebrick
+        End If
+    End Sub
+
+    Private Async Sub wbpAppCommands_ButtonClick(sender As Object, e As ButtonEventArgs) Handles wbpAppCommands.ButtonClick
+        If _presenter Is Nothing Then Return
+        Dim tag = e.Button.Properties.Tag?.ToString().Trim()
+        Try
+            Select Case tag
+                Case "AppNew" : Await _presenter.NewApplicationAsync()
+                Case "AppEdit" : Await _presenter.EditOrReviseSelectedAsync()
+                Case "AppApprove" : Await _presenter.ApproveSelectedAsync()
+                Case "AppReject" : Await _presenter.RejectSelectedAsync()
+                Case "AppCancel" : Await _presenter.CancelSelectedAsync()
+                Case "AppForm" : Await _presenter.FormReceivedSelectedAsync()
+                Case "Details" : Await _presenter.ViewSelectedApplicationAsync()
+            End Select
+        Catch ex As Exception
+            ShowError(ex.Message)
+        End Try
+    End Sub
+
     Private Async Sub wbpMainCommands_ButtonClick(sender As Object, e As ButtonEventArgs) Handles wbpMainCommands.ButtonClick
         If _presenter Is Nothing Then Return
         Dim tag = e.Button.Properties.Tag?.ToString().Trim()
@@ -295,15 +451,22 @@ Public Class ucLeave
     End Sub
 
     Private Sub ExportActiveGrid()
-        Dim onLedger = tabLeave.SelectedTabPage Is tabLedger
-        Dim view = If(onLedger, gridviewLedger, gridviewBalances)
+        Dim view As GridView
+        Dim what As String
+        If tabLeave.SelectedTabPage Is tabLedger Then
+            view = gridviewLedger : what = "Ledger"
+        ElseIf tabLeave.SelectedTabPage Is tabApplications Then
+            view = gridviewApplications : what = "Applications"
+        Else
+            view = gridviewBalances : what = "Balances"
+        End If
         If view.RowCount = 0 Then
             ShowError("Nothing to export.")
             Return
         End If
 
-        Dim name = $"Leave{If(onLedger, "Ledger", "Balances")}_{SelectedYear}.xlsx"
-        Dim path = ExcelHelper.PromptSaveExcelFile(name, "Export leave " & If(onLedger, "ledger", "balances"))
+        Dim name = $"Leave{what}_{SelectedYear}.xlsx"
+        Dim path = ExcelHelper.PromptSaveExcelFile(name, "Export leave " & what.ToLowerInvariant())
         If String.IsNullOrWhiteSpace(path) Then Return
 
         Try

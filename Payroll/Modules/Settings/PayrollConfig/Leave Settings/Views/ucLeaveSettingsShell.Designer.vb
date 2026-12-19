@@ -18,6 +18,7 @@ Partial Class ucLeaveSettingsShell
         tabpageGroup = New DevExpress.XtraTab.XtraTabPage()
         tabpageType = New DevExpress.XtraTab.XtraTabPage()
         tabpageRule = New DevExpress.XtraTab.XtraTabPage()
+        tabpageHoliday = New DevExpress.XtraTab.XtraTabPage()
         CType(tabconLeaveSettings, ComponentModel.ISupportInitialize).BeginInit()
         tabconLeaveSettings.SuspendLayout()
         SuspendLayout()
@@ -40,7 +41,7 @@ Partial Class ucLeaveSettingsShell
         tabconLeaveSettings.SelectedTabPage = tabpageGroup
         tabconLeaveSettings.Size = New Size(1200, 664)
         tabconLeaveSettings.TabIndex = 0
-        tabconLeaveSettings.TabPages.AddRange(New DevExpress.XtraTab.XtraTabPage() {tabpageGroup, tabpageType, tabpageRule})
+        tabconLeaveSettings.TabPages.AddRange(New DevExpress.XtraTab.XtraTabPage() {tabpageGroup, tabpageType, tabpageRule, tabpageHoliday})
         '
         ' tabpageGroup
         '
@@ -63,6 +64,13 @@ Partial Class ucLeaveSettingsShell
         tabpageRule.Size = New Size(1198, 635)
         tabpageRule.Text = "Rule"
         '
+        ' tabpageHoliday (D24)
+        '
+        tabpageHoliday.Margin = New Padding(3, 2, 3, 2)
+        tabpageHoliday.Name = "tabpageHoliday"
+        tabpageHoliday.Size = New Size(1198, 635)
+        tabpageHoliday.Text = "Holidays"
+        '
         ' ucLeaveSettingsShell
         '
         AutoScaleDimensions = New SizeF(6.0F, 13.0F)
@@ -80,5 +88,6 @@ Partial Class ucLeaveSettingsShell
     Friend WithEvents tabpageGroup As DevExpress.XtraTab.XtraTabPage
     Friend WithEvents tabpageType As DevExpress.XtraTab.XtraTabPage
     Friend WithEvents tabpageRule As DevExpress.XtraTab.XtraTabPage
+    Friend WithEvents tabpageHoliday As DevExpress.XtraTab.XtraTabPage
 
 End Class

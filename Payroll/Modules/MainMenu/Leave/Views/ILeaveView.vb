@@ -24,7 +24,24 @@ Namespace LeaveModule.Views
         ReadOnly Property SelectedBalance As LeaveBalanceRow
         ReadOnly Property SelectedLedgerEntry As LeaveLedgerRow
 
-        Sub BindYear(balances As List(Of LeaveBalanceRow), ledger As List(Of LeaveLedgerRow))
+        ''' <summary>Balances, Ledger, Applications ng taon + bilang ng "Form pending" (reminder).</summary>
+        Sub BindYear(data As LeaveYearData)
+
+        ' ---- D24 (L2) applications ----
+        ReadOnly Property SelectedApplication As LeaveApplicationRow
+
+        ''' <summary>
+        ''' Leave Application dialog (New / Edit / Revise / View). Ibinabalik ang input kapag Save o Save &amp; Approve;
+        ''' Nothing kapag Cancel/Close (laging Nothing sa View).
+        ''' </summary>
+        Function ShowApplicationDialog(context As LeaveApplicationDialogContext) As LeaveApplicationInput
+
+        ''' <summary>
+        ''' Humihingi ng reason (Reject / Cancel / Form Received). askApprovedBy = ipakita rin ang "Approved by (on the form)".
+        ''' Nothing = Cancel.
+        ''' </summary>
+        Function AskReason(title As String, prompt As String, initialReason As String,
+                           askApprovedBy As Boolean, initialApprovedBy As String) As (Reason As String, ApprovedBy As String)?
 
         Function Confirm(message As String) As Boolean
 

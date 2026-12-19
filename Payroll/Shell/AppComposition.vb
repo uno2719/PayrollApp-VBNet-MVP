@@ -338,8 +338,14 @@ Public Class AppComposition
         Dim rulePresenter As New LeaveRulePresenter(ruleView, leaveRuleService, lookupService, leaveTypeService, currentUser)
         ruleView.SetPresenter(rulePresenter)
 
+        ' --- HOLIDAYS tab (D24) - Leave holiday calendar (auto-uncheck sa Leave Application).
+        Dim holidayService As New LeaveHolidayService(New LeaveHolidayRepository())
+        Dim holidayView As New ucLeaveHoliday()
+        Dim holidayPresenter As New LeaveHolidayPresenter(holidayView, holidayService, currentUser)
+        holidayView.SetPresenter(holidayPresenter)
+
         ' 2. Gawin ang Main View
-        Return New ucLeaveSettingsShell(groupView, typeView, ruleView)
+        Return New ucLeaveSettingsShell(groupView, typeView, ruleView, holidayView)
 
     End Function
 
@@ -617,7 +623,7 @@ Public Class AppComposition
 
     End Function
 
-    ''' <summary>D23 Main > Leave (L1: balances, ledger, year credit, adjustment, settings).</summary>
+    ''' <summary>D23/D24 Main > Leave (L1: balances, ledger, year credit, adjustment, settings; L2: applications).</summary>
     Public Shared Function BuildLeaveView() As ucLeave
         Dim service As New LeaveService(New LeaveRepository())
         Dim view As New ucLeave()

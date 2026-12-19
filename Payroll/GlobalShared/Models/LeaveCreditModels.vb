@@ -152,6 +152,8 @@ Namespace GlobalShared.Models
         Public Property Id As Integer
         Public Property Code As String
         Public Property Name As String
+        ''' <summary>D24: LeaveCategory ng leave type (Annual/Unpaid/...). Nothing sa ibang lookup (Leave Group).</summary>
+        Public Property Category As String
         Public ReadOnly Property Display As String
             Get
                 Return If(String.IsNullOrWhiteSpace(Name), Code, Code & " - " & Name)

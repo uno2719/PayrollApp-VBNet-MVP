@@ -21,6 +21,13 @@ Partial Class ucLeave
         Dim btnImg5 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         Dim btnImg6 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         Dim btnImg7 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim appImg1 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim appImg2 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim appImg3 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim appImg4 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim appImg5 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim appImg6 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
+        Dim appImg7 As DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions = New DevExpress.XtraBars.Docking2010.WindowsUIButtonImageOptions()
         PanelControl1 = New DevExpress.XtraEditors.PanelControl()
         lblTabPageTitle = New DevExpress.XtraEditors.LabelControl()
         wbpMainCommands = New DevExpress.XtraBars.Docking2010.WindowsUIButtonPanel()
@@ -29,6 +36,14 @@ Partial Class ucLeave
         spnYear = New DevExpress.XtraEditors.SpinEdit()
         lblYearInfo = New DevExpress.XtraEditors.LabelControl()
         tabLeave = New DevExpress.XtraTab.XtraTabControl()
+        tabApplications = New DevExpress.XtraTab.XtraTabPage()
+        gridconApplications = New DevExpress.XtraGrid.GridControl()
+        gridviewApplications = New DevExpress.XtraGrid.Views.Grid.GridView()
+        pnlAppTop = New DevExpress.XtraEditors.PanelControl()
+        lblAppShow = New DevExpress.XtraEditors.LabelControl()
+        cboAppStatus = New DevExpress.XtraEditors.ComboBoxEdit()
+        lblFormPending = New DevExpress.XtraEditors.LabelControl()
+        wbpAppCommands = New DevExpress.XtraBars.Docking2010.WindowsUIButtonPanel()
         tabBalances = New DevExpress.XtraTab.XtraTabPage()
         gridconBalances = New DevExpress.XtraGrid.GridControl()
         gridviewBalances = New DevExpress.XtraGrid.Views.Grid.GridView()
@@ -42,6 +57,12 @@ Partial Class ucLeave
         CType(spnYear.Properties, ComponentModel.ISupportInitialize).BeginInit()
         CType(tabLeave, ComponentModel.ISupportInitialize).BeginInit()
         tabLeave.SuspendLayout()
+        tabApplications.SuspendLayout()
+        CType(gridconApplications, ComponentModel.ISupportInitialize).BeginInit()
+        CType(gridviewApplications, ComponentModel.ISupportInitialize).BeginInit()
+        CType(pnlAppTop, ComponentModel.ISupportInitialize).BeginInit()
+        pnlAppTop.SuspendLayout()
+        CType(cboAppStatus.Properties, ComponentModel.ISupportInitialize).BeginInit()
         tabBalances.SuspendLayout()
         CType(gridconBalances, ComponentModel.ISupportInitialize).BeginInit()
         CType(gridviewBalances, ComponentModel.ISupportInitialize).BeginInit()
@@ -163,10 +184,113 @@ Partial Class ucLeave
         tabLeave.Dock = DockStyle.Fill
         tabLeave.Location = New Point(4, 112)
         tabLeave.Name = "tabLeave"
-        tabLeave.SelectedTabPage = tabBalances
+        tabLeave.SelectedTabPage = tabApplications
         tabLeave.Size = New Size(1192, 584)
         tabLeave.TabIndex = 2
-        tabLeave.TabPages.AddRange(New DevExpress.XtraTab.XtraTabPage() {tabBalances, tabLedger})
+        tabLeave.TabPages.AddRange(New DevExpress.XtraTab.XtraTabPage() {tabApplications, tabBalances, tabLedger})
+        '
+        ' tabApplications (D24)
+        '
+        ' Sunod-sunod ng Controls.Add: gridconApplications (Fill) muna, tapos pnlAppTop (Top).
+        tabApplications.Controls.Add(gridconApplications)
+        tabApplications.Controls.Add(pnlAppTop)
+        tabApplications.Name = "tabApplications"
+        tabApplications.Padding = New Padding(4)
+        tabApplications.Size = New Size(1190, 555)
+        tabApplications.Text = "Applications"
+        '
+        ' pnlAppTop
+        '
+        pnlAppTop.Controls.Add(lblFormPending)
+        pnlAppTop.Controls.Add(cboAppStatus)
+        pnlAppTop.Controls.Add(lblAppShow)
+        pnlAppTop.Controls.Add(wbpAppCommands)
+        pnlAppTop.Dock = DockStyle.Top
+        pnlAppTop.Location = New Point(4, 4)
+        pnlAppTop.Name = "pnlAppTop"
+        pnlAppTop.Padding = New Padding(3, 2, 3, 2)
+        pnlAppTop.Size = New Size(1182, 66)
+        pnlAppTop.TabIndex = 0
+        '
+        ' lblAppShow
+        '
+        lblAppShow.Appearance.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
+        lblAppShow.Appearance.Options.UseFont = True
+        lblAppShow.Location = New Point(10, 12)
+        lblAppShow.Name = "lblAppShow"
+        lblAppShow.Size = New Size(34, 15)
+        lblAppShow.TabIndex = 0
+        lblAppShow.Text = "Show:"
+        '
+        ' cboAppStatus
+        '
+        cboAppStatus.Location = New Point(52, 9)
+        cboAppStatus.Name = "cboAppStatus"
+        cboAppStatus.Properties.Buttons.AddRange(New DevExpress.XtraEditors.Controls.EditorButton() {New DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)})
+        cboAppStatus.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor
+        cboAppStatus.Size = New Size(170, 20)
+        cboAppStatus.TabIndex = 1
+        '
+        ' lblFormPending (reminder - i-click para ipakita ang "Form pending")
+        '
+        lblFormPending.Appearance.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold Or FontStyle.Underline, GraphicsUnit.Point, CByte(0))
+        lblFormPending.Appearance.ForeColor = Color.Firebrick
+        lblFormPending.Appearance.Options.UseFont = True
+        lblFormPending.Appearance.Options.UseForeColor = True
+        lblFormPending.Cursor = Cursors.Hand
+        lblFormPending.Location = New Point(10, 40)
+        lblFormPending.Name = "lblFormPending"
+        lblFormPending.Size = New Size(8, 15)
+        lblFormPending.TabIndex = 2
+        lblFormPending.Text = "-"
+        lblFormPending.Visible = False
+        '
+        ' wbpAppCommands
+        '
+        ' Tags: AppNew, AppEdit, AppApprove, AppReject, AppCancel, AppForm, Details (View - pwede kahit View Only)
+        '
+        wbpAppCommands.ButtonInterval = 12
+        appImg1.Image = My.Resources.Resources.icon_add_property_24_png
+        appImg2.Image = My.Resources.Resources.icon_edit_property_24
+        appImg3.Image = My.Resources.Resources.icon_save_24
+        appImg4.Image = My.Resources.Resources.icon_deactivate_24
+        appImg5.Image = My.Resources.Resources.icon_cancel_24
+        appImg6.Image = My.Resources.Resources.icon_import_24
+        appImg7.Image = My.Resources.Resources.icon_details_24
+        wbpAppCommands.Buttons.AddRange(New DevExpress.XtraEditors.ButtonPanel.IBaseButton() {
+            New DevExpress.XtraBars.Docking2010.WindowsUIButton(" New Leave", True, appImg1, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "File a new leave (from the Leave Form)", -1, True, Nothing, True, False, True, "AppNew", -1, False),
+            New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Edit / Revise", True, appImg2, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Edit a PENDING leave, or revise an APPROVED one (old one is cancelled, new one saved)", -1, True, Nothing, True, False, True, "AppEdit", -1, False),
+            New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Approve", True, appImg3, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Approve the selected PENDING leave (deducts the balance; short = LWOP)", -1, True, Nothing, True, False, True, "AppApprove", -1, False),
+            New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Reject", True, appImg4, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Reject the selected PENDING leave", -1, True, Nothing, True, False, True, "AppReject", -1, False),
+            New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Cancel Leave", True, appImg5, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "Cancel the selected leave (approved = days go back to the balance)", -1, True, Nothing, True, False, True, "AppCancel", -1, False),
+            New DevExpress.XtraBars.Docking2010.WindowsUIButton(" Form Received", True, appImg6, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "The Leave Form arrived: encode the reason", -1, True, Nothing, True, False, True, "AppForm", -1, False),
+            New DevExpress.XtraBars.Docking2010.WindowsUISeparator(),
+            New DevExpress.XtraBars.Docking2010.WindowsUIButton(" View", True, appImg7, DevExpress.XtraBars.Docking2010.ButtonStyle.PushButton, "View the selected leave (dates, paid / LWOP, history)", -1, True, Nothing, True, False, True, "Details", -1, False)})
+        wbpAppCommands.ContentAlignment = ContentAlignment.MiddleRight
+        wbpAppCommands.Dock = DockStyle.Right
+        wbpAppCommands.Font = New Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        wbpAppCommands.Location = New Point(372, 4)
+        wbpAppCommands.Margin = New Padding(1)
+        wbpAppCommands.Name = "wbpAppCommands"
+        wbpAppCommands.Size = New Size(805, 58)
+        wbpAppCommands.TabIndex = 3
+        wbpAppCommands.Text = "Application Commands"
+        '
+        ' gridconApplications
+        '
+        gridconApplications.Dock = DockStyle.Fill
+        gridconApplications.Location = New Point(4, 70)
+        gridconApplications.MainView = gridviewApplications
+        gridconApplications.Name = "gridconApplications"
+        gridconApplications.Size = New Size(1182, 481)
+        gridconApplications.TabIndex = 1
+        gridconApplications.ViewCollection.AddRange(New DevExpress.XtraGrid.Views.Base.BaseView() {gridviewApplications})
+        '
+        ' gridviewApplications
+        '
+        gridviewApplications.GridControl = gridconApplications
+        gridviewApplications.Name = "gridviewApplications"
+        gridviewApplications.OptionsView.ShowGroupPanel = False
         '
         ' tabBalances
         '
@@ -240,6 +364,13 @@ Partial Class ucLeave
         CType(spnYear.Properties, ComponentModel.ISupportInitialize).EndInit()
         CType(tabLeave, ComponentModel.ISupportInitialize).EndInit()
         tabLeave.ResumeLayout(False)
+        tabApplications.ResumeLayout(False)
+        CType(gridconApplications, ComponentModel.ISupportInitialize).EndInit()
+        CType(gridviewApplications, ComponentModel.ISupportInitialize).EndInit()
+        CType(pnlAppTop, ComponentModel.ISupportInitialize).EndInit()
+        pnlAppTop.ResumeLayout(False)
+        pnlAppTop.PerformLayout()
+        CType(cboAppStatus.Properties, ComponentModel.ISupportInitialize).EndInit()
         tabBalances.ResumeLayout(False)
         CType(gridconBalances, ComponentModel.ISupportInitialize).EndInit()
         CType(gridviewBalances, ComponentModel.ISupportInitialize).EndInit()
@@ -258,6 +389,14 @@ Partial Class ucLeave
     Friend WithEvents spnYear As DevExpress.XtraEditors.SpinEdit
     Friend WithEvents lblYearInfo As DevExpress.XtraEditors.LabelControl
     Friend WithEvents tabLeave As DevExpress.XtraTab.XtraTabControl
+    Friend WithEvents tabApplications As DevExpress.XtraTab.XtraTabPage
+    Friend WithEvents gridconApplications As DevExpress.XtraGrid.GridControl
+    Friend WithEvents gridviewApplications As DevExpress.XtraGrid.Views.Grid.GridView
+    Friend WithEvents pnlAppTop As DevExpress.XtraEditors.PanelControl
+    Friend WithEvents lblAppShow As DevExpress.XtraEditors.LabelControl
+    Friend WithEvents cboAppStatus As DevExpress.XtraEditors.ComboBoxEdit
+    Friend WithEvents lblFormPending As DevExpress.XtraEditors.LabelControl
+    Friend WithEvents wbpAppCommands As DevExpress.XtraBars.Docking2010.WindowsUIButtonPanel
     Friend WithEvents tabBalances As DevExpress.XtraTab.XtraTabPage
     Friend WithEvents gridconBalances As DevExpress.XtraGrid.GridControl
     Friend WithEvents gridviewBalances As DevExpress.XtraGrid.Views.Grid.GridView

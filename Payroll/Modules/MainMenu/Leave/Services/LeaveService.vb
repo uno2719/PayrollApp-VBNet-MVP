@@ -68,10 +68,19 @@ Namespace LeaveModule.Services
             Return _repo.GetEmployeesAsync()
         End Function
 
-        ''' <summary>Ledger ng taon + balances na kinuwenta mula rito.</summary>
-        Public Async Function GetYearAsync(year As Integer) As Task(Of (Balances As List(Of LeaveBalanceRow), Ledger As List(Of LeaveLedgerRow)))
-            Dim ledger = Await _repo.GetLedgerAsync(year)
-            Return (LeaveCreditRules.SummarizeBalances(ledger), ledger)
+        ''' <summary>Ledger ng taon + balances na kinuwenta mula rito (D24: may Pending) + applications + bilang ng Form pending.</summary>
+        Public Async Function GetYearAsync(year As Integer) As Task(Of LeaveYearData)
+            Dim ledgerTask = _repo.GetLedgerAsync(year)
+            Dim pendingTask = _repo.GetPendingPaidAsync(year)
+            Dim appsTask = _repo.GetApplicationsAsync(year)
+            Dim formTask = _repo.CountFormPendingAsync()
+            Await Task.WhenAll(ledgerTask, pendingTask, appsTask, formTask)
+
+            Dim balances = LeaveCreditRules.SummarizeBalances(ledgerTask.Result)
+            LeaveApplicationRules.ApplyPending(balances, pendingTask.Result)
+            Return New LeaveYearData With {
+                .Balances = balances, .Ledger = ledgerTask.Result,
+                .Applications = appsTask.Result, .FormPendingCount = formTask.Result}
         End Function
 
         ' ========================================================
@@ -185,6 +194,208 @@ Namespace LeaveModule.Services
             Return LeaveActionResult.Ok("Entry deleted.")
         End Function
 
+        ' ========================================================
+        ' D24 (L2) APPLICATIONS
+        ' ========================================================
+        Public Function GetApplicationLeaveTypesAsync() As Task(Of List(Of LeaveLookupItem))
+            Return _repo.GetApplicationLeaveTypesAsync()
+        End Function
+
+        Public Function GetActiveHolidaysAsync() As Task(Of List(Of LeaveHolidayModel))
+            Return _repo.GetActiveHolidaysAsync()
+        End Function
+
+        Public Function GetApplicationAsync(applicationId As Integer) As Task(Of LeaveApplicationRow)
+            Return _repo.GetApplicationAsync(applicationId)
+        End Function
+
+        Public Function GetApplicationDaysAsync(applicationId As Integer) As Task(Of List(Of LeaveApplicationDay))
+            Return _repo.GetApplicationDaysAsync(applicationId)
+        End Function
+
+        Public Function GetAvailabilityAsync(recordId As Integer, leaveTypeId As Integer, year As Integer,
+                                             excludeAppId As Integer?, reviseOfId As Integer?) As Task(Of LeaveAvailability)
+            Return _repo.GetAvailabilityAsync(recordId, leaveTypeId, year, excludeAppId, reviseOfId)
+        End Function
+
+        ''' <summary>
+        ''' Lahat ng check bago i-save (laman, status ng ine-edit/rine-revise, overlap, balance -> Paid/LWOP).
+        ''' BINABAGO ang PaidDays/LwopDays ng input.Days (ang split na ise-save).
+        ''' </summary>
+        Public Async Function CheckApplicationAsync(input As LeaveApplicationInput) As Task(Of (ErrorMessage As String, Split As LeaveSplitResult))
+            Dim err = LeaveApplicationRules.ValidateInput(input)
+            If err IsNot Nothing Then Return (err, CType(Nothing, LeaveSplitResult))
+
+            If input.ApplicationId > 0 Then
+                Dim cur = Await _repo.GetApplicationAsync(input.ApplicationId)
+                If cur Is Nothing OrElse cur.Status <> LeaveAppStatus.Pending Then
+                    Return ("This application is no longer PENDING. Close this window and refresh.", CType(Nothing, LeaveSplitResult))
+                End If
+                If cur.LeaveYear <> input.LeaveYear Then
+                    Return ($"{cur.AppNo} is a {cur.LeaveYear} leave. To move it to {input.LeaveYear}, cancel it and file a new one.", CType(Nothing, LeaveSplitResult))
+                End If
+            End If
+
+            If input.ReviseOfId.HasValue Then
+                Dim old = Await _repo.GetApplicationAsync(input.ReviseOfId.Value)
+                If old Is Nothing OrElse old.Status <> LeaveAppStatus.Approved Then
+                    Return ("The application you are revising is no longer APPROVED. Close this window and refresh.", CType(Nothing, LeaveSplitResult))
+                End If
+            End If
+
+            Dim excludeId As Integer? = If(input.ApplicationId > 0, input.ApplicationId, CType(Nothing, Integer?))
+            Dim availTask = _repo.GetAvailabilityAsync(input.RecordId, input.LeaveTypeId, input.LeaveYear, excludeId, input.ReviseOfId)
+            Dim settingsTask = _repo.GetSettingsAsync()
+            Dim existingTask = _repo.GetActiveDaysAsync(input.RecordId, input.DateFrom, input.DateTo,
+                                                        New Integer() {If(excludeId, -1), If(input.ReviseOfId, -1)})
+            Await Task.WhenAll(availTask, settingsTask, existingTask)
+
+            Dim overlap = LeaveApplicationRules.FindOverlap(input.Days, existingTask.Result)
+            If overlap IsNot Nothing Then Return (overlap, CType(Nothing, LeaveSplitResult))
+
+            Dim avail = availTask.Result
+            Dim split = LeaveApplicationRules.ComputeSplit(input.Days, avail.Available, avail.IsPaidType, input.WithPay,
+                                                           settingsTask.Result.AutoSplitLwop)
+            If input.ApproveNow AndAlso split.Blocked Then Return (split.Message, split)
+            Return (CType(Nothing, String), split)
+        End Function
+
+        Public Async Function SaveApplicationAsync(input As LeaveApplicationInput, userName As String) As Task(Of LeaveActionResult)
+            If Not CanEdit() Then Return LeaveActionResult.Fail("You have View Only access to the Leave module.")
+
+            Dim check = Await CheckApplicationAsync(input)
+            If check.ErrorMessage IsNot Nothing Then Return LeaveActionResult.Fail(check.ErrorMessage)
+            Dim split = check.Split
+
+            Dim saved As (ApplicationId As Integer, AppNo As String)
+            Try
+                saved = Await _repo.SaveApplicationAsync(input, split, userName)
+            Catch ex As LeaveConcurrencyException
+                Return LeaveActionResult.Fail(ex.Message)
+            End Try
+
+            Dim isNew = input.ApplicationId = 0
+            Dim action = If(input.ApproveNow, AuditAction.Approve, If(isNew, AuditAction.Create, AuditAction.Update))
+            Dim what = If(input.ReviseOfId.HasValue, "revision", If(isNew, "new", "edited"))
+            Await AuditTrail.WriteAsync(AuditModule.Leave, action, "Leave Application", saved.AppNo,
+                                        $"{saved.AppNo} ({what}) {LeaveApplicationRules.DescribeDates(input.DateFrom, input.DateTo)}: " &
+                                        $"{split.TotalDays:0.##} day(s), paid {split.PaidDays:0.##}, LWOP {split.LwopDays:0.##}" &
+                                        If(input.ApproveNow, " - APPROVED", " - PENDING"),
+                                        New With {input.RecordId, input.LeaveTypeId, .DateFrom = input.DateFrom.ToString("yyyy-MM-dd"),
+                                                  .DateTo = input.DateTo.ToString("yyyy-MM-dd"), input.WithPay, input.IsEmergency,
+                                                  input.FormReceived, input.ReviseOfId, split.TotalDays, split.PaidDays, split.LwopDays},
+                                        userName)
+
+            Dim msg = If(input.ApproveNow,
+                         $"{saved.AppNo} approved: {split.PaidDays:0.##} day(s) paid" &
+                             If(split.LwopDays > 0D, $", {split.LwopDays:0.##} day(s) LWOP.", "."),
+                         $"{saved.AppNo} saved as PENDING ({split.TotalDays:0.##} day(s)). Approve it when ready.")
+            If input.ReviseOfId.HasValue Then msg &= Environment.NewLine & "The old application was cancelled and its paid days returned to the balance."
+            If Not input.FormReceived Then msg &= Environment.NewLine & "Form pending: click 'Form Received' when the Leave Form arrives."
+            Return LeaveActionResult.Ok(msg)
+        End Function
+
+        ''' <summary>Bagong kuwenta ng Paid/LWOP para sa pag-approve ng PENDING (gamit ang balance ngayon).</summary>
+        Public Async Function PreviewApproveAsync(app As LeaveApplicationRow) As Task(Of LeaveApprovePreview)
+            Dim result As New LeaveApprovePreview()
+            If app Is Nothing Then
+                result.ErrorMessage = "Select an application first."
+                Return result
+            End If
+
+            Dim fresh = Await _repo.GetApplicationAsync(app.ApplicationId)
+            If Not LeaveApplicationRules.CanApprove(fresh) Then
+                result.ErrorMessage = $"{app.AppNo} is no longer PENDING. Refresh and check."
+                Return result
+            End If
+
+            Dim daysTask = _repo.GetApplicationDaysAsync(fresh.ApplicationId)
+            Dim availTask = _repo.GetAvailabilityAsync(fresh.RecordId, fresh.LeaveTypeId, fresh.LeaveYear, fresh.ApplicationId, Nothing)
+            Dim settingsTask = _repo.GetSettingsAsync()
+            Await Task.WhenAll(daysTask, availTask, settingsTask)
+
+            result.Fresh = fresh
+            result.Days = daysTask.Result
+            result.Availability = availTask.Result
+            result.Split = LeaveApplicationRules.ComputeSplit(result.Days, result.Availability.Available, result.Availability.IsPaidType,
+                                                              fresh.WithPay, settingsTask.Result.AutoSplitLwop)
+            If result.Split.Blocked Then result.ErrorMessage = result.Split.Message
+            Return result
+        End Function
+
+        Public Async Function ApproveAsync(app As LeaveApplicationRow, userName As String) As Task(Of LeaveActionResult)
+            If Not CanEdit() Then Return LeaveActionResult.Fail("You have View Only access to the Leave module.")
+            Dim p = Await PreviewApproveAsync(app)
+            If p.ErrorMessage IsNot Nothing Then Return LeaveActionResult.Fail(p.ErrorMessage)
+
+            Dim n = Await _repo.ApproveApplicationAsync(p.Fresh, p.Days, p.Split, userName)
+            If n = 0 Then Return LeaveActionResult.Fail($"{app.AppNo} is no longer PENDING. Refresh and check.")
+
+            Await AuditTrail.WriteAsync(AuditModule.Leave, AuditAction.Approve, "Leave Application", p.Fresh.AppNo,
+                                        $"{p.Fresh.AppNo} approved: paid {p.Split.PaidDays:0.##}, LWOP {p.Split.LwopDays:0.##}",
+                                        New With {p.Fresh.RecordId, p.Fresh.LeaveTypeId, p.Split.TotalDays, p.Split.PaidDays, p.Split.LwopDays},
+                                        userName)
+            Return LeaveActionResult.Ok($"{p.Fresh.AppNo} approved: {p.Split.PaidDays:0.##} day(s) paid" &
+                                        If(p.Split.LwopDays > 0D, $", {p.Split.LwopDays:0.##} day(s) LWOP.", "."))
+        End Function
+
+        Public Async Function RejectAsync(app As LeaveApplicationRow, reason As String, userName As String) As Task(Of LeaveActionResult)
+            If Not CanEdit() Then Return LeaveActionResult.Fail("You have View Only access to the Leave module.")
+            If Not LeaveApplicationRules.CanReject(app) Then Return LeaveActionResult.Fail("Only PENDING applications can be rejected.")
+            Dim err = LeaveApplicationRules.ValidateReason(reason, "rejection")
+            If err IsNot Nothing Then Return LeaveActionResult.Fail(err)
+
+            Dim n = Await _repo.RejectApplicationAsync(app.ApplicationId, reason, userName)
+            If n = 0 Then Return LeaveActionResult.Fail($"{app.AppNo} is no longer PENDING. Refresh and check.")
+            Await AuditTrail.WriteAsync(AuditModule.Leave, AuditAction.Reject, "Leave Application", app.AppNo,
+                                        $"{app.AppNo} rejected: {reason.Trim()}", userName:=userName)
+            Return LeaveActionResult.Ok($"{app.AppNo} rejected.")
+        End Function
+
+        Public Async Function CancelAsync(app As LeaveApplicationRow, reason As String, userName As String) As Task(Of LeaveActionResult)
+            If Not CanEdit() Then Return LeaveActionResult.Fail("You have View Only access to the Leave module.")
+            If Not LeaveApplicationRules.CanCancel(app) Then Return LeaveActionResult.Fail("Only PENDING or APPROVED applications can be cancelled.")
+            Dim err = LeaveApplicationRules.ValidateReason(reason, "cancellation")
+            If err IsNot Nothing Then Return LeaveActionResult.Fail(err)
+
+            Dim n = Await _repo.CancelApplicationAsync(app, reason, userName)
+            If n = 0 Then Return LeaveActionResult.Fail($"{app.AppNo} is no longer PENDING/APPROVED. Refresh and check.")
+            Await AuditTrail.WriteAsync(AuditModule.Leave, AuditAction.Cancel, "Leave Application", app.AppNo,
+                                        $"{app.AppNo} cancelled (was {app.Status}): {reason.Trim()}",
+                                        New With {app.RecordId, app.LeaveTypeId, app.Status, app.PaidDays}, userName)
+            Dim msg = $"{app.AppNo} cancelled."
+            If app.Status = LeaveAppStatus.Approved AndAlso app.PaidDays > 0D Then
+                msg &= $" {app.PaidDays:0.##} day(s) returned to the {app.LeaveTypeCode} balance."
+            End If
+            Return LeaveActionResult.Ok(msg)
+        End Function
+
+        Public Async Function MarkFormReceivedAsync(app As LeaveApplicationRow, reason As String, formApprovedBy As String,
+                                                    userName As String) As Task(Of LeaveActionResult)
+            If Not CanEdit() Then Return LeaveActionResult.Fail("You have View Only access to the Leave module.")
+            If Not LeaveApplicationRules.CanMarkFormReceived(app) Then
+                Return LeaveActionResult.Fail("Only PENDING/APPROVED applications that are still 'Form pending' can be updated.")
+            End If
+            Dim err = LeaveApplicationRules.ValidateReason(reason, "leave (copy it from the Leave Form)")
+            If err IsNot Nothing Then Return LeaveActionResult.Fail(err)
+
+            Dim n = Await _repo.MarkFormReceivedAsync(app.ApplicationId, reason, formApprovedBy, userName)
+            If n = 0 Then Return LeaveActionResult.Fail($"{app.AppNo} was already updated. Refresh and check.")
+            Await AuditTrail.WriteAsync(AuditModule.Leave, AuditAction.Update, "Leave Application", app.AppNo,
+                                        $"{app.AppNo} Leave Form received: {reason.Trim()}", userName:=userName)
+            Return LeaveActionResult.Ok($"{app.AppNo}: Leave Form received.")
+        End Function
+
+    End Class
+
+    ''' <summary>Resulta ng PreviewApproveAsync.</summary>
+    Public Class LeaveApprovePreview
+        ''' <summary>Nothing = pwedeng i-approve.</summary>
+        Public Property ErrorMessage As String
+        Public Property Fresh As LeaveApplicationRow
+        Public Property Days As List(Of LeaveApplicationDay)
+        Public Property Availability As LeaveAvailability
+        Public Property Split As LeaveSplitResult
     End Class
 
 End Namespace

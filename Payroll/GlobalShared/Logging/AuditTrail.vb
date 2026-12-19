@@ -54,6 +54,10 @@ Namespace GlobalShared.Logging
         ' D21 Database Backup / Restore
         Public Const Backup As String = "Backup"
         Public Const Restore As String = "Restore"
+        ' D24 Leave applications
+        Public Const Approve As String = "Approve"
+        Public Const Reject As String = "Reject"
+        Public Const Cancel As String = "Cancel"
     End Class
 
     ' Class (hindi Module) para HINDI kumalat ang mga pangalan (hal. Info, Compare) sa bawat file na nag-Imports.

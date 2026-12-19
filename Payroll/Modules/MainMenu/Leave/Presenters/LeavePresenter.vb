@@ -5,8 +5,11 @@
 '   Balances tab ... balance bawat employee + leave type (kinuwenta mula sa ledger)
 '   Ledger tab ..... lahat ng credit/debit ng taon (audit trail ng leave)
 '   Mga aksyon ..... Year Credit (preview -> post), Adjustment, Delete Entry, Undo Credit Run, Settings
+'   D24 (L2) ....... Applications tab: New, Edit/Revise, Approve, Reject, Cancel, Form Received, View
 ' ============================================================
 Imports Payroll.GlobalShared.Base
+Imports Payroll.GlobalShared.Constants
+Imports Payroll.GlobalShared.Helpers
 Imports Payroll.GlobalShared.Models
 Imports Payroll.LeaveModule.Services
 Imports Payroll.LeaveModule.Views
@@ -53,7 +56,7 @@ Namespace LeaveModule.Presenters
             _view.ShowLoading()
             Try
                 Dim data = Await _service.GetYearAsync(_view.SelectedYear)
-                _view.BindYear(data.Balances, data.Ledger)
+                _view.BindYear(data)
             Catch ex As Exception
                 _view.ShowError("Could not load the leave balances: " & ex.Message)
             Finally
@@ -169,6 +172,230 @@ Namespace LeaveModule.Presenters
             If edited Is Nothing Then Return
 
             Await RunActionAsync(Function() _service.SaveSettingsAsync(edited, _currentUser), Nothing)
+        End Function
+
+        ' ========================================================
+        ' D24 (L2) APPLICATIONS
+        ' ========================================================
+        Public Async Function NewApplicationAsync() As Task
+            If Not CanEdit Then
+                _view.ShowError("You have View Only access to the Leave module.")
+                Return
+            End If
+            Dim ctx = Await BuildDialogContextAsync(LeaveDialogMode.NewApplication, Nothing)
+            If ctx Is Nothing Then Return
+            Await ShowAndSaveAsync(ctx)
+        End Function
+
+        ''' <summary>PENDING = Edit; APPROVED = Revise (cancel luma + bagong application).</summary>
+        Public Async Function EditOrReviseSelectedAsync() As Task
+            If Not CanEdit Then
+                _view.ShowError("You have View Only access to the Leave module.")
+                Return
+            End If
+            Dim app = _view.SelectedApplication
+            If app Is Nothing Then
+                _view.ShowError("Select an application first.")
+                Return
+            End If
+
+            Dim mode As LeaveDialogMode
+            If LeaveApplicationRules.CanEditPending(app) Then
+                mode = LeaveDialogMode.EditPending
+            ElseIf LeaveApplicationRules.CanRevise(app) Then
+                If Not _view.Confirm($"{app.AppNo} is already APPROVED." & Environment.NewLine & Environment.NewLine &
+                                     "Revise = the old application will be CANCELLED (its paid days go back to the balance) and a new " &
+                                     "application will be saved in its place. Both stay in the history." & Environment.NewLine & Environment.NewLine &
+                                     "Continue?") Then Return
+                mode = LeaveDialogMode.Revise
+            Else
+                _view.ShowError($"{app.AppNo} is {app.Status}. Only PENDING (edit) or APPROVED (revise) applications can be changed.")
+                Return
+            End If
+
+            Dim ctx = Await BuildDialogContextAsync(mode, app)
+            If ctx Is Nothing Then Return
+            Await ShowAndSaveAsync(ctx)
+        End Function
+
+        Public Async Function ViewSelectedApplicationAsync() As Task
+            Dim app = _view.SelectedApplication
+            If app Is Nothing Then
+                _view.ShowError("Select an application first.")
+                Return
+            End If
+            Await ViewApplicationByIdAsync(app.ApplicationId)
+        End Function
+
+        ''' <summary>Read-only na view (hal. double-click sa USE/UNUSE ng Ledger).</summary>
+        Public Async Function ViewApplicationByIdAsync(applicationId As Integer) As Task
+            Dim app As LeaveApplicationRow
+            Try
+                app = Await _service.GetApplicationAsync(applicationId)
+            Catch ex As Exception
+                _view.ShowError(ex.Message)
+                Return
+            End Try
+            If app Is Nothing Then
+                _view.ShowError("The application was not found. Refresh and check.")
+                Return
+            End If
+            Dim ctx = Await BuildDialogContextAsync(LeaveDialogMode.ViewOnly, app)
+            If ctx Is Nothing Then Return
+            _view.ShowApplicationDialog(ctx)
+        End Function
+
+        Public Async Function ApproveSelectedAsync() As Task
+            If Not CanEdit Then
+                _view.ShowError("You have View Only access to the Leave module.")
+                Return
+            End If
+            Dim app = _view.SelectedApplication
+            If app Is Nothing Then
+                _view.ShowError("Select an application first.")
+                Return
+            End If
+            If Not LeaveApplicationRules.CanApprove(app) Then
+                _view.ShowError($"{app.AppNo} is {app.Status}. Only PENDING applications can be approved.")
+                Return
+            End If
+
+            Dim p As LeaveApprovePreview
+            _view.ShowLoading()
+            Try
+                p = Await _service.PreviewApproveAsync(app)
+            Catch ex As Exception
+                _view.HideLoading()
+                _view.ShowError(ex.Message)
+                Return
+            End Try
+            _view.HideLoading()
+            If p.ErrorMessage IsNot Nothing Then
+                _view.ShowError(p.ErrorMessage)
+                Return
+            End If
+
+            Dim nl = Environment.NewLine
+            Dim msg = $"Approve {app.AppNo}?{nl}{nl}{app.EmployeeNo} {app.EmployeeName}{nl}" &
+                      $"{app.LeaveTypeCode} {app.DatesDisplay}: {p.Split.TotalDays:0.##} day(s){nl}" &
+                      $"Paid: {p.Split.PaidDays:0.##}    LWOP: {p.Split.LwopDays:0.##}"
+            If p.Split.Message IsNot Nothing Then msg &= nl & nl & p.Split.Message
+            If Not app.FormReceived Then msg &= nl & nl & "Note: the Leave Form is still pending (it stays in the reminder list)."
+            If Not _view.Confirm(msg) Then Return
+
+            Await RunActionAsync(Function() _service.ApproveAsync(app, _currentUser), app.LeaveYear)
+        End Function
+
+        Public Async Function RejectSelectedAsync() As Task
+            Dim app = RequireSelected(AddressOf LeaveApplicationRules.CanReject, "Only PENDING applications can be rejected.")
+            If app Is Nothing Then Return
+            Dim answer = _view.AskReason("Reject Leave Application",
+                                         $"Reject {app.AppNo} ({app.EmployeeName}, {app.LeaveTypeCode} {app.DatesDisplay})?" &
+                                         Environment.NewLine & "Reason:", Nothing, False, Nothing)
+            If Not answer.HasValue Then Return
+            Await RunActionAsync(Function() _service.RejectAsync(app, answer.Value.Reason, _currentUser), app.LeaveYear)
+        End Function
+
+        Public Async Function CancelSelectedAsync() As Task
+            Dim app = RequireSelected(AddressOf LeaveApplicationRules.CanCancel, "Only PENDING or APPROVED applications can be cancelled.")
+            If app Is Nothing Then Return
+            Dim prompt = $"Cancel {app.AppNo} ({app.EmployeeName}, {app.LeaveTypeCode} {app.DatesDisplay})?"
+            If app.Status = LeaveAppStatus.Approved AndAlso app.PaidDays > 0D Then
+                prompt &= Environment.NewLine & $"{app.PaidDays:0.##} paid day(s) will be returned to the balance (UNUSE in the ledger)."
+            End If
+            prompt &= Environment.NewLine & "Reason (e.g. reported for work):"
+            Dim answer = _view.AskReason("Cancel Leave Application", prompt, Nothing, False, Nothing)
+            If Not answer.HasValue Then Return
+            Await RunActionAsync(Function() _service.CancelAsync(app, answer.Value.Reason, _currentUser), app.LeaveYear)
+        End Function
+
+        Public Async Function FormReceivedSelectedAsync() As Task
+            Dim app = RequireSelected(AddressOf LeaveApplicationRules.CanMarkFormReceived,
+                                      "This application is not waiting for a Leave Form (already received, or rejected/cancelled).")
+            If app Is Nothing Then Return
+            Dim answer = _view.AskReason("Leave Form Received",
+                                         $"{app.AppNo} ({app.EmployeeName}, {app.LeaveTypeCode} {app.DatesDisplay})" &
+                                         Environment.NewLine & "Reason (copy it from the Leave Form):",
+                                         app.Reason, True, app.FormApprovedBy)
+            If Not answer.HasValue Then Return
+            Await RunActionAsync(Function() _service.MarkFormReceivedAsync(app, answer.Value.Reason, answer.Value.ApprovedBy, _currentUser),
+                                 Nothing)
+        End Function
+
+        Private Function RequireSelected(allowed As Func(Of LeaveApplicationRow, Boolean), notAllowedMessage As String) As LeaveApplicationRow
+            If Not CanEdit Then
+                _view.ShowError("You have View Only access to the Leave module.")
+                Return Nothing
+            End If
+            Dim app = _view.SelectedApplication
+            If app Is Nothing Then
+                _view.ShowError("Select an application first.")
+                Return Nothing
+            End If
+            If Not allowed(app) Then
+                _view.ShowError($"{app.AppNo} ({app.Status}): {notAllowedMessage}")
+                Return Nothing
+            End If
+            Return app
+        End Function
+
+        ''' <summary>Kinukuha ang lahat ng kailangan ng dialog nang sabay. Nothing kapag pumalya (naipakita na ang error).</summary>
+        Private Async Function BuildDialogContextAsync(mode As LeaveDialogMode, existing As LeaveApplicationRow) As Task(Of LeaveApplicationDialogContext)
+            _view.ShowLoading()
+            Try
+                Dim employeesTask = _service.GetEmployeesAsync()
+                Dim typesTask = _service.GetApplicationLeaveTypesAsync()
+                Dim holidaysTask = _service.GetActiveHolidaysAsync()
+                Dim settingsTask = _service.GetSettingsAsync()
+                Dim daysTask As Task(Of List(Of LeaveApplicationDay)) =
+                    If(existing Is Nothing, Task.FromResult(New List(Of LeaveApplicationDay)),
+                       _service.GetApplicationDaysAsync(existing.ApplicationId))
+                Await Task.WhenAll(employeesTask, typesTask, holidaysTask, settingsTask, daysTask)
+
+                Dim employees = employeesTask.Result
+                Dim types = typesTask.Result
+                If existing IsNot Nothing Then
+                    ' Inactive na employee / leave type: idagdag para makita pa rin sa dialog.
+                    If Not employees.Any(Function(e) e.RecordId = existing.RecordId) Then
+                        employees.Add(New LeaveEmployeeItem With {.RecordId = existing.RecordId, .EmployeeNo = existing.EmployeeNo,
+                                                                  .EmployeeName = existing.EmployeeName, .EmployeeStatus = existing.EmployeeStatus})
+                    End If
+                    If Not types.Any(Function(t) t.Id = existing.LeaveTypeId) Then
+                        types.Add(New LeaveLookupItem With {.Id = existing.LeaveTypeId, .Code = existing.LeaveTypeCode,
+                                                            .Category = existing.LeaveCategory})
+                    End If
+                End If
+
+                Dim excludeId As Integer? = If(mode = LeaveDialogMode.EditPending, existing.ApplicationId, CType(Nothing, Integer?))
+                Dim reviseId As Integer? = If(mode = LeaveDialogMode.Revise, existing.ApplicationId, CType(Nothing, Integer?))
+
+                Return New LeaveApplicationDialogContext With {
+                    .Mode = mode,
+                    .Existing = existing,
+                    .ExistingDays = daysTask.Result,
+                    .Employees = employees,
+                    .LeaveTypes = types,
+                    .Holidays = holidaysTask.Result,
+                    .AutoSplitLwop = settingsTask.Result.AutoSplitLwop,
+                    .CanApprove = CanEdit,
+                    .DefaultYear = _view.SelectedYear,
+                    .AvailabilityFunc = Function(r, t, y) _service.GetAvailabilityAsync(r, t, y, excludeId, reviseId),
+                    .ValidateFunc = Async Function(i As LeaveApplicationInput) As Task(Of String)
+                                        Dim check = Await _service.CheckApplicationAsync(i)
+                                        Return check.ErrorMessage
+                                    End Function}
+            Catch ex As Exception
+                _view.ShowError("Could not open the leave application: " & ex.Message)
+                Return Nothing
+            Finally
+                _view.HideLoading()
+            End Try
+        End Function
+
+        Private Async Function ShowAndSaveAsync(ctx As LeaveApplicationDialogContext) As Task
+            Dim input = _view.ShowApplicationDialog(ctx)
+            If input Is Nothing Then Return
+            Await RunActionAsync(Function() _service.SaveApplicationAsync(input, _currentUser), input.LeaveYear)
         End Function
 
         ' ========================================================

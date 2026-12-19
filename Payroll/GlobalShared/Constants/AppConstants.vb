@@ -11,7 +11,7 @@
         ' Ang PINAKABAGONG SQL script na kailangan ng version na ito ng app (row sa dbo.tblSchemaVersion).
         ' Sinusuri sa startup (SchemaVersionCheck). Kapag may bagong script sa isang delivery na KAILANGAN
         ' ng bagong code, palitan ito ng pangalan ng script na iyon (walang ".sql").
-        Public Const RequiredSchemaScript As String = "2026-12-18_Leave_L1"
+        Public Const RequiredSchemaScript As String = "2026-12-19_Leave_L2"
 
 
     End Module

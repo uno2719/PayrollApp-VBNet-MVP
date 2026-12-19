@@ -15,17 +15,20 @@ Public Class ucLeaveSettingsShell
     Private ReadOnly _ucGroup As ucLookupMaintenance
     Private ReadOnly _ucType As ucLeaveType
     Private ReadOnly _ucRule As ucLeaveRule
+    Private ReadOnly _ucHoliday As ucLeaveHoliday     ' D24
 
     Public Sub New(
         groupView As ucLookupMaintenance,
         typeView As ucLeaveType,
-        ruleView As ucLeaveRule)
+        ruleView As ucLeaveRule,
+        holidayView As ucLeaveHoliday)
 
         InitializeComponent()
 
         _ucGroup = groupView
         _ucType = typeView
         _ucRule = ruleView
+        _ucHoliday = holidayView
 
         DockAllViews()
     End Sub
@@ -39,6 +42,9 @@ Public Class ucLeaveSettingsShell
 
         _ucRule.Dock = DockStyle.Fill
         tabpageRule.Controls.Add(_ucRule)
+
+        _ucHoliday.Dock = DockStyle.Fill
+        tabpageHoliday.Controls.Add(_ucHoliday)
     End Sub
 
     ' =============================================
